@@ -40,6 +40,20 @@ class TestMetadata:
         assert "Edm.Double" in document
         assert "<edmx:Edmx" in document and "EntityContainer" in document
 
+    def test_it_carries_the_snapshot_figures_the_details_pane_shows(self, client):
+        """Rows, size and last updated, from the Iceberg snapshot summary, under
+        the Custom.* terms Studio's details pane reads."""
+        import re
+
+        document = client.get("/odata/api/v4/main/ns/people/$metadata").text
+        entity_set = document[document.index("<EntitySet"):document.index("</EntitySet>")]
+        assert 'Term="Custom.Snapshot.TotalRecords" Int="5"' in entity_set
+        size = re.search(r'Term="Custom.Snapshot.TotalDataSize" Int="(\d+)"', entity_set)
+        assert size and int(size.group(1)) > 0
+        updated = re.search(r'Term="Custom.LastModified" String="([^"]+)"', entity_set)
+        assert updated and updated.group(1).startswith("20")
+        assert 'Term="Custom.Snapshot.Id"' in entity_set
+
     def test_an_unchanged_schema_costs_a_304(self, client):
         first = client.get("/odata/api/v4/main/ns/people/$metadata")
         etag = first.headers["etag"]

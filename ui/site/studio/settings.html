@@ -40,10 +40,10 @@
         <span class="val" id="version">&hellip;</span></div>
 
       <p class="note">
-        This is opteryx-box: a self-contained Opteryx in one container. It is
-        read-only and has a single identity, both set by environment variables
-        rather than editable here. There are no accounts, billing, service
-        accounts or access tokens to manage.
+        This is opteryx-box: self-hosted Opteryx over your own Iceberg catalog.
+        It is read-only and has a single identity, both set by environment
+        variables rather than editable here. There are no accounts, billing,
+        service accounts or access tokens to manage.
       </p>
 
       <p><button id="signout">Sign out</button></p>
@@ -52,9 +52,10 @@
     <script>
       (function () {
         var token = localStorage.getItem("opteryx_auth_token");
+        var authBase = window.OPTERYX_CONFIG.AUTH_BASE_URL;
         function set(id, value) { document.getElementById(id).textContent = value; }
 
-        fetch("/me", { headers: { Authorization: "Bearer " + token } })
+        fetch(authBase + "/me", { headers: { Authorization: "Bearer " + token } })
           .then(function (r) { return r.ok ? r.json() : null; })
           .then(function (me) {
             if (!me) { window.location.href = "/login.html"; return; }
@@ -63,7 +64,7 @@
           })
           .catch(function () { set("identity", "unavailable"); });
 
-        fetch("/health")
+        fetch(authBase + "/health")
           .then(function (r) { return r.json(); })
           .then(function (health) {
             set("workspaces", (health.workspaces || [health.workspace]).join(", "));

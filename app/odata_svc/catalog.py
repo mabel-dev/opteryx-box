@@ -9,6 +9,7 @@ catalog directly with the same configuration -- pyiceberg's public
 
 from __future__ import annotations
 
+import datetime
 import logging
 import threading
 import time
@@ -92,3 +93,42 @@ def load_schema(workspace: str, schema: str, table: str):
         return metastore.load_dataset(f"{schema}.{table}").schema()
     except DatasetNotFound:
         return None
+
+
+def load_snapshot(workspace: str, schema: str, table: str) -> dict | None:
+    """The table's current Iceberg snapshot, as the details pane shows it.
+
+    Every figure comes from the snapshot summary the writer recorded -- no data
+    file is opened -- so this is one catalog round trip. None when the table has
+    no snapshot yet, or the catalog cannot say; the pane then shows the schema
+    alone rather than failing.
+    """
+    catalog = settings.catalog_for(workspace)
+    if catalog is None:
+        return None
+    try:
+        snapshot = _open(catalog).load_table((schema, table)).current_snapshot()
+    except Exception as exc:  # noqa: BLE001 - figures are optional, the schema is not
+        logger.info("no snapshot for %s.%s.%s: %s", workspace, schema, table, exc)
+        return None
+    if snapshot is None:
+        return None
+
+    summary = snapshot.summary
+    properties = getattr(summary, "additional_properties", None) or {}
+
+    def _int(key: str) -> int | None:
+        value = properties.get(key)
+        try:
+            return int(value) if value is not None else None
+        except (TypeError, ValueError):
+            return None
+
+    return {
+        "id": str(snapshot.snapshot_id),
+        "total_records": _int("total-records"),
+        "total_data_size": _int("total-files-size"),
+        "last_modified": datetime.datetime.fromtimestamp(
+            snapshot.timestamp_ms / 1000, tz=datetime.timezone.utc
+        ).isoformat(),
+    }

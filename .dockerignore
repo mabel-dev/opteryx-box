@@ -1,0 +1,11 @@
+.git/
+.venv/
+.venv-verify/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+build/
+data/
+scratch/
+tests/

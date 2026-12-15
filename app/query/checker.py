@@ -11,7 +11,7 @@ from __future__ import annotations
 import logging
 
 from app.engine import session
-from app.jobs.models import CheckResponse
+from app.query.models import CheckResponse
 
 logger = logging.getLogger("opteryx.box")
 
@@ -21,7 +21,7 @@ def check_sql(sql_text: str) -> CheckResponse:
         return CheckResponse(valid=False, error_message="sql_text cannot be empty")
 
     try:
-        result = session("check").check(sql_text)
+        result = session().check(sql_text)
     except Exception as exc:  # noqa: BLE001 - any failure to bind is a failed check
         return CheckResponse(valid=False, error_message=str(exc))
 

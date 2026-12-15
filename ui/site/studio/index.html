@@ -45,6 +45,7 @@
              page: session-boot.js constructs TokenManager synchronously
              below, and TokenManager reads AUTH_BASE_URL in its constructor. -->
         <script src="/config.js?v=20261215b"></script>
+    <script src="/js/box-adapter.js"></script>
         <!-- ?dev=1: mocks fetch() + seeds a fake session, so app.js and
              sql_ide.js run completely unmodified against fixture data
              instead of a hand-written fake DOM. Must load before
@@ -860,7 +861,7 @@
                                 class="recent-retention-note"
                                 id="recent-retention-note"
                             >
-                                Query history is kept for 10 days.
+                                Results are not stored: this lists queries run in this tab.
                             </div>
                         </div>
                     </div>
@@ -1069,27 +1070,7 @@
                                     Describe
                                 </button>
                                 <div class="menu__divider"></div>
-                                <button
-                                    id="save-as-view-btn"
-                                    class="menu__item menu__item--toolbar menu__item--stacked"
-                                    type="button"
-                                >
-                                    <span
-                                        class="icon"
-                                        data-icon="object-view"
-                                        aria-hidden="true"
-                                        style="width: 16px; height: 16px"
-                                    ></span>
-                                    <span class="menu__item-text">
-                                        <span class="menu__item-main"
-                                            >Save query as view</span
-                                        >
-                                        <span class="menu__item-sub"
-                                            >Finish the name in the
-                                            editor</span
-                                        >
-                                    </span>
-                                </button>
+                                
                             </div>
                         </div>
                     </div>
@@ -1369,42 +1350,9 @@
                                         <span class="menu__item-sub">Filter and facet these rows</span>
                                     </span>
                                 </button>
-                                <button
-                                    id="connect-tool-btn"
-                                    class="menu__item menu__item--toolbar menu__item--stacked"
-                                    type="button"
-                                    role="menuitem"
-                                    disabled
-                                >
-                                    <span class="icon" data-icon="file-spreadsheet" aria-hidden="true" style="width: 16px; height: 16px"></span>
-                                    <span class="menu__item-text">
-                                        <span class="menu__item-main">Open in Excel / Power BI</span>
-                                        <span class="menu__item-sub">An OData feed of this query</span>
-                                    </span>
-                                </button>
+                                
                                 <div class="menu__divider"></div>
-                                <button
-                                    id="save-as-dataset-btn"
-                                    class="menu__item menu__item--toolbar menu__item--stacked"
-                                    type="button"
-                                >
-                                    <span
-                                        class="icon"
-                                        data-icon="object-table"
-                                        aria-hidden="true"
-                                        style="width: 16px; height: 16px"
-                                    ></span>
-                                    <span class="menu__item-text">
-                                        <span class="menu__item-main"
-                                            >Save to your personal
-                                            space</span
-                                        >
-                                        <span class="menu__item-sub"
-                                            >Kept until you delete
-                                            them</span
-                                        >
-                                    </span>
-                                </button>
+                                
                                 <div class="menu__divider"></div>
                                 <button
                                     id="download-csv-btn"
@@ -2124,15 +2072,7 @@
                          connect-bucket.js builds the form into the mount on
                          first open: files in S3/GCS read in place with
                          READ_*, optionally storing a credential first. -->
-                    <div id="drawer-bucket" class="drawer-pane hidden">
-                        <div class="panel-header">
-                            <span>Connect a bucket</span>
-                        </div>
-                        <div
-                            class="panel-body right"
-                            id="connect-bucket-panel"
-                        ></div>
-                    </div>
+                    
 
                     <!-- Drawer: Assistant (hidden by default) -->
                     
@@ -2208,82 +2148,7 @@
                      position:fixed because .status-bar clips its overflow (the
                      same reason .sys-popover is), so notifications.js anchors
                      it by hand on open. -->
-                <div class="notif-host">
-                    <button
-                        class="notif-btn"
-                        id="notif-btn"
-                        type="button"
-                        data-menu-toggle="notif-dropdown"
-                        aria-haspopup="menu"
-                        aria-expanded="false"
-                        aria-label="Notifications"
-                        title="Notifications"
-                    >
-                        <!-- tabler bell-ringing (unread) -->
-                        <svg
-                            class="notif-btn__icon notif-btn__icon--active"
-                            width="14"
-                            height="14"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="2"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            aria-hidden="true"
-                        >
-                            <path
-                                d="M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2 -3v-3a7 7 0 0 1 4 -6"
-                            />
-                            <path d="M9 17v1a3 3 0 0 0 6 0v-1" />
-                            <path
-                                d="M21 6.727a11.05 11.05 0 0 0 -2.794 -3.727"
-                            />
-                            <path
-                                d="M3 6.727a11.05 11.05 0 0 1 2.792 -3.727"
-                            />
-                        </svg>
-                        <!-- tabler bell (nothing unread) -->
-                        <svg
-                            class="notif-btn__icon notif-btn__icon--idle"
-                            width="14"
-                            height="14"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="2"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            aria-hidden="true"
-                        >
-                            <path
-                                d="M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2 -3v-3a7 7 0 0 1 4 -6"
-                            />
-                            <path d="M9 17v1a3 3 0 0 0 6 0v-1" />
-                        </svg>
-                        <span class="notif-btn__count" id="notif-count" aria-hidden="true" hidden
-                            >0</span
-                        >
-                    </button>
-                    <div
-                        id="notif-dropdown"
-                        class="menu menu--notifs hidden"
-                        role="menu"
-                        aria-label="Notifications"
-                    >
-                        <div class="notif-head">
-                            <span class="notif-head__title">Notifications</span>
-                            <button
-                                type="button"
-                                class="notif-head__action"
-                                id="notif-mark-all"
-                            >
-                                Mark all read
-                            </button>
-                        </div>
-                        <div class="notif-list" id="notif-list"></div>
-                    </div>
-                </div>
+                
                 <!-- Platform status. Mirrors opteryx.statuspage.io; the dot is
                      green/amber/red/grey and opens a per-service summary
                      regardless of state. This slot used to hold the
@@ -2546,31 +2411,7 @@
                         </svg>
                     </button>
                     
-                    <button
-                        class="rail-btn"
-                        id="rail-bucket"
-                        title="Connect a bucket"
-                        data-rail="right"
-                        data-pane="drawer-bucket"
-                        data-group="right"
-                    >
-                        <!--!Tabler Icons v3 (cylinder-plus) - MIT License - https://tabler.io/icons-->
-                        <svg
-                            width="14"
-                            height="14"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="2"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                        >
-                            <path d="M12 6m-7 0a7 3 0 1 0 14 0a7 3 0 1 0 -14 0" />
-                            <path d="M5 6v12c0 1.657 3.134 3 7 3c.173 0 .345 -.003 .515 -.008m6.485 -8.992v-6" />
-                            <path d="M16 19h6" />
-                            <path d="M19 16v6" />
-                        </svg>
-                    </button>
+                    
                     
                 </div>
             </footer>
@@ -2580,7 +2421,6 @@
         <!-- The execution plan renders as a plain-DOM operator tree (see
              renderExecutionPlan in sql_ide.js) — Mermaid is no longer used
              on this page. -->
-        <script src="/js/notifications.js?v=20261215b"></script>
         <script src="/js/studio-app-shell.js?v=20261215b"></script>
         <!-- Defines window.OpteryxLoadSample. Both app.js (after each
              dataset-tree render) and sql_ide.js (after drawing the Results
@@ -2589,11 +2429,9 @@
              pane (#drawer-bucket), opened from its rail button, the first-run
              results pane and /studio/?connect=bucket (the landing page's
              CTAs). Needs setSqlEditorValue from sql_ide.js. -->
-        <script src="/js/connect-bucket.js?v=20261215b"></script>
         <!-- Defines window.OpteryxSpreadsheets: the dataset menu's "Open in
              Excel / Power BI" dialog (.pbids download, OData feed URL, Sheets
              IMPORTDATA formula for anonymous data). -->
-        <script src="/js/spreadsheet-connect.js?v=20261215b"></script>
         <!-- Defines window.OpteryxCategoryFilter — the funnel menus on the
              catalog (app.js) and recent queries (sql_ide.js). -->
         <script src="/js/category-filter.js?v=20261215b"></script>

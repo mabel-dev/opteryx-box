@@ -22,7 +22,34 @@ def _entity_type_name(schema: str, table: str) -> str:
     return f"{schema}_{table}".replace(".", "_").replace("-", "_")
 
 
-def build_edmx(workspace: str, schema: str, table: str, relation_schema) -> bytes:
+def _snapshot_annotations(snapshot: dict | None) -> list[str]:
+    """The `Custom.*` terms Studio's details pane reads for rows, size and updated.
+
+    Named as odata.opteryx names them, so the pane needs no box-specific code.
+    A figure the catalog did not record is left out, not sent as zero: "0 rows"
+    is a claim, an absent row is not.
+    """
+    if not snapshot:
+        return []
+    lines = []
+    if snapshot.get("id"):
+        lines.append(f'Term="Custom.Snapshot.Id" String={quoteattr(snapshot["id"])}')
+    for term, key in (
+        ("Custom.Snapshot.TotalRecords", "total_records"),
+        ("Custom.Snapshot.TotalDataSize", "total_data_size"),
+    ):
+        if snapshot.get(key) is not None:
+            lines.append(f'Term="{term}" Int="{int(snapshot[key])}"')
+    if snapshot.get("last_modified"):
+        lines.append(
+            f'Term="Custom.LastModified" String={quoteattr(snapshot["last_modified"])}'
+        )
+    return [f"          <Annotation {line} />" for line in lines]
+
+
+def build_edmx(
+    workspace: str, schema: str, table: str, relation_schema, snapshot: dict | None = None
+) -> bytes:
     """An OData v4 EDMX document describing one dataset.
 
     No key is declared. OData wants an entity key and an opteryx dataset does not
@@ -65,9 +92,18 @@ def build_edmx(workspace: str, schema: str, table: str, relation_schema) -> byte
 
     lines += [
         "      </EntityType>",
-        f'      <EntityContainer Name="Container">',
+        '      <EntityContainer Name="Container">',
+    ]
+    annotations = _snapshot_annotations(snapshot)
+    opening = (
         f"        <EntitySet Name={quoteattr(entity_set)} "
-        f'EntityType="{_NAMESPACE}.{entity_type}" />',
+        f'EntityType="{_NAMESPACE}.{entity_type}"'
+    )
+    if annotations:
+        lines += [opening + ">", *annotations, "        </EntitySet>"]
+    else:
+        lines.append(opening + " />")
+    lines += [
         "      </EntityContainer>",
         "    </Schema>",
         "  </edmx:DataServices>",

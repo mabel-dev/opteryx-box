@@ -87,11 +87,9 @@ class TestProtectedRoutes:
     @pytest.mark.parametrize(
         "method, path",
         [
-            ("get", "/api/v1/jobs/recent"),
-            ("get", "/api/v1/jobs/anything/status"),
-            ("get", "/api/v1/jobs/anything/results"),
-            ("post", "/api/v1/jobs"),
+            ("post", "/api/v1/query"),
             ("post", "/api/v1/check"),
+            ("get", "/odata/api/v4/"),
             ("get", "/me"),
         ],
     )
@@ -103,7 +101,7 @@ class TestProtectedRoutes:
 
     def test_a_forged_token_is_refused(self, anonymous_client):
         response = anonymous_client.get(
-            "/api/v1/jobs/recent", headers={"Authorization": "Bearer eyJhbGciOiJub25lIn0.e30."}
+            "/me", headers={"Authorization": "Bearer eyJhbGciOiJub25lIn0.e30."}
         )
         assert response.status_code == 401
 
@@ -128,9 +126,7 @@ class TestProtectedRoutes:
             key.private_pem.decode(),
             algorithm=key.algorithm,
         )
-        response = anonymous_client.get(
-            "/api/v1/jobs/recent", headers={"Authorization": f"Bearer {stale}"}
-        )
+        response = anonymous_client.get("/me", headers={"Authorization": f"Bearer {stale}"})
         assert response.status_code == 401
 
 

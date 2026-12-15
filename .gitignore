@@ -5,3 +5,4 @@ data/
 scratch/
 *.egg-info/
 .venv-verify/
+build/

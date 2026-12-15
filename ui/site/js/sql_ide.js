@@ -11381,7 +11381,7 @@
       // Rendered as a real line break by .recent-retention-note's
       // white-space: pre-line — textContent rather than innerHTML so a search
       // term echoed into the note could never be markup.
-      const RETENTION_LINE = `Query history is kept for ${RESULT_RETENTION_DAYS} days.`;
+      const RETENTION_LINE = "Results are not stored: this lists queries run in this tab.";
       // Stands in for RETENTION_LINE while filtering, because a filtered
       // request only scans back RECENT_SEARCH_DEPTH jobs. Pairing a match
       // count with the 10-day line would read as "these are all the matches
@@ -15960,7 +15960,7 @@ SELECT name,
         // Try OData $metadata endpoint for both tables and views
         if (workspace && schema && table) {
           try {
-            const odataUrl = `https://odata.opteryx.app/api/v4/${enc(workspace)}/${enc(schema)}/${enc(table)}/$metadata`;
+            const odataUrl = `${OPTERYX_CONFIG.ODATA_BASE_URL}/${enc(workspace)}/${enc(schema)}/${enc(table)}/$metadata`;
             const odataToken =
               typeof tokenManager !== "undefined" && tokenManager.getAccessToken
                 ? tokenManager.getAccessToken()
@@ -16605,7 +16605,7 @@ SELECT name,
                 : null;
             window.OpteryxPropertyGraph.load(
               pgContainer,
-              `https://odata.opteryx.app/api/v4/${enc(workspace)}/${enc(schema)}/${enc(table)}`,
+              `${OPTERYX_CONFIG.ODATA_BASE_URL}/${enc(workspace)}/${enc(schema)}/${enc(table)}`,
               (url, init) =>
                 fetch(url, {
                   ...init,

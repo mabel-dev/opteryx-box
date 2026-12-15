@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import logging
 import threading
+import uuid
 
 import opteryx
 from opteryx.connectors import register_workspace
@@ -59,42 +60,7 @@ def register() -> None:
         _registered.set()
 
 
-def _apply_sandbox_row_limit(query_session) -> None:
-    """Lower `sql_select_limit` for this session.
-
-    `sql_select_limit` is SERVER-owned, and the write gate is the VARIABLES
-    CONTAINER's owner rank -- not the caller's entitlements, so no amount of
-    `platform_admin` on the session lets it through. A deployment lowering its own
-    limit is exactly what SERVER ownership is for; the engine simply exposes no
-    public seam for it, so the container's rank is raised for the assignment and
-    put back immediately.
-
-    Put back deliberately: with the rank left raised, a visitor's own
-    `SET sql_select_limit = 2000000000` would succeed and undo the cap. Restoring
-    it means the engine refuses that with a PermissionsError, which is the whole
-    point of setting it here rather than trusting the query not to ask.
-    """
-    from types import SimpleNamespace
-
-    from opteryx.variables import SYSTEM_VARIABLES_DEFAULTS
-    from opteryx.variables import VariableOwner
-
-    variables = query_session.context.variables
-    original_owner = variables._owner
-    variables._owner = VariableOwner.SERVER
-    try:
-        # The setter reads only `.type` and `.value`. A plain object rather than the
-        # engine's expression node class, which has moved between releases and
-        # broke this import once (opteryx-core 0.9.9x dropped `opteryx.models.Node`).
-        variables["sql_select_limit"] = SimpleNamespace(
-            type=SYSTEM_VARIABLES_DEFAULTS["sql_select_limit"][0],
-            value=settings.sandbox_row_limit,
-        )
-    finally:
-        variables._owner = original_owner
-
-
-def session(query_id: str):
+def session(query_id: str | None = None):
     """A session for one statement.
 
     `access_policies` is deliberately absent, which opteryx-core reads as owner-on-
@@ -104,7 +70,4 @@ def session(query_id: str):
     whole estate.
     """
     register()
-    query_session = opteryx.session(user=settings.admin_user, query_id=query_id)
-    if settings.sandbox:
-        _apply_sandbox_row_limit(query_session)
-    return query_session
+    return opteryx.session(user=settings.admin_user, query_id=query_id or uuid.uuid4().hex)

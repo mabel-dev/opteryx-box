@@ -41,6 +41,15 @@ EXCLUDE_FILES = [
     # "Load sample data" copies TPC-H from the fleet's bucket into a workspace the
     # caller owns. The box is read-only and has neither.
     "js/load-sample.js",
+    # The notifications bell polls control.opteryx.app with the signed-in
+    # token. A box must never send its token to the fleet, and has no feed.
+    "js/notifications.js",
+    # "Connect a bucket" stores secrets and creates tables: a read-only box
+    # with no secret store can do neither.
+    "js/connect-bucket.js",
+    # "Open in Excel / Power BI" hands out an OData feed of a query's rows,
+    # which needs the entity-set read and $translate the box does not serve.
+    "js/spreadsheet-connect.js",
 ]
 
 # Elements removed from studio/index.html by id. These are the user-menu entries for
@@ -75,6 +84,15 @@ STRIP_ELEMENT_IDS = [
     # Removed rather than left permanently hidden.
     "tab-trace",
     "trace-panel",
+    # Writes. The box is read-only over its catalog, and "Save as dataset"
+    # posts to jobs.opteryx.app by a hard-coded URL besides.
+    "save-as-dataset-btn",
+    "save-as-view-btn",
+    # The OData-feed dialog (spreadsheet-connect.js, excluded above).
+    "connect-tool-btn",
+    # The bucket drawer and its rail button (connect-bucket.js, excluded above).
+    "rail-bucket",
+    "drawer-bucket",
 ]
 
 # Elements removed by attribute rather than id -- the settings nav buttons carry
@@ -83,7 +101,11 @@ STRIP_ELEMENT_IDS = [
 # Nothing is currently removed by attribute: the settings page, which was the only
 # thing needing it, is now generated rather than trimmed. The mechanism stays for
 # the next page that needs it.
-STRIP_ELEMENT_ATTRS = []
+STRIP_ELEMENT_ATTRS = [
+    # The notifications bell (notifications.js, excluded above). Its wrapper
+    # carries a class and no id.
+    ("class", "notif-host"),
+]
 
 # <script src="..."> tags removed from every page, matched on substring. A page that
 # keeps the tag for a file EXCLUDE_FILES deleted would 404 on load.
@@ -97,6 +119,9 @@ STRIP_SCRIPT_SRCS = [
     "dev-mock.js",
     "system-status.js",
     "load-sample.js",
+    "notifications.js",
+    "connect-bucket.js",
+    "spreadsheet-connect.js",
 ]
 
 STRIP_STYLE_HREFS = [
@@ -114,6 +139,43 @@ STRIP_STYLE_HREFS = [
 # The mechanism stays: it is the right home for the next literal upstream grows,
 # and it fails the build rather than rotting.
 REWRITES = [
+    # --- History lives in the tab ----------------------------------------------
+    # Results are not stored, so Recent Queries lists this tab's runs (answered
+    # by box-adapter.js), not ten days of server-side history.
+    (
+        "js/sql_ide.js",
+        "const RETENTION_LINE = `Query history is kept for ${RESULT_RETENTION_DAYS} days.`;",
+        'const RETENTION_LINE = "Results are not stored: this lists queries run in this tab.";',
+    ),
+    (
+        "studio/index.html",
+        "Query history is kept for 10 days.",
+        "Results are not stored: this lists queries run in this tab.",
+    ),
+    # --- Sign-out stays on the frontend ---------------------------------------
+    # The fleet's auth service ends a server-side session at /logout. The box
+    # has none -- its tokens are stateless and app.js has just cleared them --
+    # and the backend is on another origin, so navigating there lands on a 404.
+    (
+        "js/app.js",
+        "window.location.href = `${authBaseURL}/logout`;",
+        'window.location.href = "/login.html";',
+    ),
+    # --- The details pane reads the box's $metadata, not the fleet's ----------
+    # Both reads hard-code odata.opteryx.app rather than reading config, so a
+    # box's details pane asked the FLEET about the box's datasets -- with the
+    # box's token -- and showed nothing. Pointed at ODATA_BASE_URL like every
+    # other odata read in Studio.
+    (
+        "js/sql_ide.js",
+        "const odataUrl = `https://odata.opteryx.app/api/v4/${enc(workspace)}/${enc(schema)}/${enc(table)}/$metadata`;",
+        "const odataUrl = `${OPTERYX_CONFIG.ODATA_BASE_URL}/${enc(workspace)}/${enc(schema)}/${enc(table)}/$metadata`;",
+    ),
+    (
+        "js/sql_ide.js",
+        "`https://odata.opteryx.app/api/v4/${enc(workspace)}/${enc(schema)}/${enc(table)}`,",
+        "`${OPTERYX_CONFIG.ODATA_BASE_URL}/${enc(workspace)}/${enc(schema)}/${enc(table)}`,",
+    ),
     # Studio's own copy still advertises the panels this build removes. The markup
     # is gone but the prose lives in sql_ide.js, so a user is told to look at an
     # "Explain" (execution plan) tab that is not there, and offered a tour of Upload and
@@ -218,3 +280,82 @@ REWRITES = [
         'title="Everything on this tab, as JSON',
     ),
 ]
+
+
+# --- Endpoints ----------------------------------------------------------------
+#
+# Every endpoint the shipped Studio calls must be one of these, or the build
+# fails (build_ui.py's `check_endpoints`). That is the guard against the drift
+# that once left every query failing: Studio moved to a newer results protocol
+# and nothing noticed until a user pressed Run.
+#
+# Paths are normalised: anything interpolated becomes `{}`, the query string is
+# dropped, and odata paths carry the `/odata/api/v4` prefix ODATA_BASE_URL has.
+
+# Served by the backend (app/). tests/test_ui.py checks this list against the
+# backend's own route table, so it cannot claim a route that is not there.
+SERVED_BY_API = [
+    "/token",
+    "/me",
+    "/health",
+    "/.well-known/jwks.json",
+    "/.well-known/openid-configuration",
+    "/api/v1/query",
+    "/api/v1/check",
+    "/odata/api/v4/",
+    "/odata/api/v4/{}/{}/{}/$metadata",
+]
+
+# Answered in the browser by js/box-adapter.js (scripts/box_adapter.js) from the
+# response to /api/v1/query: Studio's asynchronous jobs protocol, kept so Studio
+# runs unmodified while the backend stores nothing.
+ANSWERED_IN_BROWSER = [
+    "/api/v1/jobs",
+    "/api/v1/jobs/recent",
+    "/api/v1/jobs/{}/status",
+    "/api/v1/jobs/{}/results",
+    "/api/v1/jobs/{}/cancel",
+    "/odata/api/v4/job/{}",
+]
+
+# Called by the shipped Studio and NOT served, each with why that is acceptable.
+# An entry that stops matching anything fails the build, like every other rule.
+NOT_SERVED = {
+    "/api/v1/estimate": (
+        "the processed-volume estimate beside the editor. Studio shows "
+        "'estimate unavailable' and everything else works."
+    ),
+    "/api/v1/usage": "only the 'Your data' home tab reads it, and that tab is removed.",
+    "/api/v1/variables": "saved variables: the rail and pane are removed.",
+    "/api/v1/variables/{}": "saved variables: the rail and pane are removed.",
+    "/odata/api/v4/{}/information_schema/column_relationships": (
+        "join suggestions from declared relationships. The read fails, the editor "
+        "offers its ordinary suggestions, and an Iceberg catalog declares none anyway."
+    ),
+    "/odata/api/v4/$translate": (
+        "the OData-feed dialog's SQL translation. Its button is stripped and its "
+        "script excluded, so the code never runs."
+    ),
+    "/odata/api/v4/{}": (
+        "the same property-graph row read, built from a joined dataset path for "
+        "GRAPH_TABLE completions. Only property-graph datasets ask, and an Iceberg "
+        "catalog has none."
+    ),
+    "/odata/api/v4/{}/{}/{}": (
+        "the property-graph view's row read. Only property-graph datasets draw it, "
+        "and an Iceberg catalog has none."
+    ),
+}
+
+# Fleet hosts a shipped script may still name, by file. Any other literal
+# `https://<service>.opteryx.app/...` that is not a config fallback fails the
+# build: a box must never send a request -- or its token -- to the fleet.
+FLEET_HOSTS_ALLOWED = {
+    ("js/sql_ide.js", "agent.opteryx.app"): (
+        "the assistant's endpoints. Its rail and drawer are stripped, so the code "
+        "never runs."
+    ),
+    ("js/sql_ide.js", "jobs.opteryx.app"): (
+        "'Save as dataset', whose button is stripped, so the code never runs."
+    ),
+}

@@ -162,30 +162,29 @@ class Settings:
     # someone else's queries running on your data.
     admin_password: str = os.environ.get("OPTERYX_ADMIN_PASSWORD", "")
 
-    # --- sandbox -------------------------------------------------------------
-    # A public "try Opteryx" deployment. Not a security boundary on its own -- it
-    # narrows what a stranger can cost you, it does not make arbitrary SQL safe.
-    sandbox: bool = os.environ.get("OPTERYX_SANDBOX", "").strip().lower() in (
-        "1",
-        "true",
-        "yes",
-    )
-    # The engine's own `sql_select_limit` defaults to 1,073,741,824 rows, which is
-    # a backstop rather than a budget. In a sandbox the result set is the thing a
-    # visitor can make expensive, so it comes down to something a small container
-    # can hold. Rejected at PLAN time by the engine's result-size guard, with a
-    # message telling the caller to add a LIMIT -- not aborted mid-stream after the
-    # work is already done.
-    sandbox_row_limit: int = int(os.environ.get("OPTERYX_SANDBOX_ROW_LIMIT", "1000000"))
-
     # --- execution -----------------------------------------------------------
-    # One statement at a time by default. The box is a single container, usually on
-    # a laptop or a small VM, and the engine is itself multi-threaded -- letting
-    # several statements run concurrently oversubscribes the machine rather than
-    # going faster, and makes an OOM far likelier.
-    max_concurrent_jobs: int = int(os.environ.get("OPTERYX_MAX_CONCURRENT_JOBS", "1"))
+    # Statements running at once in ONE instance. The engine is itself
+    # multi-threaded, so concurrent statements on one instance oversubscribe it
+    # rather than going faster; scale by adding instances instead, which the
+    # backend is stateless enough to allow. Further requests wait their turn.
+    max_concurrent_queries: int = int(os.environ.get("OPTERYX_MAX_CONCURRENT_QUERIES", "1"))
+    # The most rows one response carries. The whole result is rendered in this
+    # process and held in the browser tab that asked, so this is a memory budget
+    # for both. A result past it is cut, and the response says so.
+    max_result_rows: int = int(os.environ.get("OPTERYX_MAX_RESULT_ROWS", "100000"))
+    # Rows per morsel pulled from the engine. A tuning knob, not a limit.
     result_batch_rows: int = int(os.environ.get("OPTERYX_RESULT_BATCH_ROWS", "50000"))
-    statement_timeout_s: float = float(os.environ.get("OPTERYX_STATEMENT_TIMEOUT_S", "300"))
+
+    # --- browser access --------------------------------------------------------
+    # Origins allowed to call this API from a browser: the Studio frontend's
+    # origin when it is served from a different host or port than the backend.
+    # Comma-separated, e.g. `https://studio.example.internal`. Empty means no
+    # CORS headers, which is right when both are behind one origin.
+    cors_origins: tuple = tuple(
+        origin.strip().rstrip("/")
+        for origin in os.environ.get("OPTERYX_CORS_ORIGINS", "").split(",")
+        if origin.strip()
+    )
 
     @property
     def workspace(self) -> str:
@@ -205,14 +204,6 @@ class Settings:
             if catalog.workspace == workspace:
                 return catalog
         return None
-
-    @property
-    def jobs_db(self) -> Path:
-        return self.data_dir / "jobs.db"
-
-    @property
-    def results_dir(self) -> Path:
-        return self.data_dir / "results"
 
     def require_valid(self) -> None:
         """Refuse to serve rather than serve insecurely.

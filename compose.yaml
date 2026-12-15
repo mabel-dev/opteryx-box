@@ -1,0 +1,34 @@
+# Both halves on one machine:  OPTERYX_ADMIN_PASSWORD=... docker compose up --build
+# Studio at http://localhost:8080, its API at http://localhost:8081.
+#
+# Against your own catalog, set the OPTERYX_CATALOG_* variables on `api` (see the
+# README). To scale the API out:  docker compose up --scale api=3  behind a load
+# balancer of your own -- set OPTERYX_SIGNING_KEY first so every copy accepts the
+# same sign-in.
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: opteryx-box-api
+    environment:
+      OPTERYX_ADMIN_PASSWORD: ${OPTERYX_ADMIN_PASSWORD:?set OPTERYX_ADMIN_PASSWORD}
+      OPTERYX_SIGNING_KEY: ${OPTERYX_SIGNING_KEY:-}
+      # The browser loads Studio from the ui container's origin and calls this
+      # one directly, so this origin has to be allowed.
+      OPTERYX_CORS_ORIGINS: ${OPTERYX_UI_ORIGIN:-http://localhost:8080}
+    ports:
+      - "8081:8080"
+
+  ui:
+    build:
+      context: .
+      dockerfile: ui/Dockerfile
+    image: opteryx-box-ui
+    environment:
+      # Where the BROWSER reaches the API -- not the compose network name.
+      OPTERYX_API_URL: ${OPTERYX_API_URL:-http://localhost:8081}
+    ports:
+      - "8080:8080"
+    depends_on:
+      - api

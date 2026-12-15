@@ -1,7 +1,7 @@
 """A box wired to a real, local Iceberg catalog in a temp directory.
 
 Nothing is mocked: the tests write a genuine Iceberg table with pyiceberg, point
-the box's config at it, and drive the real FastAPI app. A jobs API that passes
+the box's config at it, and drive the real FastAPI app. A query API that passes
 against a fake engine would tell us nothing -- the whole question is whether the
 contract survives contact with the actual query path.
 
@@ -99,20 +99,13 @@ def client(box_env, anonymous_client):
 
 @pytest.fixture
 def run_query(client):
-    """Submit a statement and poll to a terminal state, as Studio does."""
-    import time
+    """Run a statement as Studio's adapter does, and return the response body."""
 
-    def _run(sql, timeout=30):
-        created = client.post("/api/v1/jobs", json={"sql_text": sql})
-        assert created.status_code == 201, created.text
-        handle = created.json()["execution_id"]
-
-        deadline = time.time() + timeout
-        while time.time() < deadline:
-            status = client.get(f"/api/v1/jobs/{handle}/status").json()
-            if status["status"] in ("COMPLETED", "FAILED", "CANCELLED"):
-                return handle, status
-            time.sleep(0.05)
-        raise AssertionError(f"job {handle} did not finish within {timeout}s")
+    def _run(sql, parameters=None):
+        response = client.post(
+            "/api/v1/query", json={"sql_text": sql, "parameters": parameters}
+        )
+        assert response.status_code == 200, response.text
+        return response.json()
 
     return _run

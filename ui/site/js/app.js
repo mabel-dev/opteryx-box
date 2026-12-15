@@ -4674,7 +4674,7 @@
           // Clear tokens locally
           tokenManager.clearTokens();
           // Navigate to auth service logout (backend will clear session and redirect)
-          window.location.href = `${authBaseURL}/logout`;
+          window.location.href = "/login.html";
         });
       }
 
