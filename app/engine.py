@@ -74,7 +74,8 @@ def _apply_sandbox_row_limit(query_session) -> None:
     it means the engine refuses that with a PermissionsError, which is the whole
     point of setting it here rather than trusting the query not to ask.
     """
-    from opteryx.models import Node
+    from types import SimpleNamespace
+
     from opteryx.variables import SYSTEM_VARIABLES_DEFAULTS
     from opteryx.variables import VariableOwner
 
@@ -82,8 +83,10 @@ def _apply_sandbox_row_limit(query_session) -> None:
     original_owner = variables._owner
     variables._owner = VariableOwner.SERVER
     try:
-        variables["sql_select_limit"] = Node(
-            node_type=None,
+        # The setter reads only `.type` and `.value`. A plain object rather than the
+        # engine's expression node class, which has moved between releases and
+        # broke this import once (opteryx-core 0.9.9x dropped `opteryx.models.Node`).
+        variables["sql_select_limit"] = SimpleNamespace(
             type=SYSTEM_VARIABLES_DEFAULTS["sql_select_limit"][0],
             value=settings.sandbox_row_limit,
         )

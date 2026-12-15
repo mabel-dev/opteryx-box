@@ -12,8 +12,11 @@ dependencies = [
     # A wrong answer that looks like an empty result set is the worst failure
     # this project can ship, so the floor is pinned rather than trusted to
     # resolution order.
-    "opteryx-core>=0.9.99",
-    "opteryx-iceberg>=0.1.5",
+    # Capped below the next minor: opteryx-core 0.10 changed the session API the
+    # runner reads, and opteryx-iceberg 0.2 supports only REST catalogs, which
+    # breaks the built-in SQLite demo catalog. Raise these with a port, not a bump.
+    "opteryx-core>=0.9.99,<0.10",
+    "opteryx-iceberg>=0.1.5,<0.2",
     "opteryx-catalog>=0.4.141",
     # pyiceberg 0.12 is the first release with a cp314 wheel; 0.11.1 ships none,
     # and this image has no C/Rust toolchain to fall back on.
