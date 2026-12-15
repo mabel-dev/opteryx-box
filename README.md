@@ -120,6 +120,33 @@ table both return correctly, with no code change — only configuration.
 The empty `X-Iceberg-Access-Delegation` header is not optional: pyiceberg otherwise
 requests `vended-credentials`, which Polaris 1.7 rejects.
 
+### Google BigLake metastore (no catalog secret)
+
+BigLake's Iceberg REST catalog authenticates the caller's own Google identity, so
+on Cloud Run the attached service account is the whole credential: nothing goes
+in Secret Manager and nothing can leak. pyiceberg's `google` auth manager does it,
+passed as JSON because `auth` is a nested property:
+
+```bash
+OPTERYX_CATALOG_2_WORKSPACE=public
+OPTERYX_CATALOG_2_TYPE=rest
+OPTERYX_CATALOG_2_URI=https://biglake.googleapis.com/iceberg/v1/restcatalog
+OPTERYX_CATALOG_2_WAREHOUSE=gs://<bucket>            # a gcs-bucket catalog is named after its bucket
+OPTERYX_CATALOG_2_PROPERTIES='{"auth":{"type":"google"},"header.X-Iceberg-Access-Delegation":""}'
+```
+
+The reader needs `roles/biglake.viewer` **on the catalog** (`gcloud biglake iceberg
+catalogs set-iam-policy`), plus `roles/storage.objectViewer` on the bucket for the
+data files (see below). Neither needs a project-level grant, and no
+`x-goog-user-project` header is needed for a service account in the catalog's own
+project. A fresh catalog grant takes a minute or two to apply: until then queries
+fail with `Permission 'biglake.catalogs.get' denied`.
+
+Off Cloud Run, `google.auth.default()` with a service-account key file asks for a
+token with **no scope** and fails with `invalid_scope`. Pass one:
+`{"auth":{"type":"google","google":{"scopes":["https://www.googleapis.com/auth/cloud-platform"]}}, ...}`.
+The metadata server on Cloud Run does not need it.
+
 ### Two credential paths, not one
 
 A remote catalog whose warehouse lives in cloud storage needs credentials **twice**,
@@ -252,6 +279,56 @@ both an ordinary box and a sandbox with no second UI build to keep in step.
 you; it does not make arbitrary SQL from the internet safe. Before putting one on a
 public URL, also consider: a per-visitor job store (or none), an execution-time
 limit, and how `--max-instances 1` interacts with more than one visitor at a time.
+
+### The public playground (sandbox.opteryx.app)
+
+Cloud Run service `sandbox-opteryx-app` (project `mabeldev`, `us-east1`) runs this
+image with `OPTERYX_SANDBOX=1` and two catalogs:
+
+| Workspace | Catalog | Data |
+|---|---|---|
+| `main` | SQLite, baked into the image | `main.demo.orders`, `main.demo.planets` |
+| `public` | BigLake Iceberg REST catalog `opteryx-sandbox-data` (type `gcs-bucket`) | bucket `gs://opteryx-sandbox-data` (`us-east1`) |
+
+`public.*` uses the same table names as opteryx.app's `public` workspace, so a query
+copies between the two. Loaded so far: `public.astronomy.{planets, moons, stars,
+exoplanets, moon_orbits}`, copied from the current snapshots under
+`gs://opteryx_data/public/astronomy/`.
+
+**What a visitor can reach.** Every visitor runs arbitrary SQL as the service's
+account, `opteryx-sandbox@mabeldev.iam.gserviceaccount.com`. It has **no project
+roles**, only:
+
+- `roles/biglake.viewer` on the catalog `opteryx-sandbox-data`, and nothing else in
+  BigLake;
+- `roles/storage.objectViewer` on `gs://opteryx-sandbox-data`, and no other bucket.
+
+So the bucket must only ever hold playground data. The catalog config is the
+BigLake block above, with no secret. The only Secret Manager entry is the signing
+key, `sandbox-opteryx-signing-key`.
+
+**Adding a dataset.** Writes never use the sandbox's account. Load with pyiceberg
+as a person with write access to the catalog and the bucket, using user ADC (`env -u
+GOOGLE_APPLICATION_CREDENTIALS` if a key file is set in your shell):
+
+```python
+import pyarrow.parquet as pq
+from pyiceberg.catalog import load_catalog
+
+catalog = load_catalog(
+    "public", type="rest",
+    uri="https://biglake.googleapis.com/iceberg/v1/restcatalog",
+    warehouse="gs://opteryx-sandbox-data",
+    auth={"type": "google", "google": {"scopes": ["https://www.googleapis.com/auth/cloud-platform"]}},
+    **{"header.x-goog-user-project": "mabeldev", "header.X-Iceberg-Access-Delegation": ""},
+)
+catalog.create_namespace("astronomy")
+data = pq.read_table("planets.parquet")
+catalog.create_table("astronomy.planets", schema=data.schema).append(data)
+```
+
+New tables show up in Studio within the OData listing's 30-second cache. No
+redeploy is needed.
 
 ## Read-only
 
