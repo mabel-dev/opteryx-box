@@ -1,0 +1,2678 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Opteryx Studio</title>
+        <script>
+            (function () {
+                try {
+                    var t = localStorage.getItem("opteryx-theme");
+                    if (t !== "dark" && t !== "light") t = "light";
+                    document.documentElement.setAttribute("data-theme", t);
+                } catch (e) {
+                    document.documentElement.setAttribute(
+                        "data-theme",
+                        "light",
+                    );
+                }
+            })();
+        </script>
+        <link rel="icon" type="image/svg+xml" href="/img/favicon.svg" />
+        <!-- ?v=<APP_VERSION> forces browsers to fetch fresh CSS/JS on each
+             release. Without it, the stale-cache problem mixes an old
+             stylesheet with new markup (squashed footer, lost stickiness).
+             Every local asset below carries the SAME stamp: a partial bump
+             is what produces the mixed old-CSS/new-JS state, so they move
+             together or not at all. `make bump-version` rewrites all of
+             them (and window.__APP_VERSION); `make check-version` fails the
+             build if any drift apart or an asset is left unstamped. -->
+        <script>
+            window.__APP_VERSION = "20261215b";
+        </script>
+        <!-- style.css is the single source of truth for base design tokens
+             (DESIGN.md) and must load before studio.css, which builds
+             IDE-specific tokens on top of these vars rather than redefining
+             them. -->
+        <link rel="stylesheet" href="/css/style.css?v=20261215b" />
+        <link rel="stylesheet" href="/css/tooltip.css?v=20261215b" />
+        <link rel="stylesheet" href="/css/studio.css?v=20261215b" />
+        <link rel="stylesheet" href="/css/studio-app-patch.css?v=20261215b" />
+        <!-- Backend hostnames for this deployment. Injected by the deploy
+             (and by scripts/run_local.py locally); absent in the repo, so a
+             404 here is normal and harmless — every consumer falls back to
+             its own production defaults. Must be the first script on the
+             page: session-boot.js constructs TokenManager synchronously
+             below, and TokenManager reads AUTH_BASE_URL in its constructor. -->
+        <script src="/config.js?v=20261215b"></script>
+        <!-- ?dev=1: mocks fetch() + seeds a fake session, so app.js and
+             sql_ide.js run completely unmodified against fixture data
+             instead of a hand-written fake DOM. Must load before
+             token_manager.js/api_adapter.js so nothing races ahead of the
+             mock being in place. No-ops entirely when ?dev=1 isn't set, so
+             this is always loaded — dev and production share one script
+             list, which is the whole point (see dev-mock.js for why). -->
+        <!-- Records a deep link (?query=, ?chart=, ?connect=) before anything
+             can bounce a signed-out visitor to /login.html, so sign-in can
+             come back to it. See return-to.js. -->
+        <script src="/js/return-to.js?v=20261215b"></script>
+        <!-- Ties the browser-held work (last query, assistant chats) to the
+             account that wrote it: app.js claims it on /me, Sign out clears
+             it. Before app.js and sql_ide.js. See account-storage.js. -->
+        <script src="/js/account-storage.js?v=20261215b"></script>
+        <!-- First touch for the acquisition funnel; sql_ide.js sends it with
+             each query. See attribution.js. -->
+        <script src="/js/attribution.js?v=20261215b"></script>
+        <!-- Must precede app.js/sql_ide.js: both fetch $metadata through it. -->
+        <script src="/js/odata-metadata.js?v=20261215b"></script>
+        <!-- Draws a property graph's structure in both details panels
+             (app.js, sql_ide.js). Must precede both. -->
+        <script src="/js/property-graph.js?v=20261215b"></script>
+        <!-- Join completion from declared relationships: the editor-free half
+             (which join the cursor is in, what relates to what, the
+             once-per-workspace store). Must precede sql_ide.js. -->
+        <script src="/js/join-relationships.js?v=20261215b"></script>
+        <script src="/vendor/pulsar/token_manager.js?v=20261215b"></script>
+        <script src="/vendor/pulsar/api_adapter.js?v=20261215b"></script>
+        <!-- Mints an access token from the stored refresh token and arms the
+             proactive-refresh timer. Nothing called TokenManager.initialize()
+             before, so the token was only ever renewed reactively, one failed
+             401 at a time. -->
+        <script src="/js/session-boot.js?v=20261215b"></script>
+        <!-- Only for app.js's billing_admin check on the user menu; the
+             billing UI itself lives on its own pages. -->
+        <!-- Formats/highlights the Details panel's view definition; also
+             used by app/manage-dataset.html. -->
+        <script src="/js/sql-format.js?v=20261215b"></script>
+        <!-- Gate for SQL that arrives in a link (?query=) and for Copy link:
+             a single read-only SELECT or nothing. Must precede sql_ide.js. -->
+        <script src="/js/sql-readonly.js?v=20261215b"></script>
+        <!-- ?q= links: compress/decompress the SQL (share-link.js). -->
+        <script src="/js/share-link.js?v=20261215b"></script>
+        <script src="/js/sql-filter.js?v=20261215b"></script>
+        <!-- Metastore marks on the catalog tree's workspace rows. Small and
+             standalone on purpose: the Studio never opens the catalog panel
+             itself, and this keeps the marks from dragging js/catalog-panel.js
+             onto the app's busiest page. Needs billing-client.js above for the
+             account listing; degrades to no marks without it. -->
+        <!-- Which workspaces float to the top of the catalog tree. Tiny, no
+             dependencies, and read synchronously by app.js on first paint —
+             the list is in localStorage precisely so the tree never has to
+             render in one order and re-sort into another a beat later. -->
+        <script src="/js/catalog-favourites.js?v=20261215b"></script>
+        <script src="/js/fieldnotes.js?v=20261215b"></script>
+        <!-- Footer platform-status dot. Self-contained and defer-safe: it
+             binds its own DOM on DOMContentLoaded and no-ops on any page
+             without the footer cluster. -->
+        <!-- The chart renderer. Small and eager (the trace waterfall borrows
+             its palette); ECharts itself is ~1MB and is fetched by
+             OpteryxChart.ensure() the first time something actually draws, so
+             the sessions that never open the Chart tab never pay for it.
+             That lazy load runs AFTER Monaco's loader.js, whose AMD `define`
+             would capture ECharts' UMD wrapper — ensure() hides `define` for
+             the duration, which is why this no longer needs to precede it. -->
+        <script src="/js/chart-render.js?v=20261215b"></script>
+        <!-- Transit-map replay of the execution trace (Replay tab). Pure layout
+             plus a canvas player; no dependencies. -->
+        <script src="/js/query-replay.js?v=20261215b"></script>
+        <!-- Safe to stamp: sql_ide.js pins Monaco's module root with an
+             explicit require.config({paths:{vs:"/vendor/monaco/vs"}}), so
+             loader.js never derives a baseUrl from its own script src. -->
+        <script src="/vendor/monaco/vs/loader.js?v=20261215b"></script>
+        <!-- Opteryx's SQL dialect for Monaco, generated from opteryx-core's
+             reference catalogs (make sql-signatures). Only needs to be present
+             before sql_ide.js calls OpteryxSqlLanguage.register(), which
+             happens inside its Monaco-ready callback. -->
+        <script src="/js/opteryx-sql-language.js?v=20261215b"></script>
+        <script type="module">
+            import { format } from "https://cdn.jsdelivr.net/npm/sql-formatter@15.6.12/+esm";
+            // Opteryx's parameters, which the postgresql dialect doesn't know:
+            // without these the tokenizer splits `@ip` into `@ ip` (and
+            // `:name` into `=:name`) when it formats. `@name` is a SET
+            // variable, `@@name` a system variable, `:name` a Studio panel
+            // variable, `$1` stays positional. `::` casts are unaffected.
+            const OPTERYX_PARAM_TYPES = {
+                positional: false,
+                numbered: ["$"],
+                named: [":"],
+                custom: [{ regex: String.raw`@@?[A-Za-z_][A-Za-z0-9_]*` }],
+            };
+            // The postgresql dialect doesn't know Opteryx's own functions
+            // (SPLIT, ...), so functionCase can't reach them: they're recased
+            // from the dialect catalogue afterwards. And GRAPH_TABLE patterns
+            // aren't SQL it can read at all: sql-format.js lifts them out and
+            // lays them out itself.
+            const opteryxFunctions = () =>
+                window.OpteryxSqlLanguage
+                    ? OpteryxSqlLanguage.getFunctions()
+                          .concat(OpteryxSqlLanguage.getAggregates())
+                          .concat(["GRAPH_TABLE"])
+                    : ["GRAPH_TABLE"];
+            window.formatSQL = (sql, options) => {
+                const opts = { paramTypes: OPTERYX_PARAM_TYPES, ...options };
+                const run = (text) => {
+                    const out = format(text, opts);
+                    return opts.functionCase === "upper" && window.OpteryxSql
+                        ? OpteryxSql.upperCaseFunctions(out, opteryxFunctions())
+                        : out;
+                };
+                return window.OpteryxSql && OpteryxSql.formatGraphTables
+                    ? OpteryxSql.formatGraphTables(sql, run, opts.indent)
+                    : run(sql);
+            };
+        </script>
+        <!-- ?dev=1 convenience: pre-fill the editor with a representative
+             query so there's something to look at immediately. Everything
+             else (auth, dataset tree, recent queries) now runs for real
+             against dev-mock.js's fixtures — no separate fake-DOM path. -->
+        <script>
+            if (new URLSearchParams(location.search).get("dev") === "1") {
+                try {
+                    localStorage.setItem(
+                        "opteryx_last_query",
+                        "-- 30-day event volume by country\nSELECT country, COUNT(*) AS events,\n  APPROX_DISTINCT(user_id) AS users\nFROM events\nWHERE event_date >= '2026-03-18'\n  AND event_type IN ('pageview', 'click')\nGROUP BY country\nORDER BY events DESC\nLIMIT 25;",
+                    );
+                } catch (e) {}
+            }
+        </script>
+    </head>
+    <body>
+        <!-- Loading overlay - position:fixed, sits above .ide until auth completes -->
+        <div id="app-loading">
+            <svg viewBox="300 310 1420 1420" width="48" height="48">
+                <rect
+                    x="300"
+                    y="310"
+                    width="1420"
+                    height="1420"
+                    rx="165"
+                    ry="165"
+                    fill="#07797C"
+                />
+                <g fill="#FFFFFF">
+                    <polygon
+                        points="718.6,837.06 651.19,666.76 392.74,628.06 555.18,887.01 555.56,887.61 776.33,1077.22 759.67,900.82"
+                    />
+                    <path
+                        d="M1403.02,1110.35l-359.82-96.07l194.34-111.64l276.03-220.13l0.54-0.43l77.43-112.13l-500.94,91.17l-1.67,0.31L891.97,900.04l25.22-196.91l-21.44-90.03l-128.98,83.28l-36.69,100.49l81.83-24.91L778.25,917l-0.17,0.74L795.03,1097L987,1208.71l-10.81-53.46l90.16,127.83l-4.67,106.63c-19.2,0.56-34.64,16.35-34.64,35.68v4.66h29.31l0,0.01h43.78l57.89-234.19l256.95-17.4l1.31-0.09l190.99-135.08L1403.02,1110.35z"
+                    />
+                    <path
+                        d="M899.89,1191.19l34.94,89.51l-59.53,108.99h-7.97c-19.68,0-35.7,16.01-35.7,35.7v4.66h65.6l105.18-152.6l-9.51-46.37L899.89,1191.19z"
+                    />
+                </g>
+            </svg>
+            <p>Loading&#8230;</p>
+        </div>
+
+        <!-- IDE shell - direct child of body, always visible, height:100vh from CSS -->
+        <div class="ide">
+            <!-- Row 1: header (40px) -->
+            <header class="ide-header">
+                <div class="ide-logo">
+                    <svg
+                        viewBox="300 310 1420 1420"
+                        width="18"
+                        height="18"
+                        aria-hidden="true"
+                    >
+                        <rect
+                            x="300"
+                            y="310"
+                            width="1420"
+                            height="1420"
+                            rx="165"
+                            ry="165"
+                            fill="#07797C"
+                        />
+                        <g fill="#FFFFFF">
+                            <polygon
+                                points="718.6,837.06 651.19,666.76 392.74,628.06 555.18,887.01 555.56,887.61 776.33,1077.22 759.67,900.82"
+                            />
+                            <path
+                                d="M1403.02,1110.35l-359.82-96.07l194.34-111.64l276.03-220.13l0.54-0.43l77.43-112.13l-500.94,91.17l-1.67,0.31L891.97,900.04l25.22-196.91l-21.44-90.03l-128.98,83.28l-36.69,100.49l81.83-24.91L778.25,917l-0.17,0.74L795.03,1097L987,1208.71l-10.81-53.46l90.16,127.83l-4.67,106.63c-19.2,0.56-34.64,16.35-34.64,35.68v4.66h29.31l0,0.01h43.78l57.89-234.19l256.95-17.4l1.31-0.09l190.99-135.08L1403.02,1110.35z"
+                            />
+                            <path
+                                d="M899.89,1191.19l34.94,89.51l-59.53,108.99h-7.97c-19.68,0-35.7,16.01-35.7,35.7v4.66h65.6l105.18-152.6l-9.51-46.37L899.89,1191.19z"
+                            />
+                        </g>
+                    </svg>
+                    <span class="name">Opteryx <span class="name-sub">studio</span></span>
+                </div>
+                <div class="spacer"></div>
+                <span
+                    id="token-refresh-dot"
+                    class="token-dot"
+                    title="Session token"
+                    aria-hidden="true"
+                ></span>
+                <button
+                    class="theme-toggle"
+                    aria-label="Toggle theme"
+                    onclick="
+                        (function () {
+                            var html = document.documentElement;
+                            var current = html.getAttribute('data-theme');
+                            var next = current === 'dark' ? 'light' : 'dark';
+                            html.setAttribute('data-theme', next);
+                            try {
+                                localStorage.setItem('opteryx-theme', next);
+                            } catch (e) {}
+                            var track = document.querySelector('.theme-track');
+                            if (track) {
+                                if (next === 'dark')
+                                    track.classList.add('dark');
+                                else track.classList.remove('dark');
+                            }
+                        })()
+                    "
+                >
+                    <div class="theme-track" id="theme-track">
+                        <div class="theme-knob">
+                            <svg
+                                width="10"
+                                height="10"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2.5"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                            >
+                                <circle cx="12" cy="12" r="4" />
+                                <line x1="12" y1="2" x2="12" y2="6" />
+                                <line x1="12" y1="18" x2="12" y2="22" />
+                                <line x1="4.22" y1="4.22" x2="7.05" y2="7.05" />
+                                <line
+                                    x1="16.95"
+                                    y1="16.95"
+                                    x2="19.78"
+                                    y2="19.78"
+                                />
+                                <line x1="2" y1="12" x2="6" y2="12" />
+                                <line x1="18" y1="12" x2="22" y2="12" />
+                                <line
+                                    x1="4.22"
+                                    y1="19.78"
+                                    x2="7.05"
+                                    y2="16.95"
+                                />
+                                <line
+                                    x1="16.95"
+                                    y1="7.05"
+                                    x2="19.78"
+                                    y2="4.22"
+                                />
+                            </svg>
+                        </div>
+                    </div>
+                </button>
+                <div class="user-menu-host">
+                    <button
+                        class="user-chip"
+                        id="user-menu-btn"
+                        type="button"
+                        data-menu-toggle="user-menu-dropdown"
+                        aria-haspopup="menu"
+                        aria-expanded="false"
+                    >
+                        <span class="avatar" id="user-avatar">?</span>
+                        <span class="user-chip__name" id="user-display"
+                            >User</span
+                        >
+                        <svg
+                            class="user-chip__caret"
+                            width="10"
+                            height="10"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2.5"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                        >
+                            <polyline points="6 9 12 15 18 9" />
+                        </svg>
+                    </button>
+                    <div
+                        id="user-menu-dropdown"
+                        class="menu hidden"
+                        role="menu"
+                    >
+                        <!-- Who is signed in. The chip above is an avatar
+                             only (initials), which isn't enough to tell two
+                             accounts apart — so the menu opens by naming
+                             the identity in full (issue #587). Filled by
+                             app.js once /me resolves; not an item, so it
+                             takes no focus and does nothing on click. -->
+                        <div
+                            class="menu__info menu__identity"
+                            id="user-menu-identity"
+                            role="presentation"
+                        >
+                            <div
+                                class="menu__identity-name"
+                                id="user-menu-name"
+                            ></div>
+                            <div
+                                class="menu__identity-sub hidden"
+                                id="user-menu-email"
+                            ></div>
+                        </div>
+                        <!-- Settings, spelled out: each of its tabs is an
+                             item here and opens straight on that tab
+                             (data-section → settings.html?section=), so
+                             nothing is one click deeper than it needs to be.
+                             Billing is its own page, open to every user —
+                             usage and the card for everyone, the account
+                             record and members for a billing_admin. -->
+                        <button
+                            id="settings-account-btn"
+                            class="menu__item"
+                            type="button"
+                            data-section="account"
+                        >
+                            <svg
+                                width="13"
+                                height="13"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                            >
+                                <!--!Tabler Icons v3 - MIT License - https://tabler.io/icons?icon=user-->
+                                <path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0" />
+                                <path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" />
+                            </svg>
+                            Account
+                        </button>
+                        <button
+                            id="settings-tokens-btn"
+                            class="menu__item"
+                            type="button"
+                            data-section="tokens"
+                        >
+                            <svg
+                                width="13"
+                                height="13"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                            >
+                                <!--!Tabler Icons v3 - MIT License - https://tabler.io/icons?icon=key-->
+                                <path d="M16.555 3.843l3.602 3.602a2.877 2.877 0 0 1 0 4.069l-2.643 2.643a2.877 2.877 0 0 1 -4.069 0l-.301 -.301l-6.558 6.558a2 2 0 0 1 -1.239 .578l-.175 .008h-1.172a1 1 0 0 1 -.993 -.883l-.007 -.117v-1.172a2 2 0 0 1 .467 -1.284l.119 -.13l.414 -.414h2v-2h2v-2l2.144 -2.144l-.301 -.301a2.877 2.877 0 0 1 0 -4.069l2.643 -2.643a2.877 2.877 0 0 1 4.069 0z" />
+                                <path d="M15 9h.01" />
+                            </svg>
+                            Access Tokens
+                        </button>
+                        <button
+                            id="settings-providers-btn"
+                            class="menu__item"
+                            type="button"
+                            data-section="providers"
+                        >
+                            <!-- Sparkles, not the bolt settings.html's nav
+                                 uses: the bolt is already Tasks & Triggers
+                                 in this same menu. -->
+                            <svg
+                                width="13"
+                                height="13"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                            >
+                                <!--!Tabler Icons v3 - MIT License - https://tabler.io/icons?icon=sparkles-->
+                                <path d="M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2zm0 -12a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2zm-7 12a6 6 0 0 1 6 -6a6 6 0 0 1 -6 -6a6 6 0 0 1 -6 6a6 6 0 0 1 6 6z" />
+                            </svg>
+                            AI Providers
+                        </button>
+                        
+                        <!-- Your own settings above, the workspace-wide
+                             pages below. -->
+                        <div class="menu__divider"></div>
+                        
+                        
+                        <!-- The platform health fieldnote, opened in a new tab:
+                             it replaced the page Studio used to carry. Hidden
+                             until app.js confirms this user holds the
+                             data_admin entitlement: it describes every
+                             account, and its relations are row-filtered to the
+                             caller's own billing account for everyone else, so
+                             without the entitlement it would show one account's
+                             usage under the heading "Platform health". -->
+                        <button
+                            id="platform-health-btn"
+                            class="menu__item hidden"
+                            type="button"
+                            data-href="https://fieldnotes.opteryx.app/opteryx/platform-health"
+                        >
+                            <!-- tabler activity: the pulse line. Says "how is
+                                 it doing" rather than "what is in it", which is
+                                 the difference between this page and the
+                                 catalog surfaces above it. -->
+                            <svg
+                                width="13"
+                                height="13"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                            >
+                                <path d="M3 12h4l3 8l4 -16l3 8h4" />
+                            </svg>
+                            Platform Health
+                        </button>
+                        <button
+                            id="workflows-btn"
+                            class="menu__item"
+                            type="button"
+                            data-href="/studio/tasks-and-triggers.html"
+                        >
+                            <!-- tabler bolt. The rotated binary tree that
+                                 was here drew seven strokes inside 13px and
+                                 turned to mush at that size; a single filled-
+                                 looking zigzag survives the shrink. It also
+                                 says "something fires on its own", which is
+                                 what a workflow is. -->
+                            <svg
+                                width="13"
+                                height="13"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                            >
+                                <path d="M13 3v7h6l-8 11v-7h-6l8 -11" />
+                            </svg>
+                            Tasks &amp; Triggers
+                        </button>
+                        <!-- Separates the "go somewhere" items above from the
+                             one that ends the session — Sign out sitting flush
+                             against the last page reads as one more
+                             destination. -->
+                        <div class="menu__divider"></div>
+                        <button
+                            id="logout-btn"
+                            class="menu__item menu__item--danger"
+                            type="button"
+                        >
+                            <svg
+                                width="13"
+                                height="13"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                            >
+                                <path
+                                    d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"
+                                />
+                                <polyline points="16 17 21 12 16 7" />
+                                <line x1="21" y1="12" x2="9" y2="12" />
+                            </svg>
+                            Sign out
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Row 2: system warning banner (hidden by default, auto row) -->
+            <div id="sys-warning-banner" class="sys-warning hidden">
+                <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                >
+                    <path
+                        d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"
+                    />
+                    <line x1="12" y1="9" x2="12" y2="13" />
+                    <line x1="12" y1="17" x2="12.01" y2="17" />
+                </svg>
+                <span class="sys-warning-text"></span>
+                <button
+                    class="sys-warning-dismiss"
+                    onclick="
+                        document
+                            .getElementById('sys-warning-banner')
+                            .classList.add('hidden')
+                    "
+                    aria-label="Dismiss"
+                >
+                    <svg
+                        width="12"
+                        height="12"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.5"
+                        stroke-linecap="round"
+                    >
+                        <line x1="18" y1="6" x2="6" y2="18" />
+                        <line x1="6" y1="6" x2="18" y2="18" />
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Row 3: main three-column grid (1fr) -->
+            <div class="ide-main" id="ide-main">
+                <!-- Left sidebar -->
+                <aside class="sidebar">
+                    <!-- Pane: Catalog (default visible) -->
+                    <div id="pane-tables" class="pane">
+                        <div class="panel-header">
+                            <span>Catalog</span>
+                            <div class="panel-header-actions">
+                                <button
+                                    class="panel-header-btn"
+                                    id="refresh-datasets-btn"
+                                    title="Refresh catalog"
+                                >
+                                    <svg
+                                        width="12"
+                                        height="12"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="2.5"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                    >
+                                        <polyline points="23 4 23 10 17 10" />
+                                        <polyline points="1 20 1 14 7 14" />
+                                        <path
+                                            d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"
+                                        />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="panel-body split">
+                            <div class="split-top">
+                                <div class="panel-search-row">
+                                <div class="panel-search">
+                                    <svg
+                                        width="11"
+                                        height="11"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="2.5"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                    >
+                                        <circle cx="11" cy="11" r="8" />
+                                        <line
+                                            x1="21"
+                                            y1="21"
+                                            x2="16.65"
+                                            y2="16.65"
+                                        />
+                                    </svg>
+                                    <input
+                                        type="text"
+                                        id="dataset-filter"
+                                        placeholder="Search catalog"
+                                        autocomplete="off"
+                                    />
+                                    <button
+                                        type="button"
+                                        class="panel-search-clear hidden"
+                                        id="dataset-filter-clear"
+                                        aria-label="Clear search"
+                                        title="Clear search"
+                                    >
+                                        <svg
+                                            width="11"
+                                            height="11"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            stroke-width="2.5"
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                        >
+                                            <line x1="18" y1="6" x2="6" y2="18" />
+                                            <line x1="6" y1="6" x2="18" y2="18" />
+                                        </svg>
+                                    </button>
+                                </div>
+                                <!-- Dataset-kind filter: same control as the
+                                     recent-queries one (category-filter.js builds
+                                     the menu into the empty div); app.js owns what
+                                     each kind means (CATALOG_CATEGORIES). -->
+                                <button
+                                    type="button"
+                                    class="category-filter-btn"
+                                    id="catalog-filter-btn"
+                                    data-menu-toggle="catalog-filter-menu"
+                                    aria-label="Filter catalog"
+                                    title="Filter catalog"
+                                >
+                                    <!--!Tabler Icons v3 - MIT License - https://tabler.io/icons?icon=filter-->
+                                    <svg
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="2"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        aria-hidden="true"
+                                    >
+                                        <path
+                                            d="M4 4h16v2.172a2 2 0 0 1 -.586 1.414l-4.414 4.414v7l-6 2v-8.5l-4.48 -4.928a2 2 0 0 1 -.52 -1.345v-2.227z"
+                                        />
+                                    </svg>
+                                </button>
+                                <div
+                                    id="catalog-filter-menu"
+                                    data-menu-float
+                                    class="menu menu--toolbar category-filter-menu hidden"
+                                    role="dialog"
+                                    aria-label="Show in catalog"
+                                ></div>
+                                </div>
+                                <div class="tree" id="available-tables"></div>
+                                <div
+                                    id="tables-empty"
+                                    class="empty-panel hidden"
+                                >
+                                    No datasets found.
+                                </div>
+                            </div>
+                            <div class="split-bottom">
+                                <div class="split-bottom-head">Details</div>
+                                <div
+                                    class="ds-details empty"
+                                    id="table-details-panel"
+                                >
+                                    Select a dataset to see its row count,
+                                    columns, and partitions.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pane: Recent queries (hidden by default) -->
+                    <div id="pane-recent" class="pane hidden">
+                        <div class="panel-header">
+                            <span>Recent queries</span>
+                            <div class="panel-header-actions">
+                                <button
+                                    class="panel-header-btn"
+                                    id="refresh-recents-btn"
+                                    title="Refresh recent queries"
+                                >
+                                    <svg
+                                        width="12"
+                                        height="12"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="2.5"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                    >
+                                        <polyline points="23 4 23 10 17 10" />
+                                        <polyline points="1 20 1 14 7 14" />
+                                        <path
+                                            d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"
+                                        />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="panel-body">
+                            <div class="panel-search-row">
+                                <div class="panel-search">
+                                    <svg
+                                        width="11"
+                                        height="11"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="2.5"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                    >
+                                        <circle cx="11" cy="11" r="8" />
+                                        <line
+                                            x1="21"
+                                            y1="21"
+                                            x2="16.65"
+                                            y2="16.65"
+                                        />
+                                    </svg>
+                                    <input
+                                        type="text"
+                                        id="recent-filter"
+                                        placeholder="Search queries"
+                                        autocomplete="off"
+                                    />
+                                    <button
+                                        type="button"
+                                        class="panel-search-clear hidden"
+                                        id="recent-filter-clear"
+                                        aria-label="Clear search"
+                                        title="Clear search"
+                                    >
+                                        <svg
+                                            width="11"
+                                            height="11"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            stroke-width="2.5"
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                        >
+                                            <line
+                                                x1="18"
+                                                y1="6"
+                                                x2="6"
+                                                y2="18"
+                                            />
+                                            <line
+                                                x1="6"
+                                                y1="6"
+                                                x2="18"
+                                                y2="18"
+                                            />
+                                        </svg>
+                                    </button>
+                                </div>
+                                <!-- Statement-category filter. The list's job is
+                                     reload-and-rerun, so by default it shows the
+                                     statements you'd rerun (queries and data changes)
+                                     and hides metadata reads, definitions and
+                                     automation; the menu turns each category on or
+                                     off. sql_ide.js owns what each category means
+                                     (RECENT_CATEGORIES) and the retention note's
+                                     hidden count; category-filter.js builds the menu
+                                     into the empty div below, persists the choice,
+                                     and turns the button teal while it differs from
+                                     Default. The shell opens/closes it via
+                                     data-menu-toggle; data-menu-float lifts it out of
+                                     the sidebar's scroll clip.
+                                     Never "DDL" in anything a user reads. -->
+                                <button
+                                    type="button"
+                                    class="category-filter-btn"
+                                    id="recent-filter-btn"
+                                    data-menu-toggle="recent-filter-menu"
+                                    aria-label="Filter recent queries"
+                                    title="Filter recent queries"
+                                >
+                                    <!--!Tabler Icons v3 - MIT License - https://tabler.io/icons?icon=filter-->
+                                    <svg
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="2"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        aria-hidden="true"
+                                    >
+                                        <path
+                                            d="M4 4h16v2.172a2 2 0 0 1 -.586 1.414l-4.414 4.414v7l-6 2v-8.5l-4.48 -4.928a2 2 0 0 1 -.52 -1.345v-2.227z"
+                                        />
+                                    </svg>
+                                </button>
+                                <div
+                                    id="recent-filter-menu"
+                                    data-menu-float
+                                    class="menu menu--toolbar category-filter-menu hidden"
+                                    role="dialog"
+                                    aria-label="Show in recent queries"
+                                ></div>
+                            </div>
+                            <div class="recent-scroll">
+                                <ul id="recent-queries" class="recent-list"></ul>
+                                <div id="recent-empty" class="empty-panel hidden">
+                                    No recent queries.
+                                </div>
+                            </div>
+                            <!-- Rewritten in place by updateRecentRetentionNote()
+                                 to describe the list actually on screen. The text
+                                 here is the "we haven't heard from the server yet"
+                                 fallback, and the only claim safe to make before
+                                 we know how many rows came back. -->
+                            <div
+                                class="recent-retention-note"
+                                id="recent-retention-note"
+                            >
+                                Query history is kept for 10 days.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pane: Variables (hidden by default) -->
+                    
+                </aside>
+
+                <!-- Center: toolbar + monaco + results -->
+                <div class="center">
+                    <!-- Toolbar bar -->
+                    <div class="toolbar">
+                        <span
+                            class="chip"
+                            id="active-workspace-chip"
+                            style="display: none"
+                        >
+                            <svg
+                                width="11"
+                                height="11"
+                                viewBox="0 0 16 16"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.4"
+                            >
+                                <ellipse cx="8" cy="3.5" rx="5" ry="1.8" />
+                                <path
+                                    d="M3 3.5v9c0 1 2.2 1.8 5 1.8s5-.8 5-1.8v-9"
+                                />
+                                <path d="M3 8c0 1 2.2 1.8 5 1.8s5-.8 5-1.8" />
+                            </svg>
+                            <span id="active-workspace-label"></span>
+                        </span>
+                        <!-- What running the statement at the cursor would
+                             process, from jobs POST /api/v1/estimate.
+                             sql_ide.js fills it once /check is clean and
+                             typing has paused; empty otherwise. The strip is
+                             the glance (the allowance bar on a free account,
+                             the processed GB otherwise); clicking it opens the
+                             popover with the figures behind it. The popover
+                             borrows .sys-popover's shell, position:fixed and
+                             anchored by hand below the strip. -->
+                        <button
+                            type="button"
+                            id="query-estimate"
+                            class="query-estimate"
+                            aria-live="polite"
+                            aria-haspopup="dialog"
+                            aria-expanded="false"
+                            aria-controls="query-estimate-popover"
+                            hidden
+                        ></button>
+                        <div
+                            id="query-estimate-popover"
+                            class="sys-popover sys-popover--estimate"
+                            role="dialog"
+                            aria-labelledby="query-estimate-pop-title"
+                            hidden
+                        >
+                            <div class="sys-popover__head">
+                                <span
+                                    class="sys-popover__title"
+                                    id="query-estimate-pop-title"
+                                    >If you run this statement now</span
+                                >
+                            </div>
+                            <!-- The Details tab's key/value table, same
+                                 classes, so the two read as one thing. -->
+                            <table class="details-table qe-pop-table">
+                                <tbody id="query-estimate-pop-list"></tbody>
+                            </table>
+                            <div
+                                id="query-estimate-pop-note"
+                                class="sys-popover__note"
+                            ></div>
+                        </div>
+                        <div class="spacer"></div>
+                        <button
+                            id="run-query-btn"
+                            class="btn btn-orange"
+                            type="button"
+                        >
+                            Run
+                        </button>
+                        <!-- Actions on the SQL document itself, not on the
+                             run: hence a separator and a ghost ⋮ rather than
+                             a split button hung off Run. Format keeps its
+                             original id so sql_ide.js's existing handler and
+                             the .kbd cap it fills (per-platform, so it can't
+                             drift from the keybinding) still find it. -->
+                        <div class="tool-sep"></div>
+                        <div class="user-menu-host" id="editor-menu-host">
+                            <button
+                                id="editor-menu-btn"
+                                class="icon-btn"
+                                type="button"
+                                title="Editor actions"
+                                aria-label="Editor actions"
+                                data-menu-toggle="editor-menu-dropdown"
+                            >
+                                <!--!Tabler Icons v3 - MIT License - https://tabler.io/icons-->
+                                <svg
+                                    width="16"
+                                    height="16"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="2"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    aria-hidden="true"
+                                >
+                                    <path d="M12 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" />
+                                    <path d="M12 19m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" />
+                                    <path d="M12 5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" />
+                                </svg>
+                            </button>
+                            <div
+                                id="editor-menu-dropdown"
+                                data-menu-float
+                                class="menu menu--toolbar menu--editor hidden"
+                                role="menu"
+                            >
+                                <button
+                                    id="copy-query-btn"
+                                    class="menu__item menu__item--toolbar"
+                                    type="button"
+                                    role="menuitem"
+                                >
+                                    <span
+                                        class="icon"
+                                        data-icon="action-copy"
+                                        aria-hidden="true"
+                                    ></span>
+                                    Copy
+                                </button>
+                                <!-- Share query: a /studio/?q= link to this
+                                     statement (and its chart), plus Open in
+                                     Opteryx badges. Opens in the recipient's
+                                     editor unrun. See showShareDialog(). -->
+                                <button
+                                    id="copy-link-btn"
+                                    class="menu__item menu__item--toolbar"
+                                    type="button"
+                                    role="menuitem"
+                                >
+                                    <span
+                                        class="icon"
+                                        data-icon="action-link"
+                                        aria-hidden="true"
+                                    ></span>
+                                    Share
+                                </button>
+                                <button
+                                    id="format-btn"
+                                    class="menu__item menu__item--toolbar"
+                                    type="button"
+                                    role="menuitem"
+                                >
+                                    <span
+                                        class="icon"
+                                        data-icon="align-left"
+                                        aria-hidden="true"
+                                    ></span>
+                                    Format<span class="kbd" id="format-kbd"></span>
+                                </button>
+                                <button
+                                    id="clear-query-btn"
+                                    class="menu__item menu__item--toolbar"
+                                    type="button"
+                                    role="menuitem"
+                                >
+                                    <span
+                                        class="icon"
+                                        data-icon="eraser"
+                                        aria-hidden="true"
+                                    ></span>
+                                    Clear
+                                </button>
+                                <!-- Assistant-backed, so it only exists when a
+                                     provider does: sql_ide.js unhides these two
+                                     on every menu open, from the same
+                                     aiProviderAvailable flag that shows the
+                                     Assistant rail button. The divider goes
+                                     with it — a rule with nothing under it
+                                     would read as the menu's own border. The
+                                     items above act on the SQL here in the
+                                     browser; this one sends it to a model, so
+                                     it sits below a rule rather than in the
+                                     same run. -->
+                                <div
+                                    id="editor-menu-ai-divider"
+                                    class="menu__divider hidden"
+                                ></div>
+                                <button
+                                    id="describe-query-btn"
+                                    class="menu__item menu__item--toolbar hidden"
+                                    type="button"
+                                    role="menuitem"
+                                >
+                                    <span
+                                        class="icon"
+                                        data-icon="agent"
+                                        aria-hidden="true"
+                                    ></span>
+                                    Describe
+                                </button>
+                                <div class="menu__divider"></div>
+                                <button
+                                    id="save-as-view-btn"
+                                    class="menu__item menu__item--toolbar menu__item--stacked"
+                                    type="button"
+                                >
+                                    <span
+                                        class="icon"
+                                        data-icon="object-view"
+                                        aria-hidden="true"
+                                        style="width: 16px; height: 16px"
+                                    ></span>
+                                    <span class="menu__item-text">
+                                        <span class="menu__item-main"
+                                            >Save query as view</span
+                                        >
+                                        <span class="menu__item-sub"
+                                            >Finish the name in the
+                                            editor</span
+                                        >
+                                    </span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Monaco editor. The height toggle is a child of the
+                         host rather than the toolbar so it reads as a handle
+                         on the editor itself; Monaco appends its own root
+                         alongside it and measures the host, so an
+                         absolutely-positioned sibling doesn't disturb it. -->
+                    <div id="monaco-editor-container" class="editor-host">
+                        <!-- Bottom-right, not top-right: Monaco's own find
+                             widget (⌘F) drops into the top-right corner of
+                             the editor and would sit on top of this.
+                             sql_ide.js owns the title, pressed state and
+                             icon direction. -->
+                        <button
+                            id="editor-expand-btn"
+                            class="icon-btn editor-expand-btn"
+                            type="button"
+                            aria-pressed="false"
+                        >
+                            <!--!Tabler Icons v3 - MIT License - https://tabler.io/icons-->
+                            <!-- arrow-bar-to-down; swapped for arrow-bar-up
+                                 when maximized. The two share the same bottom
+                                 bar, so the pair reads as the editor's lower
+                                 edge dropping to the foot of the page and
+                                 coming back up. -->
+                            <svg
+                                id="editor-expand-icon"
+                                width="15"
+                                height="15"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                aria-hidden="true"
+                            >
+                                <path d="M12 14l0 -10" />
+                                <path d="M12 14l4 -4" />
+                                <path d="M12 14l-4 -4" />
+                                <path d="M4 20l16 0" />
+                            </svg>
+                        </button>
+                    </div>
+
+                    <div
+                        id="error-banner"
+                        class="banner banner--error hidden"
+                    >
+                        <span id="error-banner-msg" class="banner__msg"></span>
+                        <div class="banner__actions">
+                            <!-- Collapse only. A truncated banner expands by
+                                 clicking anywhere on the bar, so there is no
+                                 expand button; this appears once expanded and
+                                 is the only way back, because the expanded
+                                 text has to stay selectable (errors name
+                                 identifiers people copy). -->
+                            <button
+                                id="error-banner-collapse"
+                                class="banner__icon-btn hidden"
+                                type="button"
+                                aria-label="Collapse message"
+                                title="Collapse"
+                            >
+                                <svg
+                                    width="15"
+                                    height="15"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="2"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                >
+                                    <path d="M8 4l4 4l4 -4" />
+                                    <path d="M8 20l4 -4l4 4" />
+                                </svg>
+                            </button>
+                            <!-- Copy the full error text, including the
+                                 part the collapsed line ellipsizes away.
+                                 Always visible: the text worth copying is
+                                 exactly the text you cannot read yet. -->
+                            <button
+                                id="error-banner-copy"
+                                class="banner__icon-btn"
+                                type="button"
+                                aria-label="Copy error message"
+                                title="Copy"
+                            >
+                                <svg
+                                    width="15"
+                                    height="15"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="2"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                >
+                                    <rect
+                                        x="8"
+                                        y="8"
+                                        width="12"
+                                        height="12"
+                                        rx="2"
+                                    />
+                                    <path
+                                        d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"
+                                    />
+                                </svg>
+                            </button>
+                            <!-- Hands the error and the failing SQL to the
+                                 assistant. Only shown while an AI provider
+                                 key is stored (sql_ide.js owns the toggle),
+                                 since without one there is no model to ask. -->
+                            <button
+                                id="error-banner-help"
+                                class="banner__icon-btn hidden"
+                                type="button"
+                                aria-label="Ask the assistant to help with this error"
+                                title="Ask the assistant for help"
+                            >
+                                <svg
+                                    width="15"
+                                    height="15"
+                                    viewBox="91 69 1169 989"
+                                    fill="currentColor"
+                                    stroke="none"
+                                >
+                                    <path fill-rule="evenodd" d="M 304 166 L 277 194 L 258 222 L 244 250 L 239 264 L 236 269 L 222 310 L 206 376 L 205 386 L 197 425 L 195 445 L 194 446 L 194 453 L 193 454 L 190 484 L 189 485 L 189 493 L 188 494 L 188 503 L 187 504 L 185 556 L 184 557 L 184 577 L 138 606 L 124 617 L 115 626 L 108 636 L 104 645 L 101 657 L 100 678 L 99 679 L 101 729 L 102 730 L 102 739 L 103 740 L 103 748 L 104 749 L 105 764 L 107 772 L 107 779 L 115 820 L 123 841 L 131 852 L 140 861 L 154 872 L 182 890 L 215 907 L 219 911 L 227 927 L 239 944 L 257 963 L 271 974 L 290 986 L 318 1000 L 340 1009 L 370 1019 L 401 1027 L 431 1033 L 469 1038 L 470 1039 L 485 1040 L 486 1041 L 504 1042 L 505 1043 L 540 1045 L 541 1046 L 555 1046 L 556 1047 L 574 1047 L 575 1048 L 602 1048 L 603 1049 L 729 1049 L 730 1048 L 756 1048 L 757 1047 L 776 1047 L 777 1046 L 804 1045 L 805 1044 L 827 1043 L 828 1042 L 837 1042 L 838 1041 L 847 1041 L 848 1040 L 888 1036 L 889 1035 L 908 1033 L 945 1026 L 983 1016 L 1025 1001 L 1060 984 L 1088 965 L 1105 949 L 1118 932 L 1125 920 L 1129 910 L 1131 908 L 1166 890 L 1196 871 L 1218 853 L 1226 844 L 1232 834 L 1236 823 L 1241 798 L 1243 774 L 1244 773 L 1246 742 L 1247 741 L 1247 729 L 1248 728 L 1248 716 L 1249 715 L 1250 683 L 1251 682 L 1251 655 L 1248 640 L 1244 632 L 1238 624 L 1227 614 L 1201 597 L 1163 576 L 1163 562 L 1162 561 L 1160 528 L 1159 527 L 1156 490 L 1154 480 L 1154 471 L 1153 470 L 1146 407 L 1145 406 L 1144 394 L 1143 393 L 1143 388 L 1142 387 L 1142 382 L 1141 381 L 1141 376 L 1134 339 L 1122 291 L 1109 253 L 1103 239 L 1090 215 L 1080 200 L 1068 185 L 1048 165 L 1032 152 L 1002 133 L 966 116 L 920 101 L 875 91 L 851 88 L 844 86 L 821 84 L 820 83 L 789 81 L 788 80 L 775 80 L 774 79 L 735 78 L 734 77 L 632 77 L 631 78 L 610 78 L 609 79 L 580 80 L 579 81 L 568 81 L 567 82 L 557 82 L 556 83 L 546 83 L 545 84 L 521 86 L 520 87 L 514 87 L 513 88 L 507 88 L 506 89 L 500 89 L 482 93 L 477 93 L 433 103 L 409 111 L 406 111 L 403 113 L 400 113 L 372 124 L 346 137 L 331 146 Z M 369 234 L 378 227 L 399 214 L 431 200 L 456 192 L 501 182 L 533 178 L 534 177 L 542 177 L 543 176 L 573 174 L 574 173 L 587 173 L 588 172 L 604 172 L 605 171 L 626 171 L 627 170 L 726 170 L 727 171 L 749 171 L 750 172 L 765 172 L 766 173 L 778 173 L 779 174 L 808 176 L 809 177 L 847 182 L 872 188 L 876 188 L 880 190 L 901 195 L 933 207 L 960 221 L 979 235 L 993 249 L 1006 267 L 1019 295 L 1031 333 L 1037 358 L 1038 367 L 1040 372 L 1040 377 L 1045 401 L 1047 421 L 1048 422 L 1051 456 L 1052 457 L 1052 466 L 1053 467 L 1055 505 L 1056 506 L 1056 521 L 1057 522 L 1058 564 L 1059 565 L 1059 601 L 1060 602 L 1060 680 L 1059 681 L 1058 730 L 1057 731 L 1055 763 L 1054 764 L 1054 771 L 1053 772 L 1050 798 L 1041 838 L 1035 855 L 1029 867 L 1018 881 L 1001 894 L 974 907 L 951 915 L 912 925 L 880 931 L 875 931 L 874 932 L 869 932 L 868 933 L 839 936 L 838 937 L 830 937 L 829 938 L 821 938 L 820 939 L 783 941 L 782 942 L 766 942 L 765 943 L 704 944 L 703 945 L 658 945 L 657 944 L 616 944 L 615 943 L 577 942 L 576 941 L 563 941 L 562 940 L 520 937 L 519 936 L 511 936 L 510 935 L 474 931 L 445 925 L 440 925 L 396 914 L 366 903 L 348 894 L 335 885 L 321 871 L 310 852 L 300 819 L 294 787 L 293 774 L 292 773 L 289 738 L 288 737 L 288 725 L 287 724 L 286 691 L 285 690 L 285 663 L 284 662 L 284 580 L 285 579 L 286 531 L 287 530 L 287 514 L 288 513 L 290 473 L 291 472 L 292 451 L 294 442 L 297 410 L 298 409 L 298 403 L 299 402 L 303 372 L 313 329 L 323 300 L 337 272 L 351 252 Z M 586 325 L 585 326 L 573 327 L 557 332 L 542 340 L 534 346 L 523 357 L 515 368 L 508 382 L 503 401 L 502 417 L 503 418 L 503 432 L 504 433 L 505 464 L 506 465 L 507 494 L 508 495 L 508 508 L 509 509 L 509 522 L 510 523 L 511 539 L 515 554 L 524 573 L 537 590 L 555 604 L 567 610 L 580 614 L 592 615 L 593 616 L 605 616 L 625 612 L 641 605 L 653 597 L 668 582 L 680 562 L 686 544 L 687 533 L 688 532 L 688 500 L 687 499 L 687 489 L 686 488 L 686 478 L 685 477 L 684 457 L 682 447 L 678 397 L 675 385 L 668 369 L 660 357 L 646 343 L 637 337 L 627 332 L 612 327 L 599 326 L 598 325 Z M 882 281 L 869 284 L 856 289 L 836 302 L 822 317 L 811 337 L 806 355 L 805 375 L 806 376 L 806 391 L 807 392 L 807 407 L 808 408 L 812 483 L 813 484 L 814 496 L 820 515 L 832 536 L 843 548 L 858 559 L 876 567 L 890 570 L 912 570 L 934 564 L 944 559 L 959 548 L 966 541 L 975 529 L 981 518 L 986 505 L 990 485 L 990 457 L 989 456 L 988 436 L 987 435 L 987 426 L 986 425 L 981 360 L 978 344 L 970 324 L 961 311 L 945 296 L 929 287 L 908 281 Z M 613 366 L 620 366 L 629 370 L 633 374 L 637 384 L 638 414 L 639 415 L 639 426 L 640 427 L 641 449 L 642 450 L 646 497 L 642 507 L 636 513 L 628 516 L 618 515 L 614 513 L 607 506 L 604 498 L 604 490 L 603 489 L 602 469 L 601 468 L 598 428 L 597 427 L 597 415 L 596 414 L 595 383 L 598 376 L 605 369 Z M 912 321 L 918 321 L 926 324 L 932 330 L 935 336 L 935 342 L 936 343 L 937 372 L 938 373 L 938 384 L 939 385 L 939 394 L 940 395 L 940 405 L 941 406 L 941 416 L 942 417 L 945 452 L 942 461 L 935 468 L 927 471 L 920 471 L 910 466 L 905 460 L 902 446 L 902 435 L 901 434 L 901 425 L 900 424 L 896 368 L 895 367 L 895 355 L 894 354 L 894 337 L 896 332 L 901 326 Z" />
+                                </svg>
+                            </button>
+                            <button
+                                id="error-banner-dismiss"
+                                class="banner__icon-btn"
+                                type="button"
+                                aria-label="Dismiss error"
+                                title="Dismiss"
+                            >
+                                <svg
+                                    width="15"
+                                    height="15"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="2"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                >
+                                    <path d="M18 6l-12 12" />
+                                    <path d="M6 6l12 12" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div
+                        id="info-banner"
+                        class="banner banner--info banner__msg hidden"
+                    ></div>
+
+                    <!-- Results panel -->
+                    <div class="results">
+                        <div class="results-tabs">
+                            <button class="result-tab active" id="tab-results">
+                                Results
+                            </button>
+                            
+                            <button class="result-tab" id="tab-job-info">
+                                Details
+                            </button>
+                            <button class="result-tab" id="tab-chart">
+                                Chart
+                            </button>
+                            <!-- data_admin-only, and only once a trace exists for
+                                 this job — hidden by default, shown by
+                                 renderResults() when payload.has_trace is true
+                                 (see JobResultsResponse.has_trace in jobs.opteryx,
+                                 already gated server-side on both). -->
+                            
+                            <!-- Same gate as Trace (data_admin, toggled by app.js):
+                                 it replays that trace as a transit map. -->
+                            <button class="result-tab hidden" id="tab-replay">
+                                Replay
+                            </button>
+
+                            <div class="spacer"></div>
+                            <!-- Find in results (sql_ide.js, "Find in
+                                 results"): the magnifier, swapped for the bar
+                                 while it's open. Both hide unless the Results
+                                 tab is showing a grid (studio-app-patch.css). -->
+                            <button
+                                type="button"
+                                class="icon-btn results-find-ctl"
+                                id="results-find-open"
+                                title="Find in results (⌘F)"
+                                aria-label="Find in results"
+                            >
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" /><path d="M21 21l-6 -6" /></svg>
+                            </button>
+                            <div
+                                class="results-find results-find-ctl"
+                                id="results-find"
+                                role="search"
+                                hidden
+                            >
+                                <label class="results-find-field">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" /><path d="M21 21l-6 -6" /></svg>
+                                    <input
+                                        type="text"
+                                        id="results-find-input"
+                                        placeholder="Find in results"
+                                        aria-label="Find in results"
+                                        spellcheck="false"
+                                        autocomplete="off"
+                                    />
+                                </label>
+                                <span class="results-find-count" id="results-find-count" aria-live="polite"></span>
+                                <button type="button" class="icon-btn" id="results-find-prev" title="Previous match (⇧↵)" aria-label="Previous match">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6" /></svg>
+                                </button>
+                                <button type="button" class="icon-btn" id="results-find-next" title="Next match (↵)" aria-label="Next match">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+                                </button>
+                                <span class="results-find-sep" aria-hidden="true"></span>
+                                <button type="button" class="icon-btn results-find-toggle" id="results-find-case" aria-pressed="false" title="Match case (⌥C)" aria-label="Match case">Aa</button>
+                                <button type="button" class="icon-btn results-find-toggle" id="results-find-whole" aria-pressed="false" title="Match whole value (⌥W)" aria-label="Match whole value"><span class="results-find-whole-glyph">ab</span></button>
+                                <span class="results-find-sep" aria-hidden="true"></span>
+                                <button type="button" class="icon-btn" id="results-find-close" title="Close (Esc)" aria-label="Close find">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
+                                </button>
+                            </div>
+                            <!-- Copy the rows on screen: an icon beside Find,
+                                 shown only while the Results tab has a grid
+                                 (studio-app-patch.css), like Find. -->
+                            <button
+                                type="button"
+                                class="icon-btn results-find-ctl"
+                                id="save-to-clipboard-btn"
+                                title="Copy to clipboard (the rows displayed)"
+                                aria-label="Copy results to clipboard"
+                                disabled
+                            >
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667z" /><path d="M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1" /></svg>
+                            </button>
+                        <div
+                            class="user-menu-host"
+                            id="save-results-container"
+                        >
+                            <button
+                                id="save-results-btn"
+                                class="icon-btn results-actions-btn"
+                                title="Results actions"
+                                aria-label="Results actions"
+                                aria-haspopup="menu"
+                                type="button"
+                            >
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1" /><circle cx="12" cy="19" r="1" /><circle cx="12" cy="5" r="1" /></svg>
+                            </button>
+                            <div
+                                id="save-results-dropdown"
+                                data-menu-float
+                                class="menu menu--toolbar hidden"
+                                role="menu"
+                            >
+                                <button
+                                    id="explore-results-btn"
+                                    class="menu__item menu__item--toolbar menu__item--stacked"
+                                    type="button"
+                                    role="menuitem"
+                                    disabled
+                                >
+                                    <span class="icon" data-icon="explore-compass" aria-hidden="true" style="width: 16px; height: 16px"></span>
+                                    <span class="menu__item-text">
+                                        <span class="menu__item-main">Explore</span>
+                                        <span class="menu__item-sub">Filter and facet these rows</span>
+                                    </span>
+                                </button>
+                                <button
+                                    id="connect-tool-btn"
+                                    class="menu__item menu__item--toolbar menu__item--stacked"
+                                    type="button"
+                                    role="menuitem"
+                                    disabled
+                                >
+                                    <span class="icon" data-icon="file-spreadsheet" aria-hidden="true" style="width: 16px; height: 16px"></span>
+                                    <span class="menu__item-text">
+                                        <span class="menu__item-main">Open in Excel / Power BI</span>
+                                        <span class="menu__item-sub">An OData feed of this query</span>
+                                    </span>
+                                </button>
+                                <div class="menu__divider"></div>
+                                <button
+                                    id="save-as-dataset-btn"
+                                    class="menu__item menu__item--toolbar menu__item--stacked"
+                                    type="button"
+                                >
+                                    <span
+                                        class="icon"
+                                        data-icon="object-table"
+                                        aria-hidden="true"
+                                        style="width: 16px; height: 16px"
+                                    ></span>
+                                    <span class="menu__item-text">
+                                        <span class="menu__item-main"
+                                            >Save to your personal
+                                            space</span
+                                        >
+                                        <span class="menu__item-sub"
+                                            >Kept until you delete
+                                            them</span
+                                        >
+                                    </span>
+                                </button>
+                                <div class="menu__divider"></div>
+                                <button
+                                    id="download-csv-btn"
+                                    class="menu__item menu__item--toolbar menu__item--stacked"
+                                    type="button"
+                                >
+                                    <span
+                                        class="icon"
+                                        data-icon="filetype-csv"
+                                        aria-hidden="true"
+                                        style="width: 16px; height: 16px"
+                                    ></span>
+                                    <span class="menu__item-text">
+                                        <span class="menu__item-main"
+                                            >Download as CSV</span
+                                        >
+                                        <span class="menu__item-sub"
+                                            >Up to 10,000 rows</span
+                                        >
+                                    </span>
+                                </button>
+                                <button
+                                    id="download-json-btn"
+                                    class="menu__item menu__item--toolbar menu__item--stacked"
+                                    type="button"
+                                >
+                                    <span
+                                        class="icon"
+                                        data-icon="filetype-json"
+                                        aria-hidden="true"
+                                        style="width: 16px; height: 16px"
+                                    ></span>
+                                    <span class="menu__item-text">
+                                        <span class="menu__item-main"
+                                            >Download as JSON</span
+                                        >
+                                        <span class="menu__item-sub"
+                                            >Up to 10,000 rows</span
+                                        >
+                                    </span>
+                                </button>
+                                <button
+                                    id="download-parquet-btn"
+                                    class="menu__item menu__item--toolbar menu__item--stacked"
+                                    type="button"
+                                >
+                                    <span
+                                        class="icon"
+                                        data-icon="brand-apacheparquet"
+                                        aria-hidden="true"
+                                        style="width: 16px; height: 16px"
+                                    ></span>
+                                    <span class="menu__item-text">
+                                        <span class="menu__item-main"
+                                            >Download as Parquet</span
+                                        >
+                                        <span class="menu__item-sub"
+                                            >Up to 10,000 rows</span
+                                        >
+                                    </span>
+                                </button>
+                                <!-- Chart actions. Shown by switchTab()
+                                     only while the Chart tab is up: they
+                                     live here rather than on a button
+                                     under the plot because that button
+                                     cost ~40px of a panel that is already
+                                     the most space-starved thing on the
+                                     page, and this menu is already where
+                                     "take this away" lives. -->
+                                <div
+                                    class="menu__divider hidden"
+                                    id="chart-export-divider"
+                                ></div>
+                                <button
+                                    id="chart-download-png-item"
+                                    class="menu__item menu__item--toolbar menu__item--stacked hidden"
+                                    type="button"
+                                    data-download-format="png"
+                                >
+                                    <span
+                                        class="icon"
+                                        data-icon="tab-charts"
+                                        aria-hidden="true"
+                                        style="width: 16px; height: 16px"
+                                    ></span>
+                                    <span class="menu__item-text">
+                                        <span class="menu__item-main"
+                                            >Download chart as PNG</span
+                                        >
+                                        <span class="menu__item-sub"
+                                            >At the size it is on
+                                            screen</span
+                                        >
+                                    </span>
+                                </button>
+                                <button
+                                    id="chart-download-svg-item"
+                                    class="menu__item menu__item--toolbar menu__item--stacked hidden"
+                                    type="button"
+                                    data-download-format="svg"
+                                >
+                                    <span
+                                        class="icon"
+                                        data-icon="type-vector"
+                                        aria-hidden="true"
+                                        style="width: 16px; height: 16px"
+                                    ></span>
+                                    <span class="menu__item-text">
+                                        <span class="menu__item-main"
+                                            >Download chart as SVG</span
+                                        >
+                                        <span class="menu__item-sub"
+                                            >Vector, 960 × 540</span
+                                        >
+                                    </span>
+                                </button>
+                                <button
+                                    id="chart-copy-image-item"
+                                    class="menu__item menu__item--toolbar menu__item--stacked hidden"
+                                    type="button"
+                                    data-download-format="clipboard"
+                                >
+                                    <span
+                                        class="icon"
+                                        data-icon="action-copy"
+                                        aria-hidden="true"
+                                        style="width: 16px; height: 16px"
+                                    ></span>
+                                    <span class="menu__item-text">
+                                        <span class="menu__item-main"
+                                            >Copy chart image</span
+                                        >
+                                        <span class="menu__item-sub"
+                                            >A PNG, to the clipboard</span
+                                        >
+                                    </span>
+                                </button>
+                            </div>
+                        </div>
+                        </div>
+                        <!-- Shown while a search is live on a result that was
+                             not all loaded yet: says what was searched. -->
+                        <div class="results-find-scope results-find-ctl" id="results-find-scope" hidden></div>
+                        <div id="results-table" class="results-pane"></div>
+                        <!-- Both panels below are innerHTML-replaced wholesale
+                             when a query returns, so this markup is only ever
+                             the pre-run state. -->
+                        <div
+                            id="job-info-panel"
+                            class="results-pane results-pane--padded hidden"
+                        >
+                            <div
+                                class="results-empty-state results-empty-state--plain"
+                            >
+                                <div class="results-empty-title">
+                                    Where did that query's time and data go?
+                                </div>
+                                <p class="results-empty-text">
+                                    Run a query and this tab will break down
+                                    where its time went, how much data it read
+                                    and from which datasets, and what came
+                                    back.
+                                </p>
+                                <p class="results-empty-text">
+                                    Reach for it when a query is slower or
+                                    reads more than you expect: the time
+                                    breakdown tells you whether it waited,
+                                    thought or worked, and the datasets tell
+                                    you where the bytes came from.
+                                </p>
+                                <div class="results-empty-example">
+                                    <div class="results-empty-example-label">
+                                        Example details
+                                    </div>
+                                    <!-- The populated tab's own markup (see
+                                         renderJobDetails in sql_ide.js), cut
+                                         down to the rows that teach. -->
+                                    <div
+                                        class="results-empty-example-node results-empty-example-card results-empty-example-details"
+                                        aria-hidden="true"
+                                    >
+                                        <table class="data-table details-table">
+                                            <tbody>
+                                                <tr>
+                                                    <td class="details-label">Total time</td>
+                                                    <td class="details-value">892ms <span class="details-muted">· 862ms in the engine</span></td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                        <div class="details-section">Where the time went</div>
+                                        <div class="details-timebar">
+                                            <span class="tb-queued" style="flex-grow: 14"></span>
+                                            <span class="tb-planning" style="flex-grow: 12"></span>
+                                            <span class="tb-execution" style="flex-grow: 850"></span>
+                                            <span class="tb-other" style="flex-grow: 16"></span>
+                                        </div>
+                                        <table class="data-table details-table">
+                                            <tbody>
+                                                <tr>
+                                                    <td class="details-label"><span class="details-swatch tb-queued"></span>Queued</td>
+                                                    <td class="details-value">14ms</td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="details-label"><span class="details-swatch tb-planning"></span>Planning</td>
+                                                    <td class="details-value">12ms</td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="details-label"><span class="details-swatch tb-execution"></span>Execution</td>
+                                                    <td class="details-value">850ms</td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="details-label"><span class="details-swatch tb-other"></span>Other</td>
+                                                    <td class="details-value">16ms</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                        <div class="details-section">Data</div>
+                                        <table class="data-table details-table">
+                                            <tbody>
+                                                <tr>
+                                                    <td class="details-label">Data billed</td>
+                                                    <td class="details-value">0.34 GB</td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="details-label">Rows read</td>
+                                                    <td class="details-value">4,812,330</td>
+                                                </tr>
+                                                <tr>
+                                                    <td class="details-label">Result</td>
+                                                    <td class="details-value">42 rows · 3 columns</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                        <div class="details-section">Datasets</div>
+                                        <table class="data-table details-table">
+                                            <tbody>
+                                                <tr>
+                                                    <td class="details-label"><span class="details-name">public.github.events</span></td>
+                                                    <td class="details-value">4,812,330 rows <span class="details-muted">· 0.34 GB</span></td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    <ul class="results-empty-guide results-empty-example-legend">
+                                        <li>
+                                            <span class="results-empty-guide-name">Where the time went</span>
+                                            Queued is waiting for a worker,
+                                            planning is working out how to run
+                                            the query, execution is reading and
+                                            processing the data. A big planning
+                                            number points at a complex query; a
+                                            big execution number points at the
+                                            data itself.
+                                        </li>
+                                        <li>
+                                            <span class="results-empty-guide-name">Data and datasets</span>
+                                            Data billed is what counts against
+                                            your allowance: what the query
+                                            read, and at least 10 MB for each
+                                            dataset. The datasets below show
+                                            what each one read. Rows
+                                            read far above the result usually
+                                            means most of what was read got
+                                            filtered out.
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        
+                        <div
+                            id="replay-panel"
+                            class="results-pane results-pane--padded results-pane--alt hidden"
+                        >
+                            <div
+                                class="results-empty-state results-empty-state--plain"
+                            >
+                                <div class="results-empty-title">
+                                    Watch the query run
+                                </div>
+                                <p class="results-empty-text">
+                                    This tab replays the execution trace as a
+                                    transit map &mdash; trains of rows moving
+                                    from each scan to the result.
+                                </p>
+                            </div>
+                        </div>
+                        <div
+                            id="chart-panel"
+                            class="results-pane results-pane--padded chart-panel hidden"
+                        >
+                            <div id="chart-notice" class="chart-notice hidden"></div>
+                            <div class="chart-config">
+                                <div class="chart-config-group">
+                                    <label
+                                        class="chart-config-label"
+                                        for="chart-title-input"
+                                        >Title</label
+                                    >
+                                    <input
+                                        id="chart-title-input"
+                                        class="chart-select"
+                                        type="text"
+                                        autocomplete="off"
+                                        spellcheck="false"
+                                    />
+                                </div>
+                                <div class="chart-config-group">
+                                    <div class="chart-config-label">
+                                        Chart type
+                                    </div>
+                                    <div
+                                        class="chart-type-pills"
+                                        id="chart-type-pills"
+                                    >
+                                        <button
+                                            type="button"
+                                            class="chart-pill active"
+                                            data-chart-type="column"
+                                        >
+                                            Column
+                                        </button>
+                                        <button
+                                            type="button"
+                                            class="chart-pill"
+                                            data-chart-type="bar"
+                                        >
+                                            Bar
+                                        </button>
+                                        <button
+                                            type="button"
+                                            class="chart-pill"
+                                            data-chart-type="line"
+                                        >
+                                            Line
+                                        </button>
+                                        <button
+                                            type="button"
+                                            class="chart-pill"
+                                            data-chart-type="area"
+                                        >
+                                            Area
+                                        </button>
+                                        <button
+                                            type="button"
+                                            class="chart-pill"
+                                            data-chart-type="scatter"
+                                        >
+                                            Scatter
+                                        </button>
+                                        <button
+                                            type="button"
+                                            class="chart-pill"
+                                            data-chart-type="pie"
+                                        >
+                                            Pie
+                                        </button>
+                                        <button
+                                            type="button"
+                                            class="chart-pill"
+                                            data-chart-type="bignumber"
+                                        >
+                                            Big number
+                                        </button>
+                                    </div>
+                                    <label
+                                        class="chart-stacked-row"
+                                        id="chart-stacked-row"
+                                    >
+                                        <input
+                                            type="checkbox"
+                                            id="chart-stacked-checkbox"
+                                        />
+                                        <span>Stacked</span>
+                                    </label>
+                                    <!-- Only meaningful with 2+ measures and
+                                         no split-by; updateChartControlStates
+                                         hides it otherwise. -->
+                                    <label
+                                        class="chart-stacked-row hidden"
+                                        id="chart-dual-axis-row"
+                                    >
+                                        <input
+                                            type="checkbox"
+                                            id="chart-dual-axis-checkbox"
+                                        />
+                                        <span>Second Y axis</span>
+                                    </label>
+                                    <!-- Hidden for pie and big number, which
+                                         have no value axis to scale. -->
+                                    <label
+                                        class="chart-stacked-row"
+                                        id="chart-log-row"
+                                    >
+                                        <input
+                                            type="checkbox"
+                                            id="chart-log-checkbox"
+                                        />
+                                        <span>Log scale</span>
+                                    </label>
+                                </div>
+                                <div class="chart-config-group">
+                                    <label
+                                        class="chart-config-label"
+                                        for="chart-x-select"
+                                        >X axis</label
+                                    >
+                                    <select
+                                        id="chart-x-select"
+                                        class="chart-select"
+                                    ></select>
+                                </div>
+                                <div class="chart-config-group">
+                                    <div class="chart-config-label">
+                                        Y axis
+                                    </div>
+                                    <div
+                                        id="chart-y-list"
+                                        class="chart-y-list"
+                                    ></div>
+                                </div>
+                                <div class="chart-config-group">
+                                    <label
+                                        class="chart-config-label"
+                                        for="chart-split-select"
+                                        >Split by</label
+                                    >
+                                    <select
+                                        id="chart-split-select"
+                                        class="chart-select"
+                                    ></select>
+                                </div>
+                                <div class="chart-config-group">
+                                    <label
+                                        class="chart-config-label"
+                                        for="chart-aggregate-select"
+                                        >Aggregate</label
+                                    >
+                                    <select
+                                        id="chart-aggregate-select"
+                                        class="chart-select"
+                                        title="Auto groups the whole result by the X axis on the server when more rows exist than are loaded; the others always do"
+                                    >
+                                        <option value="auto">
+                                            Auto
+                                        </option>
+                                        <option value="none">
+                                            None (rows as loaded)
+                                        </option>
+                                        <option value="sum">Sum</option>
+                                        <option value="avg">Average</option>
+                                        <option value="min">Minimum</option>
+                                        <option value="max">Maximum</option>
+                                        <option value="count">Count</option>
+                                    </select>
+                                </div>
+                                <div class="chart-config-group" id="chart-bucket-row">
+                                    <label
+                                        class="chart-config-label"
+                                        for="chart-bucket-select"
+                                        >Time bucket</label
+                                    >
+                                    <select
+                                        id="chart-bucket-select"
+                                        class="chart-select"
+                                        title="Group a date or time X axis into hours, days, months or years"
+                                    >
+                                        <option value="auto">Auto</option>
+                                        <option value="hour">Hour</option>
+                                        <option value="day">Day</option>
+                                        <option value="month">Month</option>
+                                        <option value="year">Year</option>
+                                        <option value="none">None</option>
+                                    </select>
+                                </div>
+                                <div class="chart-config-group">
+                                    <label
+                                        class="chart-config-label"
+                                        for="chart-sort-select"
+                                        >Sort</label
+                                    >
+                                    <select
+                                        id="chart-sort-select"
+                                        class="chart-select"
+                                    >
+                                        <option value="none">
+                                            As returned
+                                        </option>
+                                        <option value="x-asc">
+                                            X axis ascending
+                                        </option>
+                                        <option value="x-desc">
+                                            X axis descending
+                                        </option>
+                                        <option value="y-asc">
+                                            Y axis ascending
+                                        </option>
+                                        <option value="y-desc">
+                                            Y axis descending
+                                        </option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="chart-preview">
+                                <div class="chart-canvas-wrap">
+                                    <!-- The plot starts hidden and the empty
+                                         state visible: before the first run
+                                         there is nothing to plot, and a blank
+                                         panel reads as a broken chart.
+                                         renderChart() swaps them (and rewrites
+                                         the message for the has-run-but-not-
+                                         chartable case). -->
+                                    <div
+                                        id="chart-canvas"
+                                        class="hidden"
+                                    ></div>
+                                    <div
+                                        id="chart-empty-state"
+                                        class="chart-empty-state"
+                                    >
+                                        Run a query that returns at least one
+                                        numeric column, then choose what to plot
+                                        on each axis using the controls to the
+                                        left. Save (above the results) will
+                                        download the chart as an image or copy
+                                        it to the clipboard.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- /.center -->
+
+                <!-- Right drawer -->
+                <aside class="drawer">
+                    <!-- Drawer: Help (default visible) -->
+                    <div id="drawer-help" class="drawer-pane">
+                        <div class="panel-header">
+                            <span id="reference-title">Learn</span>
+                        </div>
+                        <div class="panel-body right" id="sql-reference-panel">
+                            <div id="reference-content">
+                                <div class="help-section">
+                                    <h4>Language reference</h4>
+                                    <div class="help-group">
+                                        <h5>Query Basics</h5>
+                                        <p class="help-line">
+                                            Use SELECT … FROM … to read from a
+                                            dataset.
+                                        </p>
+                                        <p class="help-line">
+                                            Add WHERE to filter, ORDER BY to
+                                            sort, LIMIT to cap results.
+                                        </p>
+                                        <p class="help-line">
+                                            Aggregate with COUNT, SUM, AVG, MIN,
+                                            MAX alongside GROUP BY.
+                                        </p>
+                                    </div>
+                                    <div class="help-group">
+                                        <h5>Useful Tips</h5>
+                                        <p class="help-line">
+                                            Results scroll horizontally when
+                                            columns exceed their minimum width.
+                                        </p>
+                                        <p class="help-line">
+                                            Use the Results, Explain, and
+                                            Details tabs to inspect output.
+                                        </p>
+                                        <p class="help-line">
+                                            Upload prepares files first; commit
+                                            wiring comes later.
+                                        </p>
+                                    </div>
+                                </div>
+                                <div class="help-divider"></div>
+                                <div class="help-section">
+                                    <h4>Function reference</h4>
+                                    <div class="panel-search">
+                                        <svg
+                                            width="12"
+                                            height="12"
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            stroke-width="2"
+                                        >
+                                            <circle
+                                                cx="11"
+                                                cy="11"
+                                                r="6"
+                                            ></circle>
+                                            <path d="M21 21l-4.35-4.35"></path>
+                                        </svg>
+                                        <input
+                                            id="fn-search-input"
+                                            placeholder="Search functions"
+                                        />
+                                        <button
+                                            type="button"
+                                            class="panel-search-clear hidden"
+                                            id="fn-search-clear"
+                                            aria-label="Clear search"
+                                            title="Clear search"
+                                        >
+                                            <svg
+                                                width="11"
+                                                height="11"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                stroke-width="2.5"
+                                                stroke-linecap="round"
+                                                stroke-linejoin="round"
+                                            >
+                                                <line
+                                                    x1="18"
+                                                    y1="6"
+                                                    x2="6"
+                                                    y2="18"
+                                                />
+                                                <line
+                                                    x1="6"
+                                                    y1="6"
+                                                    x2="18"
+                                                    y2="18"
+                                                />
+                                            </svg>
+                                        </button>
+                                    </div>
+                                    <div class="fn-list">
+                                        <div class="fn-item">
+                                            <div class="fn-item-head">
+                                                <span class="kw">ABS</span>
+                                                <span class="fn-expand">+</span>
+                                            </div>
+                                            <div class="fn-desc">
+                                                Absolute value.
+                                            </div>
+                                        </div>
+                                        <div class="fn-item">
+                                            <div class="fn-item-head">
+                                                <span class="kw"
+                                                    >APPROX_DISTINCT</span
+                                                >
+                                                <span class="fn-expand">+</span>
+                                            </div>
+                                            <div class="fn-desc">
+                                                HyperLogLog distinct count.
+                                            </div>
+                                        </div>
+                                        <div class="fn-item">
+                                            <div class="fn-item-head">
+                                                <span class="kw"
+                                                    >ARRAY_CONTAINS</span
+                                                >
+                                                <span class="fn-expand">+</span>
+                                            </div>
+                                            <div class="fn-desc">
+                                                Test if array contains item.
+                                            </div>
+                                        </div>
+                                        <div class="fn-item">
+                                            <div class="fn-item-head">
+                                                <span class="kw"
+                                                    >ARRAY_CONTAINS_ALL</span
+                                                >
+                                                <span class="fn-expand">+</span>
+                                            </div>
+                                            <div class="fn-desc">
+                                                Test if array contains all items
+                                                from set.
+                                            </div>
+                                        </div>
+                                        <div class="fn-item">
+                                            <div class="fn-item-head">
+                                                <span class="kw">COUNT</span>
+                                                <span class="fn-expand">+</span>
+                                            </div>
+                                            <div class="fn-desc">
+                                                Row count.
+                                            </div>
+                                        </div>
+                                        <div class="fn-item">
+                                            <div class="fn-item-head">
+                                                <span class="kw"
+                                                    >DATE_TRUNC</span
+                                                >
+                                                <span class="fn-expand">+</span>
+                                            </div>
+                                            <div class="fn-desc">
+                                                Bucket timestamp to unit.
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <a
+                            id="sql-reference-link"
+                            class="hidden"
+                            href="/sql-reference.html"
+                            target="_blank"
+                            rel="noopener"
+                        ></a>
+                        <button
+                            id="close-reference-btn"
+                            class="hidden"
+                        ></button>
+                    </div>
+
+                    <!-- Drawer: Upload (hidden by default) -->
+                    <!-- Native upload UI (logic in /js/upload-drawer.js). The
+                         element IDs here are the contract that script binds
+                         to — keep them in sync. -->
+                    
+
+                    <!-- Drawer: Connect a bucket (hidden by default).
+                         connect-bucket.js builds the form into the mount on
+                         first open: files in S3/GCS read in place with
+                         READ_*, optionally storing a credential first. -->
+                    <div id="drawer-bucket" class="drawer-pane hidden">
+                        <div class="panel-header">
+                            <span>Connect a bucket</span>
+                        </div>
+                        <div
+                            class="panel-body right"
+                            id="connect-bucket-panel"
+                        ></div>
+                    </div>
+
+                    <!-- Drawer: Assistant (hidden by default) -->
+                    
+                </aside>
+                <!-- /.drawer -->
+            </div>
+            <!-- /#ide-main -->
+
+            <!-- Row 4: status bar (36px) -->
+            <footer class="status-bar">
+                <!-- Left rail -->
+                <div class="rail left">
+                    <button
+                        class="rail-btn active"
+                        id="rail-datasets"
+                        title="Catalog"
+                        data-rail="left"
+                        data-pane="pane-tables"
+                        data-group="left"
+                    >
+                        <svg
+                            width="14"
+                            height="14"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        >
+                            <ellipse cx="12" cy="5" rx="9" ry="3" />
+                            <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3" />
+                            <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" />
+                        </svg>
+                    </button>
+                    <button
+                        class="rail-btn"
+                        id="rail-recent"
+                        title="Recent queries"
+                        data-rail="left"
+                        data-pane="pane-recent"
+                        data-group="left"
+                    >
+                        <svg
+                            width="14"
+                            height="14"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        >
+                            <path d="M9 4.55a8 8 0 0 1 6 14.9m0 -4.45v5h5" />
+                            <path d="M5.63 7.16l0 .01" />
+                            <path d="M4.06 11l0 .01" />
+                            <path d="M4.63 15.1l0 .01" />
+                            <path d="M7.16 18.37l0 .01" />
+                            <path d="M11 19.94l0 .01" />
+                        </svg>
+                    </button>
+                    
+                </div>
+
+                <!-- Notifications, fed live from control.opteryx (see
+                     /js/notifications.js): the bell rings, in colour, when
+                     there is anything unread and sits muted otherwise. Sits
+                     immediately left of the platform status dot: both answer
+                     "is there anything I need to know", one about your
+                     account and one about the platform, so they read as a
+                     pair. Uses the shared .menu machinery in
+                     studio-app-shell.js via data-menu-toggle; the panel is
+                     position:fixed because .status-bar clips its overflow (the
+                     same reason .sys-popover is), so notifications.js anchors
+                     it by hand on open. -->
+                <div class="notif-host">
+                    <button
+                        class="notif-btn"
+                        id="notif-btn"
+                        type="button"
+                        data-menu-toggle="notif-dropdown"
+                        aria-haspopup="menu"
+                        aria-expanded="false"
+                        aria-label="Notifications"
+                        title="Notifications"
+                    >
+                        <!-- tabler bell-ringing (unread) -->
+                        <svg
+                            class="notif-btn__icon notif-btn__icon--active"
+                            width="14"
+                            height="14"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                        >
+                            <path
+                                d="M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2 -3v-3a7 7 0 0 1 4 -6"
+                            />
+                            <path d="M9 17v1a3 3 0 0 0 6 0v-1" />
+                            <path
+                                d="M21 6.727a11.05 11.05 0 0 0 -2.794 -3.727"
+                            />
+                            <path
+                                d="M3 6.727a11.05 11.05 0 0 1 2.792 -3.727"
+                            />
+                        </svg>
+                        <!-- tabler bell (nothing unread) -->
+                        <svg
+                            class="notif-btn__icon notif-btn__icon--idle"
+                            width="14"
+                            height="14"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                        >
+                            <path
+                                d="M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2 -3v-3a7 7 0 0 1 4 -6"
+                            />
+                            <path d="M9 17v1a3 3 0 0 0 6 0v-1" />
+                        </svg>
+                        <span class="notif-btn__count" id="notif-count" aria-hidden="true" hidden
+                            >0</span
+                        >
+                    </button>
+                    <div
+                        id="notif-dropdown"
+                        class="menu menu--notifs hidden"
+                        role="menu"
+                        aria-label="Notifications"
+                    >
+                        <div class="notif-head">
+                            <span class="notif-head__title">Notifications</span>
+                            <button
+                                type="button"
+                                class="notif-head__action"
+                                id="notif-mark-all"
+                            >
+                                Mark all read
+                            </button>
+                        </div>
+                        <div class="notif-list" id="notif-list"></div>
+                    </div>
+                </div>
+                <!-- Platform status. Mirrors opteryx.statuspage.io; the dot is
+                     green/amber/red/grey and opens a per-service summary
+                     regardless of state. This slot used to hold the
+                     #query-status error pill — query errors have their own
+                     bar, so that pill was a remnant of an older UX and is
+                     gone. setStatus() in sql_ide.js no-ops without it. -->
+                <div class="sys-status">
+                    
+                    <div
+                        id="sys-status-popover"
+                        class="sys-popover"
+                        role="dialog"
+                        aria-label="Platform status"
+                        hidden
+                    >
+                        <div class="sys-popover__head">
+                            <span
+                                id="sys-pop-dot"
+                                class="sys-dot sys-dot--unknown"
+                            ></span>
+                            <span
+                                id="sys-pop-title"
+                                class="sys-popover__title"
+                            ></span>
+                        </div>
+                        <ul id="sys-pop-list" class="sys-popover__list"></ul>
+                        <div
+                            id="sys-pop-note"
+                            class="sys-popover__note"
+                            hidden
+                        ></div>
+                        <div class="sys-popover__foot">
+                            <a
+                                id="sys-pop-link"
+                                href="https://docs.opteryx.app/status"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                >Status &amp; incident history →</a
+                            >
+                            <span
+                                id="sys-pop-checked"
+                                class="sys-popover__checked"
+                            ></span>
+                        </div>
+                    </div>
+                </div>
+                <!-- Flexible, right-aligned metrics. This container shrinks and
+                     truncates so the rails on both edges are never clipped. -->
+                <div class="status-metrics">
+                    <span id="status-rows" class="mono"></span>
+                    <span class="sep" id="status-sep-scan" style="display: none"
+                        >&#183;</span
+                    >
+                    <span id="status-scan"></span>
+                </div>
+
+                <!-- Running-queries counter: spinner + count. Lives at the
+                     right end of the bar rather than next to the
+                     platform-status dot — the two say different things (is
+                     the service up / is YOUR work moving) and sitting
+                     together read as one compound indicator.
+
+                     Always present, showing 0 when nothing is running: a
+                     control that appears and disappears moves its neighbours
+                     around and can't be found when you go looking for it.
+                     Grey at zero, accented while work is in flight.
+
+                     A button, not a label: the count answers "how many", and
+                     the panel it opens answers "which" with the execution ids
+                     — the identifiers support asks for. -->
+                <button
+                    class="chip chip--running chip--running-idle"
+                    id="running-queries-chip"
+                    type="button"
+                    aria-haspopup="dialog"
+                    aria-expanded="false"
+                >
+                    <!--!Tabler Icons v3 - MIT License - https://tabler.io/icons-->
+                    <!-- Both icons in one: the ring is Tabler `circle`, and
+                         adding the arc makes it `inner-shadow-bottom-left`.
+                         Idle hides the arc (see .run-icon__arc in studio.css),
+                         so the two states are one markup and the ring never
+                         moves or changes size between them — only the arc
+                         appears, and only the arc spins. -->
+                    <svg
+                        class="run-icon"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        aria-hidden="true"
+                    >
+                        <path
+                            class="run-icon__ring"
+                            d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"
+                        />
+                        <path class="run-icon__arc" d="M6 12a6 6 0 0 0 6 6" />
+                    </svg>
+                    <span id="running-queries-label" class="run-count">0</span>
+                    <!-- Since-you-last-looked tally: how many queries reached
+                         COMPLETED / FAILED since this chip was last clicked.
+                         Opening the popover is what marks them seen (looking
+                         IS acknowledging — there is no separate dismiss), so
+                         sql_ide.js zeroes both counts there. Zero-count
+                         segments stay hidden and the whole tally hides when
+                         both are zero, so the resting chip is pixel-identical
+                         to the plain running counter. Counts clamp at 9+ in
+                         display; exact numbers live in the title tooltip. -->
+                    <!-- The tick and cross are copies of the recent-list
+                         glyphs (RECENT_STATUS_SVG's check-lg / x-lg in
+                         sql_ide.js) — one icon language for query outcomes
+                         everywhere they appear; keep them in sync. -->
+                    <span class="run-tally" id="running-tally" hidden>
+                        <span
+                            class="run-tally__seg run-tally__seg--done"
+                            id="running-tally-done"
+                            hidden
+                        >
+                            <svg
+                                viewBox="0 0 16 16"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2.75"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                aria-hidden="true"
+                            >
+                                <path d="M3.25 8.5 6.4 11.65 12.75 4.6" />
+                            </svg>
+                            <span
+                                class="run-count"
+                                id="running-tally-done-n"
+                                >0</span
+                            >
+                        </span>
+                        <span
+                            class="run-tally__seg run-tally__seg--fail"
+                            id="running-tally-fail"
+                            hidden
+                        >
+                            <svg
+                                viewBox="0 0 16 16"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2.25"
+                                stroke-linecap="round"
+                                aria-hidden="true"
+                            >
+                                <path
+                                    d="M3.75 3.75 12.25 12.25M12.25 3.75 3.75 12.25"
+                                />
+                            </svg>
+                            <span
+                                class="run-count"
+                                id="running-tally-fail-n"
+                                >0</span
+                            >
+                        </span>
+                    </span>
+                </button>
+                <!-- Shares .sys-popover's shell with the platform-status
+                     panel next door: same footer, same corner, same shape —
+                     two looks would just be two things to keep in step.
+                     position:fixed for the same reason it is there, .status-bar
+                     clips absolute children (see the .sys-popover comment). -->
+                <div
+                    id="running-queries-popover"
+                    class="sys-popover sys-popover--running"
+                    role="dialog"
+                    aria-labelledby="running-queries-pop-title"
+                    hidden
+                >
+                    <!-- Query Monitor: what's moving and what just finished,
+                         without giving up the data tree in the left rail.
+                         Rows are identified by the start of their SQL (the
+                         execution id moves to the row tooltip); running rows
+                         carry a live stopwatch (sql_ide.js ticks it at 1s
+                         while the panel is open), and Recent always shows
+                         the latest three finished queries whether or not the
+                         chip had unseen tally counts — the tally answers
+                         "while you weren't looking", this list "what just
+                         happened". Clicking a row loads the query exactly
+                         like picking it from RECENT QUERIES. -->
+                    <div class="sys-popover__head">
+                        <span
+                            class="sys-popover__title"
+                            id="running-queries-pop-title"
+                            >Query Monitor</span
+                        >
+                    </div>
+                    <div class="sys-popover__sec">
+                        Running &#183;
+                        <span id="running-queries-pop-count">0</span>
+                    </div>
+                    <ul
+                        class="sys-popover__list"
+                        id="running-queries-pop-list"
+                    ></ul>
+                    <div class="sys-popover__sec">Recent</div>
+                    <ul
+                        class="sys-popover__list"
+                        id="running-queries-pop-recent"
+                    ></ul>
+                    <div class="sys-popover__foot">
+                        <span>Click a query to open it</span>
+                        <a href="#" id="running-queries-pop-all"
+                            >All recent queries</a
+                        >
+                    </div>
+                </div>
+
+                <!-- Current AI provider — opens Settings' AI Providers tab.
+                     Left of the rail-right divider since it's a status
+                     indicator + shortcut, not a panel toggle. Separated from
+                     the scan-metrics text on its left with its own divider
+                     so it doesn't read as part of that sentence.
+
+                     Hidden until sql_ide.js confirms the account has at least
+                     one provider key — AI here is BYOK-only, so with no key
+                     there is no model to indicate. Same for the divider and
+                     the Assistant rail button below. -->
+                <span
+                    id="status-provider-divider"
+                    class="status-bar-divider hidden"
+                ></span>
+                <button
+                    id="status-provider-btn"
+                    class="status-provider-btn hidden"
+                    title="Choose the AI model that answers your questions"
+                >
+                    <span
+                        id="status-provider-icon"
+                        class="status-provider-icon"
+                    ></span>
+                </button>
+
+                <!-- Right rail -->
+                <div class="rail right">
+                    <button
+                        class="rail-btn active"
+                        id="rail-help"
+                        title="Learn"
+                        data-rail="right"
+                        data-pane="drawer-help"
+                        data-group="right"
+                    >
+                        <svg
+                            width="14"
+                            height="14"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        >
+                            <path d="M22 9l-10 -4l-10 4l10 4l10 -4v6" />
+                            <path d="M6 10.6v5.4a6 3 0 0 0 12 0v-5.4" />
+                        </svg>
+                    </button>
+                    
+                    <button
+                        class="rail-btn"
+                        id="rail-bucket"
+                        title="Connect a bucket"
+                        data-rail="right"
+                        data-pane="drawer-bucket"
+                        data-group="right"
+                    >
+                        <!--!Tabler Icons v3 (cylinder-plus) - MIT License - https://tabler.io/icons-->
+                        <svg
+                            width="14"
+                            height="14"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        >
+                            <path d="M12 6m-7 0a7 3 0 1 0 14 0a7 3 0 1 0 -14 0" />
+                            <path d="M5 6v12c0 1.657 3.134 3 7 3c.173 0 .345 -.003 .515 -.008m6.485 -8.992v-6" />
+                            <path d="M16 19h6" />
+                            <path d="M19 16v6" />
+                        </svg>
+                    </button>
+                    
+                </div>
+            </footer>
+        </div>
+        <!-- /.ide -->
+
+        <!-- The execution plan renders as a plain-DOM operator tree (see
+             renderExecutionPlan in sql_ide.js) — Mermaid is no longer used
+             on this page. -->
+        <script src="/js/notifications.js?v=20261215b"></script>
+        <script src="/js/studio-app-shell.js?v=20261215b"></script>
+        <!-- Defines window.OpteryxLoadSample. Both app.js (after each
+             dataset-tree render) and sql_ide.js (after drawing the Results
+             empty-state) call its sync(), so it must be defined before them. -->
+        <script src="/js/load-sample.js?v=20261215b"></script>
+        <!-- Defines window.OpteryxConnectBucket: the "Connect a bucket" drawer
+             pane (#drawer-bucket), opened from its rail button, the first-run
+             results pane and /studio/?connect=bucket (the landing page's
+             CTAs). Needs setSqlEditorValue from sql_ide.js. -->
+        <script src="/js/connect-bucket.js?v=20261215b"></script>
+        <!-- Defines window.OpteryxSpreadsheets: the dataset menu's "Open in
+             Excel / Power BI" dialog (.pbids download, OData feed URL, Sheets
+             IMPORTDATA formula for anonymous data). -->
+        <script src="/js/spreadsheet-connect.js?v=20261215b"></script>
+        <!-- Defines window.OpteryxCategoryFilter — the funnel menus on the
+             catalog (app.js) and recent queries (sql_ide.js). -->
+        <script src="/js/category-filter.js?v=20261215b"></script>
+        <!-- app.js always loads now, dev mode included — dev-mock.js above
+             makes its real auth/dataset-tree/recent-queries calls succeed
+             against fixtures instead of skipping this script and faking the
+             DOM separately. This is the whole fix: dev and production run
+             the exact same code, just against different data sources. -->
+        <script>
+            (function () {
+                var APP_VERSION = window.__APP_VERSION;
+                function loadScript(src, onload, type) {
+                    var s = document.createElement("script");
+                    if (type) s.type = type;
+                    s.src =
+                        src + (src.indexOf("?") > -1 ? "&" : "?") + "v=" + APP_VERSION;
+                    if (onload) s.onload = onload;
+                    document.head.appendChild(s);
+                }
+                loadScript("/js/app.js", function () {
+                    loadScript("/js/sql_ide.js", function () {
+                        // After sql_ide.js so its populate-query message
+                        // listener exists before the uploader can post.
+                        // The contract uploader. Its predecessor,
+                        // /js/upload-drawer.js, is still in the tree: swap this
+                        // line back to fall behind to the v1 session protocol.
+                        /* upload removed: the box is read-only */
+                    });
+                });
+            })();
+        </script>
+        <script>
+            (function () {
+                var obs = new MutationObserver(function (ml) {
+                    ml.forEach(function (m) {
+                        if (
+                            m.target.id === "app-loading" &&
+                            m.target.classList.contains("hidden")
+                        ) {
+                            obs.disconnect();
+                            requestAnimationFrame(function () {
+                                window.dispatchEvent(new Event("resize"));
+                            });
+                        }
+                    });
+                });
+                var l = document.getElementById("app-loading");
+                if (l)
+                    obs.observe(l, {
+                        attributes: true,
+                        attributeFilter: ["class"],
+                    });
+            })();
+
+            (function () {
+                var theme = document.documentElement.getAttribute("data-theme");
+                var track = document.getElementById("theme-track");
+                if (track && theme === "dark") track.classList.add("dark");
+            })();
+
+            // (The user-menu click-outside closer that used to live here was a
+            //  third competing handler — studio-app-shell.js owns menu state.)
+
+            // The old dev-mode UI seeding (fake dataset tree, fake recent
+            // queries, fake results table) was removed — it unconditionally
+            // overwrote whatever app.js/sql_ide.js built for real, which is
+            // exactly why dev-mode testing kept diverging from the real
+            // app. See dev-mock.js: real code now runs against fixture
+            // data instead.
+        </script>
+    <!-- Styled tooltips. Late and standalone: it needs no other
+         script, and it works on whatever titles exist by the time a
+         pointer reaches them, including ones added later. -->
+    <script src="/js/tooltips.js?v=20261215b"></script>
+    <script src="/js/version-check.js?v=20261215b"></script>
+    </body>
+</html>

@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Server error — Opteryx</title>
+    <meta name="description" content="Opteryx hit a server error." />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" href="/img/opteryx-icon.svg" type="image/svg+xml" />
+
+    <!--
+      DELIBERATELY SELF-CONTAINED. This page is served when nginx itself is in
+      trouble, so it must not depend on /css/style.css — the stylesheet comes
+      off the same server and would fail alongside everything else, leaving an
+      unstyled page at exactly the moment it matters. The tokens and type below
+      are therefore duplicated from css/style.css on purpose; keep them in sync
+      by hand rather than "fixing" this into a shared stylesheet link.
+
+      The @font-face rules are the one soft dependency: if the woff2 files are
+      unreachable the stack falls back to system fonts and the page still reads.
+    -->
+    <style>
+      @font-face {
+        font-family: "Space Grotesk";
+        src: url("/fonts/space-grotesk-600.woff2") format("woff2");
+        font-weight: 600;
+        font-style: normal;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: "IBM Plex Sans";
+        src: url("/fonts/ibm-plex-sans-400.woff2") format("woff2");
+        font-weight: 400;
+        font-style: normal;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: "IBM Plex Sans";
+        src: url("/fonts/ibm-plex-sans-500.woff2") format("woff2");
+        font-weight: 500;
+        font-style: normal;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: "JetBrains Mono";
+        src: url("/fonts/jetbrains-mono-400.woff2") format("woff2");
+        font-weight: 400;
+        font-style: normal;
+        font-display: swap;
+      }
+
+      :root {
+        --opteryx-teal: #07797c;
+        --opteryx-navy: #1f2e61;
+        --bg: #ffffff;
+        --panel: #f6f8fb;
+        --muted-surface: #f8fafc;
+        --text: #3d4a4e;
+        --text-deep: #1f2e61;
+        --muted: #5f6b78;
+        --muted-border: rgba(61, 74, 78, 0.08);
+        --on-accent: #fff;
+        --radius: 8px;
+        --font-display:
+          "Space Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+          Roboto, "Helvetica Neue", Arial, sans-serif;
+        --font-body:
+          "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+          Roboto, "Helvetica Neue", Arial, sans-serif;
+        --font-mono:
+          "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco,
+          Consolas, "Liberation Mono", "Courier New", monospace;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        background: var(--panel);
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2rem 1rem;
+        font-family: var(--font-body);
+        font-size: 16px;
+        line-height: 1.6;
+        color: var(--text);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      main {
+        width: min(100%, 620px);
+      }
+
+      .sv-logo {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.6rem;
+        text-decoration: none;
+        margin-bottom: 2.25rem;
+      }
+
+      .sv-logo span {
+        font-family: var(--font-display);
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: var(--text-deep);
+      }
+
+      .sv-eyebrow {
+        font-family: var(--font-display);
+        font-size: 0.8rem;
+        font-weight: 600;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--opteryx-teal);
+        margin-bottom: 0.9rem;
+      }
+
+      h1 {
+        font-family: var(--font-display);
+        font-size: clamp(1.75rem, 5vw, 2.25rem);
+        font-weight: 600;
+        line-height: 1.15;
+        letter-spacing: -0.01em;
+        color: var(--text-deep);
+        margin-bottom: 1.1rem;
+      }
+
+      .sv-sql {
+        max-width: 100%;
+        overflow-wrap: anywhere;
+        padding: 0.55rem 0.8rem;
+        margin-bottom: 1.4rem;
+        border: 1px solid var(--muted-border);
+        border-radius: var(--radius);
+        background: var(--muted-surface);
+        font-size: 0.9rem;
+        line-height: 1.7;
+        color: var(--muted);
+      }
+
+      .sv-sql code {
+        font-family: var(--font-mono);
+        color: var(--text-deep);
+      }
+
+      .sv-lede {
+        margin-bottom: 2rem;
+      }
+
+      .sv-cta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        margin-bottom: 2.25rem;
+      }
+
+      .sv-btn {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.6rem 1.3rem;
+        border-radius: var(--radius);
+        border: 1px solid transparent;
+        font-family: var(--font-body);
+        font-size: 0.95rem;
+        font-weight: 500;
+        text-decoration: none;
+        cursor: pointer;
+        transition:
+          opacity 0.15s,
+          background 0.15s;
+      }
+
+      .sv-btn-primary {
+        background: var(--opteryx-navy);
+        color: var(--on-accent);
+      }
+
+      .sv-btn-primary:hover {
+        opacity: 0.88;
+      }
+
+      .sv-btn-secondary {
+        background: var(--bg);
+        border-color: var(--muted-border);
+        color: var(--text-deep);
+      }
+
+      .sv-btn-secondary:hover {
+        background: var(--muted-surface);
+      }
+
+      .sv-btn:focus-visible {
+        outline: 2px solid var(--opteryx-teal);
+        outline-offset: 2px;
+      }
+
+      .sv-foot {
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--muted-border);
+        font-size: 0.85rem;
+        color: var(--muted);
+      }
+
+      .sv-foot a {
+        color: var(--muted);
+        text-decoration: none;
+      }
+
+      .sv-foot a:hover {
+        color: var(--opteryx-teal);
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <a href="/" class="sv-logo">
+        <svg width="28" height="28" viewBox="300 310 1420 1420" aria-hidden="true">
+          <rect fill="#07797C" x="300" y="310" width="1420" height="1420" rx="165" ry="165"/>
+          <g fill="#FFFFFF">
+            <polygon points="718.6,837.06 651.19,666.76 392.74,628.06 555.18,887.01 555.56,887.61 776.33,1077.22 759.67,900.82"/>
+            <path d="M1403.02,1110.35l-359.82-96.07l194.34-111.64l276.03-220.13l0.54-0.43l77.43-112.13l-500.94,91.17l-1.67,0.31L891.97,900.04l25.22-196.91l-21.44-90.03l-128.98,83.28l-36.69,100.49l81.83-24.91L778.25,917l-0.17,0.74L795.03,1097L987,1208.71l-10.81-53.46l90.16,127.83l-4.67,106.63c-19.2,0.56-34.64,16.35-34.64,35.68v4.66h29.31l0,0.01h43.78l57.89-234.19l256.95-17.4l1.31-0.09l190.99-135.08L1403.02,1110.35z"/>
+            <path d="M899.89,1191.19l34.94,89.51l-59.53,108.99h-7.97c-19.68,0-35.7,16.01-35.7,35.7v4.66h65.6l105.18-152.6l-9.51-46.37L899.89,1191.19z"/>
+          </g>
+        </svg>
+        <span>Opteryx</span>
+      </a>
+
+      <div class="sv-eyebrow">Server error</div>
+      <h1>Something went wrong at our end.</h1>
+      <p class="sv-sql">
+        <code>SELECT this_page FROM site</code>
+        didn't come back.
+      </p>
+      <p class="sv-lede">
+        This one is on us, not on anything you did. It is usually brief — try
+        the page again in a moment, and check the status page if it keeps
+        failing.
+      </p>
+
+      <div class="sv-cta">
+        <button type="button" class="sv-btn sv-btn-primary" id="sv-retry">
+          Try again
+        </button>
+        <a
+          href="https://opteryx.statuspage.io/"
+          class="sv-btn sv-btn-secondary"
+          target="_blank"
+          rel="noopener noreferrer"
+          >Check status</a
+        >
+      </div>
+
+      <div class="sv-foot">
+        <a href="/">Back to home</a> &middot;
+        <a href="https://github.com/mabel-dev/opteryx/issues" target="_blank" rel="noopener noreferrer">Report it</a>
+      </div>
+    </main>
+
+    <script>
+      // Reload rather than link to the current URL, so a POST-ed or
+      // query-heavy address is retried as-is.
+      (function () {
+        var btn = document.getElementById("sv-retry");
+        if (!btn) return;
+        btn.addEventListener("click", function () {
+          window.location.reload();
+        });
+      })();
+    </script>
+  </body>
+</html>

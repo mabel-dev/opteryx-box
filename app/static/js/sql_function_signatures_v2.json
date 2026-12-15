@@ -1,0 +1,3777 @@
+{
+    "ABS": [
+        {
+            "category": "Numeric Functions",
+            "documentation": "Calculates the absolute value of the input number.",
+            "label": "ABS(num)",
+            "parameters": [
+                {
+                    "documentation": "Numeric input value.",
+                    "label": "num",
+                    "type": "number"
+                }
+            ],
+            "related_functions": [
+                "CEILING",
+                "FLOOR",
+                "ROUND",
+                "TRUNC",
+                "SIGN"
+            ],
+            "return_type": "same as `num`",
+            "returns": {
+                "documentation": "Returns a value with the same type as `num`.",
+                "type": "same as `num`"
+            }
+        }
+    ],
+    "ANY_VALUE": [
+        {
+            "category": "Aggregate Functions",
+            "documentation": "Returns one non-null value from the input set. Useful when a grouped query only needs one representative value from each group.",
+            "label": "ANY_VALUE(expr)",
+            "parameters": [
+                {
+                    "label": "expr"
+                }
+            ],
+            "related_functions": [],
+            "return_type": null,
+            "returns": null
+        },
+        {
+            "category": "Aggregate Functions",
+            "documentation": "Returns one non-null value from the input set. Useful when a grouped query only needs one representative value from each group.",
+            "label": "ANY_VALUE(DISTINCT expr)",
+            "parameters": [
+                {
+                    "label": "DISTINCT expr"
+                }
+            ],
+            "related_functions": [],
+            "return_type": null,
+            "returns": null
+        }
+    ],
+    "APPROX_COUNT_DISTINCT": [
+        {
+            "category": "Aggregate Functions",
+            "documentation": "Estimates the number of distinct input values. Uses a sketch-based estimator instead of exact deduplication.",
+            "label": "APPROX_COUNT_DISTINCT(expr)",
+            "parameters": [
+                {
+                    "label": "expr"
+                }
+            ],
+            "related_functions": [],
+            "return_type": null,
+            "returns": null
+        },
+        {
+            "category": "Aggregate Functions",
+            "documentation": "Estimates the number of distinct input values. Uses a sketch-based estimator instead of exact deduplication.",
+            "label": "APPROX_COUNT_DISTINCT(DISTINCT expr)",
+            "parameters": [
+                {
+                    "label": "DISTINCT expr"
+                }
+            ],
+            "related_functions": [],
+            "return_type": null,
+            "returns": null
+        }
+    ],
+    "APPROX_PERCENTILE": [
+        {
+            "category": "Aggregate Functions",
+            "documentation": "Estimates a percentile using sketch-based aggregation. Accepts an input expression and a percentile literal between 0.0 and 1.0.",
+            "label": "APPROX_PERCENTILE(expr, percentile)",
+            "parameters": [
+                {
+                    "label": "expr"
+                },
+                {
+                    "label": "percentile"
+                }
+            ],
+            "related_functions": [],
+            "return_type": null,
+            "returns": null
+        }
+    ],
+    "ARRAY_AGG": [
+        {
+            "category": "Aggregate Functions",
+            "documentation": "Collects input values into an array. Supports DISTINCT, ORDER BY, and LIMIT forms in the aggregate surface.",
+            "label": "ARRAY_AGG(expr)",
+            "parameters": [
+                {
+                    "label": "expr"
+                }
+            ],
+            "related_functions": [],
+            "return_type": null,
+            "returns": null
+        },
+        {
+            "category": "Aggregate Functions",
+            "documentation": "Collects input values into an array. Supports DISTINCT, ORDER BY, and LIMIT forms in the aggregate surface.",
+            "label": "ARRAY_AGG(DISTINCT expr)",
+            "parameters": [
+                {
+                    "label": "DISTINCT expr"
+                }
+            ],
+            "related_functions": [],
+            "return_type": null,
+            "returns": null
+        },
+        {
+            "category": "Aggregate Functions",
+            "documentation": "Collects input values into an array. Supports DISTINCT, ORDER BY, and LIMIT forms in the aggregate surface.",
+            "label": "ARRAY_AGG(expr LIMIT n)",
+            "parameters": [
+                {
+                    "label": "expr LIMIT n"
+                }
+            ],
+            "related_functions": [],
+            "return_type": null,
+            "returns": null
+        },
+        {
+            "category": "Aggregate Functions",
+            "documentation": "Collects input values into an array. Supports DISTINCT, ORDER BY, and LIMIT forms in the aggregate surface.",
+            "label": "ARRAY_AGG(expr ORDER BY expr [ASC|DESC] LIMIT n)",
+            "parameters": [
+                {
+                    "label": "expr ORDER BY expr [ASC|DESC] LIMIT n"
+                }
+            ],
+            "related_functions": [],
+            "return_type": null,
+            "returns": null
+        }
+    ],
+    "AVG": [
+        {
+            "category": "Aggregate Functions",
+            "documentation": "Computes the arithmetic mean of the input values. Ignores nulls and divides the running sum by the number of non-null values.",
+            "label": "AVG(expr)",
+            "parameters": [
+                {
+                    "label": "expr"
+                }
+            ],
+            "related_functions": [],
+            "return_type": null,
+            "returns": null
+        },
+        {
+            "category": "Aggregate Functions",
+            "documentation": "Computes the arithmetic mean of the input values. Ignores nulls and divides the running sum by the number of non-null values.",
+            "label": "AVG(DISTINCT expr)",
+            "parameters": [
+                {
+                    "label": "DISTINCT expr"
+                }
+            ],
+            "related_functions": [],
+            "return_type": null,
+            "returns": null
+        }
+    ],
+    "BASE64_DECODE": [
+        {
+            "category": "Hash & Encoding Functions",
+            "documentation": "Base64 decode.",
+            "label": "BASE64_DECODE(blob)",
+            "parameters": [
+                {
+                    "documentation": "Must be well-formed base64 text; other input is rejected at execution.",
+                    "label": "blob",
+                    "type": "varchar"
+                }
+            ],
+            "related_functions": [
+                "BASE64_ENCODE",
+                "BASE85_DECODE",
+                "HEX_DECODE",
+                "HASH",
+                "MD5"
+            ],
+            "return_type": "VARBINARY",
+            "returns": {
+                "documentation": "Returns the computed result as `VARBINARY`.",
+                "type": "VARBINARY"
+            }
+        }
+    ],
+    "BASE64_ENCODE": [
+        {
+            "category": "Hash & Encoding Functions",
+            "documentation": "Base64 encode.",
+            "label": "BASE64_ENCODE(blob)",
+            "parameters": [
+                {
+                    "documentation": "Binary or text value to encode, decode, or transform.",
+                    "label": "blob",
+                    "type": "varchar"
+                }
+            ],
+            "related_functions": [
+                "BASE64_DECODE",
+                "BASE85_ENCODE",
+                "HEX_ENCODE",
+                "HASH",
+                "MD5"
+            ],
+            "return_type": "VARCHAR",
+            "returns": {
+                "documentation": "Returns the computed result as `VARCHAR`.",
+                "type": "VARCHAR"
+            }
+        }
+    ],
+    "BASE85_DECODE": [
+        {
+            "category": "Hash & Encoding Functions",
+            "documentation": "Base85 decode.",
+            "label": "BASE85_DECODE(blob)",
+            "parameters": [
+                {
+                    "documentation": "Must be well-formed base85 text; other input is rejected at execution.",
+                    "label": "blob",
+                    "type": "varchar"
+                }
+            ],
+            "related_functions": [
+                "BASE85_ENCODE",
+                "BASE64_DECODE",
+                "HEX_DECODE",
+                "HASH",
+                "MD5"
+            ],
+            "return_type": "VARBINARY",
+            "returns": {
+                "documentation": "Returns the computed result as `VARBINARY`.",
+                "type": "VARBINARY"
+            }
+        }
+    ],
+    "BASE85_ENCODE": [
+        {
+            "category": "Hash & Encoding Functions",
+            "documentation": "Base85 encode.",
+            "label": "BASE85_ENCODE(blob)",
+            "parameters": [
+                {
+                    "documentation": "Binary or text value to encode, decode, or transform.",
+                    "label": "blob",
+                    "type": "varchar"
+                }
+            ],
+            "related_functions": [
+                "BASE85_DECODE",
+                "BASE64_ENCODE",
+                "HEX_ENCODE",
+                "HASH",
+                "MD5"
+            ],
+            "return_type": "VARCHAR",
+            "returns": {
+                "documentation": "Returns the computed result as `VARCHAR`.",
+                "type": "VARCHAR"
+            }
+        }
+    ],
+    "CEILING": [
+        {
+            "category": "Numeric Functions",
+            "documentation": "Calculates the smallest integer greater than or equal to the input.",
+            "label": "CEILING(num, [scale...])",
+            "parameters": [
+                {
+                    "documentation": "Numeric value to round upward.",
+                    "label": "num",
+                    "type": "number"
+                },
+                {
+                    "documentation": "Decimal scale to apply before taking the ceiling. Negative values round to tens, hundreds, and larger positions. Optional. Can be repeated.",
+                    "label": "scale",
+                    "type": "integer"
+                }
+            ],
+            "related_functions": [
+                "ROUND",
+                "FLOOR",
+                "TRUNC",
+                "ABS",
+                "SIGN"
+            ],
+            "return_type": "FLOAT",
+            "returns": {
+                "documentation": "Returns the computed result as `FLOAT`.",
+                "type": "FLOAT"
+            }
+        }
+    ],
+    "CIDR_AGG": [
+        {
+            "category": "Aggregate Functions",
+            "documentation": "Collects IPv4 addresses into the smallest list of CIDR blocks that covers exactly those addresses. Returns ARRAY<VARCHAR> of CIDR blocks, ascending and non-overlapping. The cover is MINIMAL and unique: adjacent addresses fold into the largest aligned block, so 10.0.0.0-10.0.0.7 becomes a single 10.0.0.0/29. The operand must be IPV4 (a plain integer column is rejected). Duplicate addresses are free - the set deduplicates on insert - and NULLs are not members, so a group with no addresses returns an empty array rather than NULL. Works with and without GROUP BY. Bounded by two independent budgets, one on the collected address set and one on the emitted text: see @@cidr_agg_state_budget_bytes and @@cidr_agg_emit_budget_bytes.",
+            "label": "CIDR_AGG(ipv4_expr)",
+            "parameters": [
+                {
+                    "label": "ipv4_expr"
+                }
+            ],
+            "related_functions": [],
+            "return_type": null,
+            "returns": null
+        },
+        {
+            "category": "Aggregate Functions",
+            "documentation": "Collects IPv4 addresses into the smallest list of CIDR blocks that covers exactly those addresses. Returns ARRAY<VARCHAR> of CIDR blocks, ascending and non-overlapping. The cover is MINIMAL and unique: adjacent addresses fold into the largest aligned block, so 10.0.0.0-10.0.0.7 becomes a single 10.0.0.0/29. The operand must be IPV4 (a plain integer column is rejected). Duplicate addresses are free - the set deduplicates on insert - and NULLs are not members, so a group with no addresses returns an empty array rather than NULL. Works with and without GROUP BY. Bounded by two independent budgets, one on the collected address set and one on the emitted text: see @@cidr_agg_state_budget_bytes and @@cidr_agg_emit_budget_bytes.",
+            "label": "CIDR_AGG(DISTINCT ipv4_expr)",
+            "parameters": [
+                {
+                    "label": "DISTINCT ipv4_expr"
+                }
+            ],
+            "related_functions": [],
+            "return_type": null,
+            "returns": null
+        }
+    ],
+    "COALESCE": [
+        {
+            "category": "Utility Functions",
+            "documentation": "Selects the first non-null value from the list of arguments.",
+            "label": "COALESCE(arg0, [args...])",
+            "parameters": [
+                {
+                    "documentation": "A branch value. All branches must share one blendable family \u2014 all BOOLEAN, all string, or a numeric/temporal scalar mix. DECIMAL is not blendable; CAST it to DOUBLE first.",
+                    "label": "arg0",
+                    "type": "any"
+                },
+                {
+                    "documentation": "Further branch values, of the same blendable family as `arg0`. Optional. Can be repeated.",
+                    "label": "args",
+                    "type": "any"
+                }
+            ],
+            "related_functions": [
+                "IFNULL",
+                "IFNOTNULL",
+                "NULLIF",
+                "IIF",
+                "RANDOM"
+            ],
+            "return_type": "compatible input type",
+            "returns": {
+                "documentation": "Returns the first non-null argument using a type compatible with the supplied values.",
+                "type": "compatible input type"
+            }
+        }
+    ],
+    "CONCAT": [
+        {
+            "category": "String Functions",
+            "documentation": "Concatenates multiple string arguments into a single string.",
+            "label": "CONCAT(str1, str2, [strs...])",
+            "parameters": [
+                {
+                    "documentation": "First input string value.",
+                    "label": "str1",
+                    "type": "varchar"
+                },
+                {
+                    "documentation": "String input value.",
+                    "label": "str2",
+                    "type": "varchar"
+                },
+                {
+                    "documentation": "String input value. Optional. Can be repeated.",
+                    "label": "strs",
+                    "type": "varchar"
+                }
+            ],
+            "related_functions": [
+                "CONCAT_WS",
+                "LEFT",
+                "RIGHT",
+                "LENGTH",
+                "UPPER"
+            ],
+            "return_type": "VARCHAR",
+            "returns": {
+                "documentation": "Returns the computed result as `VARCHAR`.",
+                "type": "VARCHAR"
+            }
+        },
+        {
+            "category": "String Functions",
+            "documentation": "Concatenates multiple string arguments into a single string.",
+            "label": "CONCAT(str1, str2, [strs...])",
+            "parameters": [
+                {
+                    "documentation": "First input string value.",
+                    "label": "str1",
+                    "type": "nvarchar"
+                },
+                {
+                    "documentation": "Input value of type `nvarchar`.",
+                    "label": "str2",
+                    "type": "nvarchar"
+                },
+                {
+                    "documentation": "Input value of type `nvarchar`. Optional. Can be repeated.",
+                    "label": "strs",
+                    "type": "nvarchar"
+                }
+            ],
+            "related_functions": [
+                "CONCAT_WS",
+                "LEFT",
+                "RIGHT",
+                "LENGTH",
+                "UPPER"
+            ],
+            "return_type": "NVARCHAR",
+            "returns": {
+                "documentation": "Returns the computed result as `NVARCHAR`.",
+                "type": "NVARCHAR"
+            }
+        },
+        {
+            "category": "String Functions",
+            "documentation": "Concatenates multiple string arguments into a single string.",
+            "label": "CONCAT(str1, str2, [strs...])",
+            "parameters": [
+                {
+                    "documentation": "First input string value.",
+                    "label": "str1",
+                    "type": "varbinary"
+                },
+                {
+                    "documentation": "Input value of type `varbinary`.",
+                    "label": "str2",
+                    "type": "varbinary"
+                },
+                {
+                    "documentation": "Input value of type `varbinary`. Optional. Can be repeated.",
+                    "label": "strs",
+                    "type": "varbinary"
+                }
+            ],
+            "related_functions": [
+                "CONCAT_WS",
+                "LEFT",
+                "RIGHT",
+                "LENGTH",
+                "UPPER"
+            ],
+            "return_type": "VARBINARY",
+            "returns": {
+                "documentation": "Returns the computed result as `VARBINARY`.",
+                "type": "VARBINARY"
+            }
+        }
+    ],
+    "CONCAT_WS": [
+        {
+            "category": "String Functions",
+            "documentation": "Concatenates strings with specified separator, skipping nulls.",
+            "label": "CONCAT_WS(separator, str1, [strs...])",
+            "parameters": [
+                {
+                    "documentation": "String input value.",
+                    "label": "separator",
+                    "type": "varchar"
+                },
+                {
+                    "documentation": "First string value to concatenate.",
+                    "label": "str1",
+                    "type": "varchar"
+                },
+                {
+                    "documentation": "String input value. Optional. Can be repeated.",
+                    "label": "strs",
+                    "type": "varchar"
+                }
+            ],
+            "related_functions": [
+                "CONCAT",
+                "TRIM",
+                "SUBSTRING",
+                "LENGTH",
+                "UPPER"
+            ],
+            "return_type": "VARCHAR",
+            "returns": {
+                "documentation": "Returns the computed result as `VARCHAR`.",
+                "type": "VARCHAR"
+            }
+        },
+        {
+            "category": "String Functions",
+            "documentation": "Concatenates strings with specified separator, skipping nulls.",
+            "label": "CONCAT_WS(separator, str1, [strs...])",
+            "parameters": [
+                {
+                    "documentation": "Input value of type `nvarchar`.",
+                    "label": "separator",
+                    "type": "nvarchar"
+                },
+                {
+                    "documentation": "First string value to concatenate.",
+                    "label": "str1",
+                    "type": "nvarchar"
+                },
+                {
+                    "documentation": "Input value of type `nvarchar`. Optional. Can be repeated.",
+                    "label": "strs",
+                    "type": "nvarchar"
+                }
+            ],
+            "related_functions": [
+                "CONCAT",
+                "TRIM",
+                "SUBSTRING",
+                "LENGTH",
+                "UPPER"
+            ],
+            "return_type": "NVARCHAR",
+            "returns": {
+                "documentation": "Returns the computed result as `NVARCHAR`.",
+                "type": "NVARCHAR"
+            }
+        },
+        {
+            "category": "String Functions",
+            "documentation": "Concatenates strings with specified separator, skipping nulls.",
+            "label": "CONCAT_WS(separator, str1, [strs...])",
+            "parameters": [
+                {
+                    "documentation": "Input value of type `varbinary`.",
+                    "label": "separator",
+                    "type": "varbinary"
+                },
+                {
+                    "documentation": "First string value to concatenate.",
+                    "label": "str1",
+                    "type": "varbinary"
+                },
+                {
+                    "documentation": "Input value of type `varbinary`. Optional. Can be repeated.",
+                    "label": "strs",
+                    "type": "varbinary"
+                }
+            ],
+            "related_functions": [
+                "CONCAT",
+                "TRIM",
+                "SUBSTRING",
+                "LENGTH",
+                "UPPER"
+            ],
+            "return_type": "VARBINARY",
+            "returns": {
+                "documentation": "Returns the computed result as `VARBINARY`.",
+                "type": "VARBINARY"
+            }
+        }
+    ],
+    "CONNECTION_ID": [
+        {
+            "category": "Utility Functions",
+            "documentation": "Current connection identifier.",
+            "label": "CONNECTION_ID()",
+            "parameters": [],
+            "related_functions": [
+                "COALESCE",
+                "IFNULL",
+                "IFNOTNULL",
+                "NULLIF",
+                "IIF"
+            ],
+            "return_type": "INTEGER",
+            "returns": {
+                "documentation": "Returns the computed result as `INTEGER`.",
+                "type": "INTEGER"
+            }
+        }
+    ],
+    "CORR": [
+        {
+            "category": "Aggregate Functions",
+            "documentation": "Computes the Pearson correlation coefficient between two numeric columns. Pearson correlation over (x, y) pairs where both values are non-null. Returns DOUBLE in [-1, 1]; NULL when undefined (no pairs, or zero variance in either input). DECIMAL inputs must be CAST to DOUBLE first.",
+            "label": "CORR(x, y)",
+            "parameters": [
+                {
+                    "label": "x"
+                },
+                {
+                    "label": "y"
+                }
+            ],
+            "related_functions": [],
+            "return_type": null,
+            "returns": null
+        }
+    ],
+    "COSINE_DISTANCE": [
+        {
+            "category": "Text Similarity Functions",
+            "documentation": "Embeds both texts with the active embedding provider and returns 1 - cosine similarity. As the leading ORDER BY key, rows whose distance is NULL (no text, so no embedding) are not returned. `ORDER BY COSINE_DISTANCE(col, 'query') LIMIT k` on a column with a vector index is answered through the index - exactly, unless the `nprobe` variable is set, when only that many clusters per file are searched (approximate).",
+            "label": "COSINE_DISTANCE(arr, vec)",
+            "parameters": [
+                {
+                    "documentation": "First text input.",
+                    "label": "arr",
+                    "type": "varchar"
+                },
+                {
+                    "documentation": "Second text input.",
+                    "label": "vec",
+                    "type": "varchar"
+                }
+            ],
+            "related_functions": [
+                "COSINE_SIMILARITY"
+            ],
+            "return_type": "FLOAT",
+            "returns": {
+                "documentation": "Returns the computed result as `FLOAT`.",
+                "type": "FLOAT"
+            }
+        }
+    ],
+    "COSINE_SIMILARITY": [
+        {
+            "category": "Text Similarity Functions",
+            "documentation": "Embeds both texts with the active embedding provider and returns their cosine similarity.",
+            "label": "COSINE_SIMILARITY(arr, vec)",
+            "parameters": [
+                {
+                    "documentation": "First text input.",
+                    "label": "arr",
+                    "type": "varchar"
+                },
+                {
+                    "documentation": "Second text input.",
+                    "label": "vec",
+                    "type": "varchar"
+                }
+            ],
+            "related_functions": [
+                "COSINE_DISTANCE"
+            ],
+            "return_type": "FLOAT",
+            "returns": {
+                "documentation": "Returns the computed result as `FLOAT`.",
+                "type": "FLOAT"
+            }
+        }
+    ],
+    "COUNT": [
+        {
+            "category": "Aggregate Functions",
+            "documentation": "Counts rows or non-null input values. COUNT(*) counts rows, while COUNT(expr) counts non-null values.",
+            "label": "COUNT(*)",
+            "parameters": [
+                {
+                    "label": "*"
+                }
+            ],
+            "related_functions": [],
+            "return_type": null,
+            "returns": null
+        },
+        {
+            "category": "Aggregate Functions",
+            "documentation": "Counts rows or non-null input values. COUNT(*) counts rows, while COUNT(expr) counts non-null values.",
+            "label": "COUNT(expr)",
+            "parameters": [
+                {
+                    "label": "expr"
+                }
+            ],
+            "related_functions": [],
+            "return_type": null,
+            "returns": null
+        },
+        {
+            "category": "Aggregate Functions",
+            "documentation": "Counts rows or non-null input values. COUNT(*) counts rows, while COUNT(expr) counts non-null values.",
+            "label": "COUNT(DISTINCT expr)",
+            "parameters": [
+                {
+                    "label": "DISTINCT expr"
+                }
+            ],
+            "related_functions": [],
+            "return_type": null,
+            "returns": null
+        }
+    ],
+    "COUNT_DISTINCT": [
+        {
+            "category": "Aggregate Functions",
+            "documentation": "Counts distinct non-null input values. Exact distinct count over the non-null input values.",
+            "label": "COUNT_DISTINCT(expr)",
+            "parameters": [
+                {
+                    "label": "expr"
+                }
+            ],
+            "related_functions": [],
+            "return_type": null,
+            "returns": null
+        },
+        {
+            "category": "Aggregate Functions",
+            "documentation": "Counts distinct non-null input values. Exact distinct count over the non-null input values.",
+            "label": "COUNT(DISTINCT expr)",
+            "parameters": [
+                {
+                    "label": "DISTINCT expr"
+                }
+            ],
+            "related_functions": [],
+            "return_type": null,
+            "returns": null
+        }
+    ],
+    "CUME_DIST": [
+        {
+            "category": "Window Functions",
+            "documentation": "The proportion of the partition at or before the current row in the window's ORDER BY order, counting all of its tied peers. The number of rows up to and including the current row's LAST TIED PEER, divided by the number of rows in the partition. The value spans the HALF-OPEN interval (0, 1]: the last row is always 1, and no row is ever 0 because every row counts itself - which is the difference from PERCENT_RANK. Rows equal on the ORDER BY key all take the value of their group's last member, so the answer does not depend on the order tied rows arrive in.",
+            "label": "CUME_DIST() OVER (ORDER BY expr [ASC|DESC] [, ...])",
+            "parameters": [],
+            "related_functions": [],
+            "return_type": "FLOAT",
+            "returns": null
+        },
+        {
+            "category": "Window Functions",
+            "documentation": "The proportion of the partition at or before the current row in the window's ORDER BY order, counting all of its tied peers. The number of rows up to and including the current row's LAST TIED PEER, divided by the number of rows in the partition. The value spans the HALF-OPEN interval (0, 1]: the last row is always 1, and no row is ever 0 because every row counts itself - which is the difference from PERCENT_RANK. Rows equal on the ORDER BY key all take the value of their group's last member, so the answer does not depend on the order tied rows arrive in.",
+            "label": "CUME_DIST() OVER (PARTITION BY expr [, ...] ORDER BY expr [ASC|DESC] [, ...])",
+            "parameters": [],
+            "related_functions": [],
+            "return_type": "FLOAT",
+            "returns": null
+        },
+        {
+            "category": "Window Functions",
+            "documentation": "The proportion of the partition at or before the current row in the window's ORDER BY order, counting all of its tied peers. The number of rows up to and including the current row's LAST TIED PEER, divided by the number of rows in the partition. The value spans the HALF-OPEN interval (0, 1]: the last row is always 1, and no row is ever 0 because every row counts itself - which is the difference from PERCENT_RANK. Rows equal on the ORDER BY key all take the value of their group's last member, so the answer does not depend on the order tied rows arrive in.",
+            "label": "CUME_DIST() OVER window_name",
+            "parameters": [],
+            "related_functions": [],
+            "return_type": "FLOAT",
+            "returns": null
+        },
+        {
+            "category": "Window Functions",
+            "documentation": "The proportion of the partition at or before the current row in the window's ORDER BY order, counting all of its tied peers. The number of rows up to and including the current row's LAST TIED PEER, divided by the number of rows in the partition. The value spans the HALF-OPEN interval (0, 1]: the last row is always 1, and no row is ever 0 because every row counts itself - which is the difference from PERCENT_RANK. Rows equal on the ORDER BY key all take the value of their group's last member, so the answer does not depend on the order tied rows arrive in.",
+            "label": "CUME_DIST() OVER (window_name [ORDER BY expr [ASC|DESC] [, ...]])",
+            "parameters": [],
+            "related_functions": [],
+            "return_type": "FLOAT",
+            "returns": null
+        }
+    ],
+    "CURRENT_DATE": [
+        {
+            "category": "Date & Time Functions",
+            "documentation": "Current date.",
+            "label": "CURRENT_DATE",
+            "parameters": [],
+            "related_functions": [
+                "CURRENT_TIME",
+                "CURRENT_TIMESTAMP",
+                "DATE",
+                "EXTRACT",
+                "FORMAT_TIMESTAMP"
+            ],
+            "return_type": "DATE",
+            "returns": {
+                "documentation": "Returns the computed result as `DATE`.",
+                "type": "DATE"
+            }
+        }
+    ],
+    "CURRENT_TIME": [
+        {
+            "category": "Date & Time Functions",
+            "documentation": "Current time.",
+            "label": "CURRENT_TIME",
+            "parameters": [],
+            "related_functions": [
+                "CURRENT_DATE",
+                "CURRENT_TIMESTAMP",
+                "DATE",
+                "EXTRACT",
+                "FORMAT_TIMESTAMP"
+            ],
+            "return_type": "TIME[US]",
+            "returns": {
+                "documentation": "Returns the computed result as `TIME[US]`.",
+                "type": "TIME[US]"
+            }
+        }
+    ],
+    "CURRENT_TIMESTAMP": [
+        {
+            "category": "Date & Time Functions",
+            "documentation": "Current timestamp.",
+            "label": "CURRENT_TIMESTAMP",
+            "parameters": [],
+            "related_functions": [
+                "CURRENT_DATE",
+                "CURRENT_TIME",
+                "DATE",
+                "EXTRACT",
+                "FORMAT_TIMESTAMP"
+            ],
+            "return_type": "TIMESTAMP[US]",
+            "returns": {
+                "documentation": "Returns the computed result as `TIMESTAMP[US]`.",
+                "type": "TIMESTAMP[US]"
+            }
+        }
+    ],
+    "DATABASE": [
+        {
+            "category": "Utility Functions",
+            "documentation": "Current database name.",
+            "label": "DATABASE()",
+            "parameters": [],
+            "related_functions": [
+                "COALESCE",
+                "IFNULL",
+                "IFNOTNULL",
+                "NULLIF",
+                "IIF"
+            ],
+            "return_type": "VARCHAR",
+            "returns": {
+                "documentation": "Returns the computed result as `VARCHAR`.",
+                "type": "VARCHAR"
+            }
+        }
+    ],
+    "DATEDIFF": [
+        {
+            "category": "Date & Time Functions",
+            "documentation": "Difference between two dates in the specified unit.",
+            "label": "DATEDIFF(part, date, end)",
+            "parameters": [
+                {
+                    "documentation": "Unit to measure the difference in, such as `day`, `month`, or `year`. Must be a constant expression.",
+                    "label": "part",
+                    "type": "varchar"
+                },
+                {
+                    "documentation": "Date or timestamp value to evaluate.",
+                    "label": "date",
+                    "type": "temporal"
+                },
+                {
+                    "documentation": "Ending date or timestamp value.",
+                    "label": "end",
+                    "type": "temporal"
+                }
+            ],
+            "related_functions": [
+                "EXTRACT",
+                "TRUNC",
+                "TIME_BUCKET",
+                "CURRENT_DATE",
+                "CURRENT_TIME"
+            ],
+            "return_type": "INTEGER",
+            "returns": {
+                "documentation": "Returns the computed result as `INTEGER`.",
+                "type": "INTEGER"
+            }
+        }
+    ],
+    "DENSE_RANK": [
+        {
+            "category": "Window Functions",
+            "documentation": "Ranks the rows of each window partition, tied rows sharing a rank and the next rank not skipping. 1-based. Rows equal on the ORDER BY key share a rank and the following rank does not skip, so a two-way tie for first yields 1, 1, 2 - the ranks are contiguous. Ties are resolved by the ORDER BY key alone, so the answer does not depend on the order tied rows arrive in.",
+            "label": "DENSE_RANK() OVER (ORDER BY expr [ASC|DESC] [, ...])",
+            "parameters": [],
+            "related_functions": [],
+            "return_type": "INTEGER",
+            "returns": null
+        },
+        {
+            "category": "Window Functions",
+            "documentation": "Ranks the rows of each window partition, tied rows sharing a rank and the next rank not skipping. 1-based. Rows equal on the ORDER BY key share a rank and the following rank does not skip, so a two-way tie for first yields 1, 1, 2 - the ranks are contiguous. Ties are resolved by the ORDER BY key alone, so the answer does not depend on the order tied rows arrive in.",
+            "label": "DENSE_RANK() OVER (PARTITION BY expr [, ...] ORDER BY expr [ASC|DESC] [, ...])",
+            "parameters": [],
+            "related_functions": [],
+            "return_type": "INTEGER",
+            "returns": null
+        },
+        {
+            "category": "Window Functions",
+            "documentation": "Ranks the rows of each window partition, tied rows sharing a rank and the next rank not skipping. 1-based. Rows equal on the ORDER BY key share a rank and the following rank does not skip, so a two-way tie for first yields 1, 1, 2 - the ranks are contiguous. Ties are resolved by the ORDER BY key alone, so the answer does not depend on the order tied rows arrive in.",
+            "label": "DENSE_RANK() OVER window_name",
+            "parameters": [],
+            "related_functions": [],
+            "return_type": "INTEGER",
+            "returns": null
+        },
+        {
+            "category": "Window Functions",
+            "documentation": "Ranks the rows of each window partition, tied rows sharing a rank and the next rank not skipping. 1-based. Rows equal on the ORDER BY key share a rank and the following rank does not skip, so a two-way tie for first yields 1, 1, 2 - the ranks are contiguous. Ties are resolved by the ORDER BY key alone, so the answer does not depend on the order tied rows arrive in.",
+            "label": "DENSE_RANK() OVER (window_name [ORDER BY expr [ASC|DESC] [, ...]])",
+            "parameters": [],
+            "related_functions": [],
+            "return_type": "INTEGER",
+            "returns": null
+        }
+    ],
+    "E": [
+        {
+            "category": "Numeric Functions",
+            "documentation": "Euler's number e.",
+            "label": "E()",
+            "parameters": [],
+            "related_functions": [
+                "ABS",
+                "CEILING",
+                "FLOOR",
+                "ROUND",
+                "TRUNC"
+            ],
+            "return_type": "FLOAT",
+            "returns": {
+                "documentation": "Returns the computed result as `FLOAT`.",
+                "type": "FLOAT"
+            }
+        }
+    ],
+    "EXTRACT": [
+        {
+            "category": "Date & Time Functions",
+            "documentation": "Extracts a named part from a date or timestamp. The supported parts are year, quarter, month, day, hour, minute, second and epoch - the list is closed, and a part outside it is refused.",
+            "label": "EXTRACT(part FROM date)",
+            "parameters": [
+                {
+                    "documentation": "Date or time part to extract: `year`, `quarter`, `month`, `day`, `hour`, `minute`, `second` or `epoch`. Must be a constant expression.",
+                    "label": "part",
+                    "type": "varchar"
+                },
+                {
+                    "documentation": "Date or timestamp value to evaluate.",
+                    "label": "date",
+                    "type": "temporal"
+                }
+            ],
+            "related_functions": [
+                "TRUNC",
+                "DATEDIFF",
+                "TIME_BUCKET",
+                "CURRENT_DATE",
+                "CURRENT_TIME"
+            ],
+            "return_type": "integer",
+            "returns": {
+                "documentation": "Returns the requested part as an `integer`; `epoch` returns whole Unix epoch seconds.",
+                "type": "integer"
+            }
+        }
+    ],
+    "FIRST_VALUE": [
+        {
+            "category": "Window Functions",
+            "documentation": "The argument's value from the FIRST row of the partition, in the window's ORDER BY order. FIRST_VALUE(expr) evaluates `expr` on the partition's first row and repeats it on every row of that partition. The result's type is the ARGUMENT's type. IGNORE NULLS / RESPECT NULLS is not supported - it changes WHICH row is read, so it is refused rather than accepted and ignored; a NULL first row yields NULL. Computed over the WHOLE ordered partition: this engine rejects a frame clause on the window functions, so the standard's default frame (RANGE UNBOUNDED PRECEDING AND CURRENT ROW) has no spelling here. For FIRST_VALUE the two readings agree. Rows that tie on the ORDER BY key sit in an unspecified order, so over a non-total ORDER BY which row is first - and therefore the answer - is not deterministic.",
+            "label": "FIRST_VALUE(expr) OVER (ORDER BY expr [ASC|DESC] [, ...])",
+            "parameters": [],
+            "related_functions": [],
+            "return_type": "same as `expr`",
+            "returns": null
+        },
+        {
+            "category": "Window Functions",
+            "documentation": "The argument's value from the FIRST row of the partition, in the window's ORDER BY order. FIRST_VALUE(expr) evaluates `expr` on the partition's first row and repeats it on every row of that partition. The result's type is the ARGUMENT's type. IGNORE NULLS / RESPECT NULLS is not supported - it changes WHICH row is read, so it is refused rather than accepted and ignored; a NULL first row yields NULL. Computed over the WHOLE ordered partition: this engine rejects a frame clause on the window functions, so the standard's default frame (RANGE UNBOUNDED PRECEDING AND CURRENT ROW) has no spelling here. For FIRST_VALUE the two readings agree. Rows that tie on the ORDER BY key sit in an unspecified order, so over a non-total ORDER BY which row is first - and therefore the answer - is not deterministic.",
+            "label": "FIRST_VALUE(expr) OVER (PARTITION BY expr [, ...] ORDER BY expr [ASC|DESC] [, ...])",
+            "parameters": [],
+            "related_functions": [],
+            "return_type": "same as `expr`",
+            "returns": null
+        },
+        {
+            "category": "Window Functions",
+            "documentation": "The argument's value from the FIRST row of the partition, in the window's ORDER BY order. FIRST_VALUE(expr) evaluates `expr` on the partition's first row and repeats it on every row of that partition. The result's type is the ARGUMENT's type. IGNORE NULLS / RESPECT NULLS is not supported - it changes WHICH row is read, so it is refused rather than accepted and ignored; a NULL first row yields NULL. Computed over the WHOLE ordered partition: this engine rejects a frame clause on the window functions, so the standard's default frame (RANGE UNBOUNDED PRECEDING AND CURRENT ROW) has no spelling here. For FIRST_VALUE the two readings agree. Rows that tie on the ORDER BY key sit in an unspecified order, so over a non-total ORDER BY which row is first - and therefore the answer - is not deterministic.",
+            "label": "FIRST_VALUE(expr) OVER window_name",
+            "parameters": [],
+            "related_functions": [],
+            "return_type": "same as `expr`",
+            "returns": null
+        },
+        {
+            "category": "Window Functions",
+            "documentation": "The argument's value from the FIRST row of the partition, in the window's ORDER BY order. FIRST_VALUE(expr) evaluates `expr` on the partition's first row and repeats it on every row of that partition. The result's type is the ARGUMENT's type. IGNORE NULLS / RESPECT NULLS is not supported - it changes WHICH row is read, so it is refused rather than accepted and ignored; a NULL first row yields NULL. Computed over the WHOLE ordered partition: this engine rejects a frame clause on the window functions, so the standard's default frame (RANGE UNBOUNDED PRECEDING AND CURRENT ROW) has no spelling here. For FIRST_VALUE the two readings agree. Rows that tie on the ORDER BY key sit in an unspecified order, so over a non-total ORDER BY which row is first - and therefore the answer - is not deterministic.",
+            "label": "FIRST_VALUE(expr) OVER (window_name [ORDER BY expr [ASC|DESC] [, ...]])",
+            "parameters": [],
+            "related_functions": [],
+            "return_type": "same as `expr`",
+            "returns": null
+        }
+    ],
+    "FLOOR": [
+        {
+            "category": "Numeric Functions",
+            "documentation": "Calculates the largest integer less than or equal to the input.",
+            "label": "FLOOR(num, [scale...])",
+            "parameters": [
+                {
+                    "documentation": "Numeric value to round downward.",
+                    "label": "num",
+                    "type": "number"
+                },
+                {
+                    "documentation": "Decimal scale to apply before taking the floor. Negative values round to tens, hundreds, and larger positions. Optional. Can be repeated.",
+                    "label": "scale",
+                    "type": "integer"
+                }
+            ],
+            "related_functions": [
+                "ROUND",
+                "CEILING",
+                "TRUNC",
+                "ABS",
+                "SIGN"
+            ],
+            "return_type": "FLOAT",
+            "returns": {
+                "documentation": "Returns the computed result as `FLOAT`.",
+                "type": "FLOAT"
+            }
+        }
+    ],
+    "FORMAT_TIMESTAMP": [
+        {
+            "category": "Date & Time Functions",
+            "documentation": "Format date/timestamp as string (BigQuery FORMAT_TIMESTAMP/FORMAT_DATE convention: pattern first).",
+            "label": "FORMAT_TIMESTAMP(pattern, date)",
+            "parameters": [
+                {
+                    "documentation": "Format string used to render the temporal value as text. Must be a constant expression.",
+                    "label": "pattern",
+                    "type": "varchar"
+                },
+                {
+                    "documentation": "Date or timestamp value to evaluate.",
+                    "label": "date",
+                    "type": "temporal"
+                }
+            ],
+            "related_functions": [
+                "CURRENT_DATE",
+                "CURRENT_TIME",
+                "CURRENT_TIMESTAMP",
+                "DATE",
+                "EXTRACT"
+            ],
+            "return_type": "VARCHAR",
+            "returns": {
+                "documentation": "Returns the computed result as `VARCHAR`.",
+                "type": "VARCHAR"
+            }
+        }
+    ],
+    "FROM_UNIXTIME": [
+        {
+            "category": "Date & Time Functions",
+            "documentation": "Convert Unix timestamp to TIMESTAMP.",
+            "label": "FROM_UNIXTIME(ts)",
+            "parameters": [
+                {
+                    "documentation": "Unix timestamp expressed in seconds.",
+                    "label": "ts",
+                    "type": "number"
+                }
+            ],
+            "related_functions": [
+                "CURRENT_DATE",
+                "CURRENT_TIME",
+                "CURRENT_TIMESTAMP",
+                "DATE",
+                "EXTRACT"
+            ],
+            "return_type": "TIMESTAMP[US]",
+            "returns": {
+                "documentation": "Returns the computed result as `TIMESTAMP[US]`.",
+                "type": "TIMESTAMP[US]"
+            }
+        }
+    ],
+    "GENERATE_SERIES": [
+        {
+            "category": "Utility Functions",
+            "documentation": "Builds the series as an ARRAY in a single row. `GENERATE_SERIES(10)` starts at 1; `GENERATE_SERIES(1, 10)` and `GENERATE_SERIES(1, 10, 2)` start where they say. `stop` is included when it falls on a step boundary. A step pointing away from `stop` yields an EMPTY array; a step of zero is refused. Arguments must be CONSTANTS. With DATE or TIMESTAMP bounds and an INTERVAL step - `GENERATE_SERIES(CAST('2025-01-01' AS TIMESTAMP), CAST('2025-01-02' AS TIMESTAMP), INTERVAL '5' MINUTE)` - the result is an ARRAY<TIMESTAMP>; a DATE bound is midnight of its day and a month step clamps the day and carries the clamp forward (31 Jan, 28 Feb, 28 Mar), as DuckDB does. A NULL integer bound gives a NULL array. The scalar form holds at most 1,000,000 elements. To get one ROW per value instead - which is what gap-filling and joining against a dense axis need - use the table spelling, `FROM GENERATE_SERIES(1, 10) AS g`, which also accepts floats and string dates. Without an alias the table spelling's column is named `generate_series`.",
+            "label": "GENERATE_SERIES(stop)",
+            "parameters": [
+                {
+                    "documentation": "Last value of the series, included when it falls on a step boundary. Must be a constant expression.",
+                    "label": "stop",
+                    "type": "integer"
+                }
+            ],
+            "related_functions": [
+                "COALESCE",
+                "IFNULL",
+                "IFNOTNULL",
+                "NULLIF",
+                "IIF"
+            ],
+            "return_type": "ARRAY<INT64>",
+            "returns": {
+                "documentation": "Returns the computed result as `ARRAY<INT64>`.",
+                "type": "ARRAY<INT64>"
+            }
+        },
+        {
+            "category": "Utility Functions",
+            "documentation": "Builds the series as an ARRAY in a single row. `GENERATE_SERIES(10)` starts at 1; `GENERATE_SERIES(1, 10)` and `GENERATE_SERIES(1, 10, 2)` start where they say. `stop` is included when it falls on a step boundary. A step pointing away from `stop` yields an EMPTY array; a step of zero is refused. Arguments must be CONSTANTS. With DATE or TIMESTAMP bounds and an INTERVAL step - `GENERATE_SERIES(CAST('2025-01-01' AS TIMESTAMP), CAST('2025-01-02' AS TIMESTAMP), INTERVAL '5' MINUTE)` - the result is an ARRAY<TIMESTAMP>; a DATE bound is midnight of its day and a month step clamps the day and carries the clamp forward (31 Jan, 28 Feb, 28 Mar), as DuckDB does. A NULL integer bound gives a NULL array. The scalar form holds at most 1,000,000 elements. To get one ROW per value instead - which is what gap-filling and joining against a dense axis need - use the table spelling, `FROM GENERATE_SERIES(1, 10) AS g`, which also accepts floats and string dates. Without an alias the table spelling's column is named `generate_series`.",
+            "label": "GENERATE_SERIES(start, stop)",
+            "parameters": [
+                {
+                    "documentation": "First value of the series. Must be a constant expression.",
+                    "label": "start",
+                    "type": "integer"
+                },
+                {
+                    "documentation": "Last value of the series, included when it falls on a step boundary. Must be a constant expression.",
+                    "label": "stop",
+                    "type": "integer"
+                }
+            ],
+            "related_functions": [
+                "COALESCE",
+                "IFNULL",
+                "IFNOTNULL",
+                "NULLIF",
+                "IIF"
+            ],
+            "return_type": "ARRAY<INT64>",
+            "returns": {
+                "documentation": "Returns the computed result as `ARRAY<INT64>`.",
+                "type": "ARRAY<INT64>"
+            }
+        },
+        {
+            "category": "Utility Functions",
+            "documentation": "Builds the series as an ARRAY in a single row. `GENERATE_SERIES(10)` starts at 1; `GENERATE_SERIES(1, 10)` and `GENERATE_SERIES(1, 10, 2)` start where they say. `stop` is included when it falls on a step boundary. A step pointing away from `stop` yields an EMPTY array; a step of zero is refused. Arguments must be CONSTANTS. With DATE or TIMESTAMP bounds and an INTERVAL step - `GENERATE_SERIES(CAST('2025-01-01' AS TIMESTAMP), CAST('2025-01-02' AS TIMESTAMP), INTERVAL '5' MINUTE)` - the result is an ARRAY<TIMESTAMP>; a DATE bound is midnight of its day and a month step clamps the day and carries the clamp forward (31 Jan, 28 Feb, 28 Mar), as DuckDB does. A NULL integer bound gives a NULL array. The scalar form holds at most 1,000,000 elements. To get one ROW per value instead - which is what gap-filling and joining against a dense axis need - use the table spelling, `FROM GENERATE_SERIES(1, 10) AS g`, which also accepts floats and string dates. Without an alias the table spelling's column is named `generate_series`.",
+            "label": "GENERATE_SERIES(start, stop, step)",
+            "parameters": [
+                {
+                    "documentation": "First value of the series. Must be a constant expression.",
+                    "label": "start",
+                    "type": "integer"
+                },
+                {
+                    "documentation": "Last value of the series, included when it falls on a step boundary. Must be a constant expression.",
+                    "label": "stop",
+                    "type": "integer"
+                },
+                {
+                    "documentation": "Distance between consecutive values; may be negative, never zero. Must be a constant expression.",
+                    "label": "step",
+                    "type": "integer"
+                }
+            ],
+            "related_functions": [
+                "COALESCE",
+                "IFNULL",
+                "IFNOTNULL",
+                "NULLIF",
+                "IIF"
+            ],
+            "return_type": "ARRAY<INT64>",
+            "returns": {
+                "documentation": "Returns the computed result as `ARRAY<INT64>`.",
+                "type": "ARRAY<INT64>"
+            }
+        },
+        {
+            "category": "Utility Functions",
+            "documentation": "Builds the series as an ARRAY in a single row. `GENERATE_SERIES(10)` starts at 1; `GENERATE_SERIES(1, 10)` and `GENERATE_SERIES(1, 10, 2)` start where they say. `stop` is included when it falls on a step boundary. A step pointing away from `stop` yields an EMPTY array; a step of zero is refused. Arguments must be CONSTANTS. With DATE or TIMESTAMP bounds and an INTERVAL step - `GENERATE_SERIES(CAST('2025-01-01' AS TIMESTAMP), CAST('2025-01-02' AS TIMESTAMP), INTERVAL '5' MINUTE)` - the result is an ARRAY<TIMESTAMP>; a DATE bound is midnight of its day and a month step clamps the day and carries the clamp forward (31 Jan, 28 Feb, 28 Mar), as DuckDB does. A NULL integer bound gives a NULL array. The scalar form holds at most 1,000,000 elements. To get one ROW per value instead - which is what gap-filling and joining against a dense axis need - use the table spelling, `FROM GENERATE_SERIES(1, 10) AS g`, which also accepts floats and string dates. Without an alias the table spelling's column is named `generate_series`.",
+            "label": "GENERATE_SERIES(start, stop, step)",
+            "parameters": [
+                {
+                    "documentation": "First value of the series (a DATE is midnight of its day). Must be a constant expression.",
+                    "label": "start",
+                    "type": "temporal"
+                },
+                {
+                    "documentation": "Last value of the series, included when the step lands on it. Must be a constant expression.",
+                    "label": "stop",
+                    "type": "temporal"
+                },
+                {
+                    "documentation": "Distance between consecutive values; may be negative, never zero. Must be a constant expression.",
+                    "label": "step",
+                    "type": "interval"
+                }
+            ],
+            "related_functions": [
+                "COALESCE",
+                "IFNULL",
+                "IFNOTNULL",
+                "NULLIF",
+                "IIF"
+            ],
+            "return_type": "ARRAY<TIMESTAMP[US]>",
+            "returns": {
+                "documentation": "Returns the computed result as `ARRAY<TIMESTAMP[US]>`.",
+                "type": "ARRAY<TIMESTAMP[US]>"
+            }
+        }
+    ],
+    "GREATEST": [
+        {
+            "category": "Array Functions",
+            "documentation": "Determines the maximum element in an array column.",
+            "label": "GREATEST(arr)",
+            "parameters": [
+                {
+                    "documentation": "Input array or vector value.",
+                    "label": "arr",
+                    "type": "array"
+                }
+            ],
+            "related_functions": [
+                "LEAST",
+                "SORT",
+                "UNNEST"
+            ],
+            "return_type": "element type of `arr`",
+            "returns": {
+                "documentation": "Returns a single element from `arr`, preserving the array's element type.",
+                "type": "element type of `arr`"
+            }
+        }
+    ],
+    "HASH": [
+        {
+            "category": "Hash & Encoding Functions",
+            "documentation": "Generic hash.",
+            "label": "HASH(val)",
+            "parameters": [
+                {
+                    "documentation": "Input value.",
+                    "label": "val",
+                    "type": "varchar"
+                }
+            ],
+            "related_functions": [
+                "MD5",
+                "SHA1",
+                "SHA224",
+                "SHA256",
+                "SHA384"
+            ],
+            "return_type": "VARBINARY",
+            "returns": {
+                "documentation": "Returns the computed result as `VARBINARY`.",
+                "type": "VARBINARY"
+            }
+        }
+    ],
+    "HEX_DECODE": [
+        {
+            "category": "Hash & Encoding Functions",
+            "documentation": "Hex decode.",
+            "label": "HEX_DECODE(blob)",
+            "parameters": [
+                {
+                    "documentation": "Must be well-formed hex text; other input is rejected at execution.",
+                    "label": "blob",
+                    "type": "varchar"
+                }
+            ],
+            "related_functions": [
+                "HASH",
+                "MD5",
+                "SHA1",
+                "SHA224",
+                "SHA256"
+            ],
+            "return_type": "VARBINARY",
+            "returns": {
+                "documentation": "Returns the computed result as `VARBINARY`.",
+                "type": "VARBINARY"
+            }
+        }
+    ],
+    "HEX_ENCODE": [
+        {
+            "category": "Hash & Encoding Functions",
+            "documentation": "Hex encode.",
+            "label": "HEX_ENCODE(blob)",
+            "parameters": [
+                {
+                    "documentation": "Binary or text value to encode, decode, or transform.",
+                    "label": "blob",
+                    "type": "varchar"
+                }
+            ],
+            "related_functions": [
+                "HASH",
+                "MD5",
+                "SHA1",
+                "SHA224",
+                "SHA256"
+            ],
+            "return_type": "VARCHAR",
+            "returns": {
+                "documentation": "Returns the computed result as `VARCHAR`.",
+                "type": "VARCHAR"
+            }
+        }
+    ],
+    "HUMANIZE": [
+        {
+            "category": "Conversion Functions",
+            "documentation": "Format number in human-readable form.",
+            "label": "HUMANIZE(val, [mode])",
+            "parameters": [
+                {
+                    "documentation": "Input value.",
+                    "label": "val",
+                    "type": "number"
+                },
+                {
+                    "documentation": "Scale system to render into: 'words' (default), 'compact', 'bytes', 'si', 'time', 'clock', 'percent' or 'odds'. Must be a constant expression. Optional.",
+                    "label": "mode",
+                    "type": "varchar"
+                }
+            ],
+            "related_functions": [
+                "CAST",
+                "TRY_CAST",
+                "BOOLEAN",
+                "VARBINARY",
+                "INTEGER"
+            ],
+            "return_type": "VARCHAR",
+            "returns": {
+                "documentation": "Returns the computed result as `VARCHAR`.",
+                "type": "VARCHAR"
+            }
+        }
+    ],
+    "IFNOTNULL": [
+        {
+            "category": "Utility Functions",
+            "documentation": "Selects the second argument when the first argument is not null; otherwise yields null.",
+            "label": "IFNOTNULL(value, result)",
+            "parameters": [
+                {
+                    "documentation": "A branch value. All branches must share one blendable family \u2014 all BOOLEAN, all string, or a numeric/temporal scalar mix. DECIMAL is not blendable; CAST it to DOUBLE first.",
+                    "label": "value",
+                    "type": "any"
+                },
+                {
+                    "documentation": "A branch value. All branches must share one blendable family \u2014 all BOOLEAN, all string, or a numeric/temporal scalar mix. DECIMAL is not blendable; CAST it to DOUBLE first.",
+                    "label": "result",
+                    "type": "any"
+                }
+            ],
+            "related_functions": [
+                "IFNULL",
+                "COALESCE",
+                "NULLIF",
+                "IIF",
+                "RANDOM"
+            ],
+            "return_type": "compatible input type",
+            "returns": {
+                "documentation": "Returns the result value using a type compatible with the supplied arguments when the first argument is not null.",
+                "type": "compatible input type"
+            }
+        }
+    ],
+    "IFNULL": [
+        {
+            "category": "Utility Functions",
+            "documentation": "Selects the first argument when it is not null; otherwise uses the second argument.",
+            "label": "IFNULL(value, default)",
+            "parameters": [
+                {
+                    "documentation": "A branch value. All branches must share one blendable family \u2014 all BOOLEAN, all string, or a numeric/temporal scalar mix. DECIMAL is not blendable; CAST it to DOUBLE first.",
+                    "label": "value",
+                    "type": "any"
+                },
+                {
+                    "documentation": "A branch value. All branches must share one blendable family \u2014 all BOOLEAN, all string, or a numeric/temporal scalar mix. DECIMAL is not blendable; CAST it to DOUBLE first.",
+                    "label": "default",
+                    "type": "any"
+                }
+            ],
+            "related_functions": [
+                "COALESCE",
+                "IFNOTNULL",
+                "NULLIF",
+                "IIF",
+                "RANDOM"
+            ],
+            "return_type": "compatible input type",
+            "returns": {
+                "documentation": "Returns either the primary value or the fallback value using a type compatible with both arguments.",
+                "type": "compatible input type"
+            }
+        }
+    ],
+    "IIF": [
+        {
+            "category": "Utility Functions",
+            "documentation": "Selects between the second and third arguments based on the condition.",
+            "label": "IIF(condition, true_value, false_value)",
+            "parameters": [
+                {
+                    "documentation": "Boolean expression used to choose which result to return.",
+                    "label": "condition",
+                    "type": "boolean"
+                },
+                {
+                    "documentation": "A branch value. All branches must share one blendable family \u2014 all BOOLEAN, all string, or a numeric/temporal scalar mix. DECIMAL is not blendable; CAST it to DOUBLE first.",
+                    "label": "true_value",
+                    "type": "any"
+                },
+                {
+                    "documentation": "A branch value. All branches must share one blendable family \u2014 all BOOLEAN, all string, or a numeric/temporal scalar mix. DECIMAL is not blendable; CAST it to DOUBLE first.",
+                    "label": "false_value",
+                    "type": "any"
+                }
+            ],
+            "related_functions": [
+                "COALESCE",
+                "IFNULL",
+                "IFNOTNULL",
+                "NULLIF",
+                "RANDOM"
+            ],
+            "return_type": "dynamic",
+            "returns": {
+                "documentation": "Returns a value whose type depends on the supplied arguments.",
+                "type": "dynamic"
+            }
+        }
+    ],
+    "INITCAP": [
+        {
+            "category": "String Functions",
+            "documentation": "Capitalize first letter of each word.",
+            "label": "INITCAP(string)",
+            "parameters": [
+                {
+                    "documentation": "String input value.",
+                    "label": "string",
+                    "type": "varchar"
+                }
+            ],
+            "related_functions": [
+                "LENGTH",
+                "UPPER",
+                "LOWER",
+                "TRIM",
+                "LTRIM"
+            ],
+            "return_type": "same as `string`",
+            "returns": {
+                "documentation": "Returns a value with the same type as `string`.",
+                "type": "same as `string`"
+            }
+        }
+    ],
+    "IP_TRUNC": [
+        {
+            "category": "Utility Functions",
+            "documentation": "Applies a network mask to an IPv4 address, returning the network address: `IP_TRUNC(ip, 24)` on `192.168.1.1` returns `192.168.1.0`. The operation is a bitwise AND with the netmask for the prefix. Name and signature follow BigQuery's NET.IP_TRUNC \u2014 the prefix is an argument because an Opteryx IPv4 address carries no prefix length of its own, unlike a PostgreSQL `inet`.",
+            "label": "IP_TRUNC(ip, prefix)",
+            "parameters": [
+                {
+                    "documentation": "Integer input value.",
+                    "label": "ip",
+                    "type": "integer"
+                },
+                {
+                    "documentation": "Integer input value.",
+                    "label": "prefix",
+                    "type": "integer"
+                }
+            ],
+            "related_functions": [
+                "COALESCE",
+                "IFNULL",
+                "IFNOTNULL",
+                "NULLIF",
+                "IIF"
+            ],
+            "return_type": "IPV4",
+            "returns": {
+                "documentation": "Returns the computed result as `IPV4`.",
+                "type": "IPV4"
+            }
+        }
+    ],
+    "JSONB_OBJECT_KEYS": [
+        {
+            "category": "Struct/JSON Functions",
+            "documentation": "Extract keys from JSON object.",
+            "label": "JSONB_OBJECT_KEYS(json)",
+            "parameters": [
+                {
+                    "documentation": "Must be text that parses as a JSON object; other input is rejected at execution.",
+                    "label": "json",
+                    "type": "varchar"
+                }
+            ],
+            "related_functions": [],
+            "return_type": "ARRAY<VARIANT>",
+            "returns": {
+                "documentation": "Returns the computed result as `ARRAY<VARIANT>`.",
+                "type": "ARRAY<VARIANT>"
+            }
+        }
+    ],
+    "LAG": [
+        {
+            "category": "Window Functions",
+            "documentation": "The argument's value from the row `offset` rows earlier in the partition, in the window's ORDER BY order. LAG(expr) reads the previous row's value of `expr`; LAG(expr, offset) reads the row `offset` rows earlier. Rows closer to the start of their partition than the offset return NULL. The offset must be a non-negative integer literal and defaults to 1; offset 0 is the current row. The result's type is the ARGUMENT's type. The 3-argument default form is not supported - wrap the result: COALESCE(LAG(expr), default) - and neither is IGNORE NULLS / RESPECT NULLS. Rows that tie on the ORDER BY key sit in an unspecified order, so over a non-total ORDER BY the neighbouring row - and therefore the answer - is not deterministic.",
+            "label": "LAG(expr) OVER ([PARTITION BY expr [, ...]] ORDER BY expr [ASC|DESC] [, ...])",
+            "parameters": [],
+            "related_functions": [],
+            "return_type": "same as `expr`",
+            "returns": null
+        },
+        {
+            "category": "Window Functions",
+            "documentation": "The argument's value from the row `offset` rows earlier in the partition, in the window's ORDER BY order. LAG(expr) reads the previous row's value of `expr`; LAG(expr, offset) reads the row `offset` rows earlier. Rows closer to the start of their partition than the offset return NULL. The offset must be a non-negative integer literal and defaults to 1; offset 0 is the current row. The result's type is the ARGUMENT's type. The 3-argument default form is not supported - wrap the result: COALESCE(LAG(expr), default) - and neither is IGNORE NULLS / RESPECT NULLS. Rows that tie on the ORDER BY key sit in an unspecified order, so over a non-total ORDER BY the neighbouring row - and therefore the answer - is not deterministic.",
+            "label": "LAG(expr, offset) OVER ([PARTITION BY expr [, ...]] ORDER BY expr [ASC|DESC] [, ...])",
+            "parameters": [],
+            "related_functions": [],
+            "return_type": "same as `expr`",
+            "returns": null
+        },
+        {
+            "category": "Window Functions",
+            "documentation": "The argument's value from the row `offset` rows earlier in the partition, in the window's ORDER BY order. LAG(expr) reads the previous row's value of `expr`; LAG(expr, offset) reads the row `offset` rows earlier. Rows closer to the start of their partition than the offset return NULL. The offset must be a non-negative integer literal and defaults to 1; offset 0 is the current row. The result's type is the ARGUMENT's type. The 3-argument default form is not supported - wrap the result: COALESCE(LAG(expr), default) - and neither is IGNORE NULLS / RESPECT NULLS. Rows that tie on the ORDER BY key sit in an unspecified order, so over a non-total ORDER BY the neighbouring row - and therefore the answer - is not deterministic.",
+            "label": "LAG(expr) OVER window_name",
+            "parameters": [],
+            "related_functions": [],
+            "return_type": "same as `expr`",
+            "returns": null
+        },
+        {
+            "category": "Window Functions",
+            "documentation": "The argument's value from the row `offset` rows earlier in the partition, in the window's ORDER BY order. LAG(expr) reads the previous row's value of `expr`; LAG(expr, offset) reads the row `offset` rows earlier. Rows closer to the start of their partition than the offset return NULL. The offset must be a non-negative integer literal and defaults to 1; offset 0 is the current row. The result's type is the ARGUMENT's type. The 3-argument default form is not supported - wrap the result: COALESCE(LAG(expr), default) - and neither is IGNORE NULLS / RESPECT NULLS. Rows that tie on the ORDER BY key sit in an unspecified order, so over a non-total ORDER BY the neighbouring row - and therefore the answer - is not deterministic.",
+            "label": "LAG(expr) OVER (window_name [ORDER BY expr [ASC|DESC] [, ...]])",
+            "parameters": [],
+            "related_functions": [],
+            "return_type": "same as `expr`",
+            "returns": null
+        }
+    ],
+    "LAST_VALUE": [
+        {
+            "category": "Window Functions",
+            "documentation": "The argument's value from the LAST row of the partition, in the window's ORDER BY order. LAST_VALUE(expr) evaluates `expr` on the partition's last row and repeats it on every row of that partition. The result's type is the ARGUMENT's type. IGNORE NULLS / RESPECT NULLS is not supported - it changes WHICH row is read, so it is refused rather than accepted and ignored; a NULL last row yields NULL. IMPORTANT - this is the WHOLE-PARTITION reading, which DIFFERS from the SQL standard's default frame: under RANGE UNBOUNDED PRECEDING AND CURRENT ROW, LAST_VALUE returns the CURRENT row's last tied peer rather than the partition's last row, which is why LAST_VALUE is a well-known footgun elsewhere. This engine rejects a frame clause on the window functions, so that frame-relative reading has no spelling here and the whole-partition reading - what ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING means, and what callers almost always intend - is the only one. Rows that tie on the ORDER BY key sit in an unspecified order, so over a non-total ORDER BY which row is last - and therefore the answer - is not deterministic.",
+            "label": "LAST_VALUE(expr) OVER (ORDER BY expr [ASC|DESC] [, ...])",
+            "parameters": [],
+            "related_functions": [],
+            "return_type": "same as `expr`",
+            "returns": null
+        },
+        {
+            "category": "Window Functions",
+            "documentation": "The argument's value from the LAST row of the partition, in the window's ORDER BY order. LAST_VALUE(expr) evaluates `expr` on the partition's last row and repeats it on every row of that partition. The result's type is the ARGUMENT's type. IGNORE NULLS / RESPECT NULLS is not supported - it changes WHICH row is read, so it is refused rather than accepted and ignored; a NULL last row yields NULL. IMPORTANT - this is the WHOLE-PARTITION reading, which DIFFERS from the SQL standard's default frame: under RANGE UNBOUNDED PRECEDING AND CURRENT ROW, LAST_VALUE returns the CURRENT row's last tied peer rather than the partition's last row, which is why LAST_VALUE is a well-known footgun elsewhere. This engine rejects a frame clause on the window functions, so that frame-relative reading has no spelling here and the whole-partition reading - what ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING means, and what callers almost always intend - is the only one. Rows that tie on the ORDER BY key sit in an unspecified order, so over a non-total ORDER BY which row is last - and therefore the answer - is not deterministic.",
+            "label": "LAST_VALUE(expr) OVER (PARTITION BY expr [, ...] ORDER BY expr [ASC|DESC] [, ...])",
+            "parameters": [],
+            "related_functions": [],
+            "return_type": "same as `expr`",
+            "returns": null
+        },
+        {
+            "category": "Window Functions",
+            "documentation": "The argument's value from the LAST row of the partition, in the window's ORDER BY order. LAST_VALUE(expr) evaluates `expr` on the partition's last row and repeats it on every row of that partition. The result's type is the ARGUMENT's type. IGNORE NULLS / RESPECT NULLS is not supported - it changes WHICH row is read, so it is refused rather than accepted and ignored; a NULL last row yields NULL. IMPORTANT - this is the WHOLE-PARTITION reading, which DIFFERS from the SQL standard's default frame: under RANGE UNBOUNDED PRECEDING AND CURRENT ROW, LAST_VALUE returns the CURRENT row's last tied peer rather than the partition's last row, which is why LAST_VALUE is a well-known footgun elsewhere. This engine rejects a frame clause on the window functions, so that frame-relative reading has no spelling here and the whole-partition reading - what ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING means, and what callers almost always intend - is the only one. Rows that tie on the ORDER BY key sit in an unspecified order, so over a non-total ORDER BY which row is last - and therefore the answer - is not deterministic.",
+            "label": "LAST_VALUE(expr) OVER window_name",
+            "parameters": [],
+            "related_functions": [],
+            "return_type": "same as `expr`",
+            "returns": null
+        },
+        {
+            "category": "Window Functions",
+            "documentation": "The argument's value from the LAST row of the partition, in the window's ORDER BY order. LAST_VALUE(expr) evaluates `expr` on the partition's last row and repeats it on every row of that partition. The result's type is the ARGUMENT's type. IGNORE NULLS / RESPECT NULLS is not supported - it changes WHICH row is read, so it is refused rather than accepted and ignored; a NULL last row yields NULL. IMPORTANT - this is the WHOLE-PARTITION reading, which DIFFERS from the SQL standard's default frame: under RANGE UNBOUNDED PRECEDING AND CURRENT ROW, LAST_VALUE returns the CURRENT row's last tied peer rather than the partition's last row, which is why LAST_VALUE is a well-known footgun elsewhere. This engine rejects a frame clause on the window functions, so that frame-relative reading has no spelling here and the whole-partition reading - what ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING means, and what callers almost always intend - is the only one. Rows that tie on the ORDER BY key sit in an unspecified order, so over a non-total ORDER BY which row is last - and therefore the answer - is not deterministic.",
+            "label": "LAST_VALUE(expr) OVER (window_name [ORDER BY expr [ASC|DESC] [, ...]])",
+            "parameters": [],
+            "related_functions": [],
+            "return_type": "same as `expr`",
+            "returns": null
+        }
+    ],
+    "LEAD": [
+        {
+            "category": "Window Functions",
+            "documentation": "The argument's value from the row `offset` rows later in the partition, in the window's ORDER BY order. LEAD(expr) reads the next row's value of `expr`; LEAD(expr, offset) reads the row `offset` rows later. Rows closer to the end of their partition than the offset return NULL. The offset must be a non-negative integer literal and defaults to 1; offset 0 is the current row. The result's type is the ARGUMENT's type. The 3-argument default form is not supported - wrap the result: COALESCE(LEAD(expr), default) - and neither is IGNORE NULLS / RESPECT NULLS. Rows that tie on the ORDER BY key sit in an unspecified order, so over a non-total ORDER BY the neighbouring row - and therefore the answer - is not deterministic.",
+            "label": "LEAD(expr) OVER ([PARTITION BY expr [, ...]] ORDER BY expr [ASC|DESC] [, ...])",
+            "parameters": [],
+            "related_functions": [],
+            "return_type": "same as `expr`",
+            "returns": null
+        },
+        {
+            "category": "Window Functions",
+            "documentation": "The argument's value from the row `offset` rows later in the partition, in the window's ORDER BY order. LEAD(expr) reads the next row's value of `expr`; LEAD(expr, offset) reads the row `offset` rows later. Rows closer to the end of their partition than the offset return NULL. The offset must be a non-negative integer literal and defaults to 1; offset 0 is the current row. The result's type is the ARGUMENT's type. The 3-argument default form is not supported - wrap the result: COALESCE(LEAD(expr), default) - and neither is IGNORE NULLS / RESPECT NULLS. Rows that tie on the ORDER BY key sit in an unspecified order, so over a non-total ORDER BY the neighbouring row - and therefore the answer - is not deterministic.",
+            "label": "LEAD(expr, offset) OVER ([PARTITION BY expr [, ...]] ORDER BY expr [ASC|DESC] [, ...])",
+            "parameters": [],
+            "related_functions": [],
+            "return_type": "same as `expr`",
+            "returns": null
+        },
+        {
+            "category": "Window Functions",
+            "documentation": "The argument's value from the row `offset` rows later in the partition, in the window's ORDER BY order. LEAD(expr) reads the next row's value of `expr`; LEAD(expr, offset) reads the row `offset` rows later. Rows closer to the end of their partition than the offset return NULL. The offset must be a non-negative integer literal and defaults to 1; offset 0 is the current row. The result's type is the ARGUMENT's type. The 3-argument default form is not supported - wrap the result: COALESCE(LEAD(expr), default) - and neither is IGNORE NULLS / RESPECT NULLS. Rows that tie on the ORDER BY key sit in an unspecified order, so over a non-total ORDER BY the neighbouring row - and therefore the answer - is not deterministic.",
+            "label": "LEAD(expr) OVER window_name",
+            "parameters": [],
+            "related_functions": [],
+            "return_type": "same as `expr`",
+            "returns": null
+        },
+        {
+            "category": "Window Functions",
+            "documentation": "The argument's value from the row `offset` rows later in the partition, in the window's ORDER BY order. LEAD(expr) reads the next row's value of `expr`; LEAD(expr, offset) reads the row `offset` rows later. Rows closer to the end of their partition than the offset return NULL. The offset must be a non-negative integer literal and defaults to 1; offset 0 is the current row. The result's type is the ARGUMENT's type. The 3-argument default form is not supported - wrap the result: COALESCE(LEAD(expr), default) - and neither is IGNORE NULLS / RESPECT NULLS. Rows that tie on the ORDER BY key sit in an unspecified order, so over a non-total ORDER BY the neighbouring row - and therefore the answer - is not deterministic.",
+            "label": "LEAD(expr) OVER (window_name [ORDER BY expr [ASC|DESC] [, ...]])",
+            "parameters": [],
+            "related_functions": [],
+            "return_type": "same as `expr`",
+            "returns": null
+        }
+    ],
+    "LEAST": [
+        {
+            "category": "Array Functions",
+            "documentation": "Determines the minimum element in an array column.",
+            "label": "LEAST(arr)",
+            "parameters": [
+                {
+                    "documentation": "Input array or vector value.",
+                    "label": "arr",
+                    "type": "array"
+                }
+            ],
+            "related_functions": [
+                "GREATEST",
+                "SORT",
+                "UNNEST"
+            ],
+            "return_type": "element type of `arr`",
+            "returns": {
+                "documentation": "Returns a single element from `arr`, preserving the array's element type.",
+                "type": "element type of `arr`"
+            }
+        }
+    ],
+    "LEFT": [
+        {
+            "category": "String Functions",
+            "documentation": "Extract leftmost characters.",
+            "label": "LEFT(string, length)",
+            "parameters": [
+                {
+                    "documentation": "String input value.",
+                    "label": "string",
+                    "type": "varchar"
+                },
+                {
+                    "documentation": "Integer input value.",
+                    "label": "length",
+                    "type": "integer"
+                }
+            ],
+            "related_functions": [
+                "LENGTH",
+                "UPPER",
+                "LOWER",
+                "INITCAP",
+                "TRIM"
+            ],
+            "return_type": "same as `string`",
+            "returns": {
+                "documentation": "Returns a value with the same type as `string`.",
+                "type": "same as `string`"
+            }
+        }
+    ],
+    "LENGTH": [
+        {
+            "category": "String Functions",
+            "documentation": "Computes length of string or number of elements in an array.",
+            "label": "LENGTH(string)",
+            "parameters": [
+                {
+                    "documentation": "String input value.",
+                    "label": "string",
+                    "type": "varchar"
+                }
+            ],
+            "related_functions": [
+                "UPPER",
+                "LOWER",
+                "INITCAP",
+                "TRIM",
+                "LTRIM"
+            ],
+            "return_type": "INTEGER",
+            "returns": {
+                "documentation": "Returns the computed result as `INTEGER`.",
+                "type": "INTEGER"
+            }
+        },
+        {
+            "category": "String Functions",
+            "documentation": "Computes length of string or number of elements in an array.",
+            "label": "LENGTH(arr)",
+            "parameters": [
+                {
+                    "documentation": "Input array or vector value.",
+                    "label": "arr",
+                    "type": "array"
+                }
+            ],
+            "related_functions": [
+                "UPPER",
+                "LOWER",
+                "INITCAP",
+                "TRIM",
+                "LTRIM"
+            ],
+            "return_type": "INTEGER",
+            "returns": {
+                "documentation": "Returns the computed result as `INTEGER`.",
+                "type": "INTEGER"
+            }
+        }
+    ],
+    "LEVENSHTEIN": [
+        {
+            "category": "String Functions",
+            "documentation": "Compute Levenshtein distance.",
+            "label": "LEVENSHTEIN(string, str2)",
+            "parameters": [
+                {
+                    "documentation": "String input value.",
+                    "label": "string",
+                    "type": "varchar"
+                },
+                {
+                    "documentation": "String input value.",
+                    "label": "str2",
+                    "type": "varchar"
+                }
+            ],
+            "related_functions": [
+                "LENGTH",
+                "UPPER",
+                "LOWER",
+                "INITCAP",
+                "TRIM"
+            ],
+            "return_type": "INTEGER",
+            "returns": {
+                "documentation": "Returns the computed result as `INTEGER`.",
+                "type": "INTEGER"
+            }
+        }
+    ],
+    "LOG": [
+        {
+            "category": "Numeric Functions",
+            "documentation": "Logarithm with arbitrary base.",
+            "label": "LOG(num, base)",
+            "parameters": [
+                {
+                    "documentation": "Numeric input value.",
+                    "label": "num",
+                    "type": "number"
+                },
+                {
+                    "documentation": "Numeric input value.",
+                    "label": "base",
+                    "type": "number"
+                }
+            ],
+            "related_functions": [
+                "ABS",
+                "CEILING",
+                "FLOOR",
+                "ROUND",
+                "TRUNC"
+            ],
+            "return_type": "FLOAT",
+            "returns": {
+                "documentation": "Returns the computed result as `FLOAT`.",
+                "type": "FLOAT"
+            }
+        }
+    ],
+    "LOWER": [
+        {
+            "category": "String Functions",
+            "documentation": "Convert string to lowercase.",
+            "label": "LOWER(str)",
+            "parameters": [
+                {
+                    "documentation": "Input string value.",
+                    "label": "str",
+                    "type": "varchar"
+                }
+            ],
+            "related_functions": [
+                "UPPER",
+                "INITCAP",
+                "LENGTH",
+                "TRIM",
+                "LTRIM"
+            ],
+            "return_type": "same as `str`",
+            "returns": {
+                "documentation": "Returns a value with the same type as `str`.",
+                "type": "same as `str`"
+            }
+        }
+    ],
+    "LPAD": [
+        {
+            "category": "String Functions",
+            "documentation": "Pads string on the left with fill character to reach specified width.",
+            "label": "LPAD(string, width, fill)",
+            "parameters": [
+                {
+                    "documentation": "String input value.",
+                    "label": "string",
+                    "type": "varchar"
+                },
+                {
+                    "documentation": "Target width for the output. Must be a constant expression.",
+                    "label": "width",
+                    "type": "integer"
+                },
+                {
+                    "documentation": "Padding text used when the input is shorter than the target width. Must be a constant expression.",
+                    "label": "fill",
+                    "type": "varchar"
+                }
+            ],
+            "related_functions": [
+                "LENGTH",
+                "UPPER",
+                "LOWER",
+                "INITCAP",
+                "TRIM"
+            ],
+            "return_type": "same as `string`",
+            "returns": {
+                "documentation": "Returns a value with the same type as `string`.",
+                "type": "same as `string`"
+            }
+        }
+    ],
+    "LTRIM": [
+        {
+            "category": "String Functions",
+            "documentation": "Removes leading whitespace from string.",
+            "label": "LTRIM(string, [characters])",
+            "parameters": [
+                {
+                    "documentation": "String input value.",
+                    "label": "string",
+                    "type": "varchar"
+                },
+                {
+                    "documentation": "The SET of characters to strip, not a substring to match: `TRIM(BOTH 'ab' FROM 'baXab')` is `X`. Must be constant. Omitted, ASCII whitespace is stripped. Over an NVARCHAR operand the set is matched by codepoint, so a multibyte character can never be split. Must be a constant expression. Optional.",
+                    "label": "characters",
+                    "type": "varchar"
+                }
+            ],
+            "related_functions": [
+                "TRIM",
+                "RTRIM",
+                "REPLACE",
+                "LENGTH",
+                "UPPER"
+            ],
+            "return_type": "same as `string`",
+            "returns": {
+                "documentation": "Returns a value with the same type as `string`.",
+                "type": "same as `string`"
+            }
+        }
+    ],
+    "MATCH": [
+        {
+            "category": "String Functions",
+            "documentation": "True when COSINE_SIMILARITY(column, query) >= the `match_threshold` session variable (default 0.5). Matching is only as semantic as the active embedding capability: the built-in embedder is a lexical hashed projection, so by default MATCH behaves as a case-insensitive exact match rather than a meaning-based one. Install a semantic embedding capability, and/or tune `match_threshold`, to change that. Empty or stopword-only text embeds to a zero vector, giving an undefined (NaN) similarity, which never matches.",
+            "label": "MATCH(str) AGAINST(pattern)",
+            "parameters": [
+                {
+                    "documentation": "String input value.",
+                    "label": "string",
+                    "type": "varchar"
+                },
+                {
+                    "documentation": "String input value.",
+                    "label": "query",
+                    "type": "varchar"
+                }
+            ],
+            "related_functions": [
+                "LENGTH",
+                "UPPER",
+                "LOWER",
+                "INITCAP",
+                "TRIM"
+            ],
+            "return_type": "BOOLEAN",
+            "returns": {
+                "documentation": "Returns the computed result as `BOOLEAN`.",
+                "type": "BOOLEAN"
+            }
+        }
+    ],
+    "MAX": [
+        {
+            "category": "Aggregate Functions",
+            "documentation": "Returns the largest non-null input value. Returns the greatest comparable non-null value encountered.",
+            "label": "MAX(expr)",
+            "parameters": [
+                {
+                    "label": "expr"
+                }
+            ],
+            "related_functions": [],
+            "return_type": null,
+            "returns": null
+        },
+        {
+            "category": "Aggregate Functions",
+            "documentation": "Returns the largest non-null input value. Returns the greatest comparable non-null value encountered.",
+            "label": "MAX(DISTINCT expr)",
+            "parameters": [
+                {
+                    "label": "DISTINCT expr"
+                }
+            ],
+            "related_functions": [],
+            "return_type": null,
+            "returns": null
+        }
+    ],
+    "MD5": [
+        {
+            "category": "Hash & Encoding Functions",
+            "documentation": "MD5 hash.",
+            "label": "MD5(val)",
+            "parameters": [
+                {
+                    "documentation": "Input value.",
+                    "label": "val",
+                    "type": "varchar"
+                }
+            ],
+            "related_functions": [
+                "HASH",
+                "SHA1",
+                "SHA224",
+                "SHA256",
+                "SHA384"
+            ],
+            "return_type": "VARCHAR",
+            "returns": {
+                "documentation": "Returns the computed result as `VARCHAR`.",
+                "type": "VARCHAR"
+            }
+        }
+    ],
+    "MEDIAN": [
+        {
+            "category": "Aggregate Functions",
+            "documentation": "Computes the exact median (middle value) of the input values. Buffers all non-null values per group and selects the middle; identical to PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY expr). Even-count inputs interpolate; result type is FLOAT. NULL for a group with no non-null values. Buffering is bounded by a global memory budget shared with PERCENTILE_CONT (see @@median_memory_budget_bytes) \u2014 exceeding it raises an error. Decimal inputs must be CAST to FLOAT.",
+            "label": "MEDIAN(expr)",
+            "parameters": [
+                {
+                    "label": "expr"
+                }
+            ],
+            "related_functions": [],
+            "return_type": null,
+            "returns": null
+        },
+        {
+            "category": "Aggregate Functions",
+            "documentation": "Computes the exact median (middle value) of the input values. Buffers all non-null values per group and selects the middle; identical to PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY expr). Even-count inputs interpolate; result type is FLOAT. NULL for a group with no non-null values. Buffering is bounded by a global memory budget shared with PERCENTILE_CONT (see @@median_memory_budget_bytes) \u2014 exceeding it raises an error. Decimal inputs must be CAST to FLOAT.",
+            "label": "MEDIAN(DISTINCT expr)",
+            "parameters": [
+                {
+                    "label": "DISTINCT expr"
+                }
+            ],
+            "related_functions": [],
+            "return_type": null,
+            "returns": null
+        }
+    ],
+    "MIN": [
+        {
+            "category": "Aggregate Functions",
+            "documentation": "Returns the smallest non-null input value. Returns the smallest comparable non-null value encountered.",
+            "label": "MIN(expr)",
+            "parameters": [
+                {
+                    "label": "expr"
+                }
+            ],
+            "related_functions": [],
+            "return_type": null,
+            "returns": null
+        },
+        {
+            "category": "Aggregate Functions",
+            "documentation": "Returns the smallest non-null input value. Returns the smallest comparable non-null value encountered.",
+            "label": "MIN(DISTINCT expr)",
+            "parameters": [
+                {
+                    "label": "DISTINCT expr"
+                }
+            ],
+            "related_functions": [],
+            "return_type": null,
+            "returns": null
+        }
+    ],
+    "NORMAL": [
+        {
+            "category": "Utility Functions",
+            "documentation": "Computes normally-distributed random float(s).",
+            "label": "NORMAL(n)",
+            "parameters": [
+                {
+                    "documentation": "Number of random values to generate.",
+                    "label": "n",
+                    "type": "integer"
+                }
+            ],
+            "related_functions": [
+                "COALESCE",
+                "IFNULL",
+                "IFNOTNULL",
+                "NULLIF",
+                "IIF"
+            ],
+            "return_type": "FLOAT",
+            "returns": {
+                "documentation": "Returns the computed result as `FLOAT`.",
+                "type": "FLOAT"
+            }
+        },
+        {
+            "category": "Utility Functions",
+            "documentation": "Computes normally-distributed random float(s).",
+            "label": "NORMAL()",
+            "parameters": [],
+            "related_functions": [
+                "COALESCE",
+                "IFNULL",
+                "IFNOTNULL",
+                "NULLIF",
+                "IIF"
+            ],
+            "return_type": "FLOAT",
+            "returns": {
+                "documentation": "Returns the computed result as `FLOAT`.",
+                "type": "FLOAT"
+            }
+        }
+    ],
+    "NTH_VALUE": [
+        {
+            "category": "Window Functions",
+            "documentation": "The argument's value from the nth row of the partition (1-based), in the window's ORDER BY order. NTH_VALUE(expr, n) evaluates `expr` on the partition's nth row - counting from 1 - and repeats it on every row of that partition. A partition with FEWER THAN n rows yields NULL for all of them. The position must be an integer literal of 1 or more; it cannot be a column, because the row it selects must be known before any row is read. The result's type is the ARGUMENT's type. IGNORE NULLS / RESPECT NULLS is not supported, and neither is FROM FIRST / FROM LAST - counting is always from the first row. Computed over the WHOLE ordered partition, which DIFFERS from the SQL standard's default frame - see LAST_VALUE for why. Rows that tie on the ORDER BY key sit in an unspecified order, so over a non-total ORDER BY which row is nth - and therefore the answer - is not deterministic.",
+            "label": "NTH_VALUE(expr, n) OVER (ORDER BY expr [ASC|DESC] [, ...])",
+            "parameters": [],
+            "related_functions": [],
+            "return_type": "same as `expr`",
+            "returns": null
+        },
+        {
+            "category": "Window Functions",
+            "documentation": "The argument's value from the nth row of the partition (1-based), in the window's ORDER BY order. NTH_VALUE(expr, n) evaluates `expr` on the partition's nth row - counting from 1 - and repeats it on every row of that partition. A partition with FEWER THAN n rows yields NULL for all of them. The position must be an integer literal of 1 or more; it cannot be a column, because the row it selects must be known before any row is read. The result's type is the ARGUMENT's type. IGNORE NULLS / RESPECT NULLS is not supported, and neither is FROM FIRST / FROM LAST - counting is always from the first row. Computed over the WHOLE ordered partition, which DIFFERS from the SQL standard's default frame - see LAST_VALUE for why. Rows that tie on the ORDER BY key sit in an unspecified order, so over a non-total ORDER BY which row is nth - and therefore the answer - is not deterministic.",
+            "label": "NTH_VALUE(expr, n) OVER (PARTITION BY expr [, ...] ORDER BY expr [ASC|DESC] [, ...])",
+            "parameters": [],
+            "related_functions": [],
+            "return_type": "same as `expr`",
+            "returns": null
+        },
+        {
+            "category": "Window Functions",
+            "documentation": "The argument's value from the nth row of the partition (1-based), in the window's ORDER BY order. NTH_VALUE(expr, n) evaluates `expr` on the partition's nth row - counting from 1 - and repeats it on every row of that partition. A partition with FEWER THAN n rows yields NULL for all of them. The position must be an integer literal of 1 or more; it cannot be a column, because the row it selects must be known before any row is read. The result's type is the ARGUMENT's type. IGNORE NULLS / RESPECT NULLS is not supported, and neither is FROM FIRST / FROM LAST - counting is always from the first row. Computed over the WHOLE ordered partition, which DIFFERS from the SQL standard's default frame - see LAST_VALUE for why. Rows that tie on the ORDER BY key sit in an unspecified order, so over a non-total ORDER BY which row is nth - and therefore the answer - is not deterministic.",
+            "label": "NTH_VALUE(expr, n) OVER window_name",
+            "parameters": [],
+            "related_functions": [],
+            "return_type": "same as `expr`",
+            "returns": null
+        },
+        {
+            "category": "Window Functions",
+            "documentation": "The argument's value from the nth row of the partition (1-based), in the window's ORDER BY order. NTH_VALUE(expr, n) evaluates `expr` on the partition's nth row - counting from 1 - and repeats it on every row of that partition. A partition with FEWER THAN n rows yields NULL for all of them. The position must be an integer literal of 1 or more; it cannot be a column, because the row it selects must be known before any row is read. The result's type is the ARGUMENT's type. IGNORE NULLS / RESPECT NULLS is not supported, and neither is FROM FIRST / FROM LAST - counting is always from the first row. Computed over the WHOLE ordered partition, which DIFFERS from the SQL standard's default frame - see LAST_VALUE for why. Rows that tie on the ORDER BY key sit in an unspecified order, so over a non-total ORDER BY which row is nth - and therefore the answer - is not deterministic.",
+            "label": "NTH_VALUE(expr, n) OVER (window_name [ORDER BY expr [ASC|DESC] [, ...]])",
+            "parameters": [],
+            "related_functions": [],
+            "return_type": "same as `expr`",
+            "returns": null
+        }
+    ],
+    "NTILE": [
+        {
+            "category": "Window Functions",
+            "documentation": "Divides each window partition into `buckets` contiguous groups in the window's ORDER BY order, numbered 1..buckets. NTILE(buckets) splits a partition of n rows into `buckets` groups as evenly as n divides: the first (n mod buckets) groups take one row more than the rest, and every group is contiguous in the ORDER BY order. When buckets is GREATER than n the first n buckets take one row each and the remainder are empty - no row is ever given a bucket number above n, so a 10-bucket decile over 3 rows yields 1, 2, 3 and not 1, 4, 8. The bucket count must be an integer literal of 1 or more; it cannot be a column, because the bucket sizes depend on it before any row is read. Rows that tie on the ORDER BY key are NOT kept together - tied rows sit in an unspecified order and can fall either side of a bucket boundary - so the result is only reproducible when the ORDER BY is a total order over the partition.",
+            "label": "NTILE(buckets) OVER (ORDER BY expr [ASC|DESC] [, ...])",
+            "parameters": [],
+            "related_functions": [],
+            "return_type": "INTEGER",
+            "returns": null
+        },
+        {
+            "category": "Window Functions",
+            "documentation": "Divides each window partition into `buckets` contiguous groups in the window's ORDER BY order, numbered 1..buckets. NTILE(buckets) splits a partition of n rows into `buckets` groups as evenly as n divides: the first (n mod buckets) groups take one row more than the rest, and every group is contiguous in the ORDER BY order. When buckets is GREATER than n the first n buckets take one row each and the remainder are empty - no row is ever given a bucket number above n, so a 10-bucket decile over 3 rows yields 1, 2, 3 and not 1, 4, 8. The bucket count must be an integer literal of 1 or more; it cannot be a column, because the bucket sizes depend on it before any row is read. Rows that tie on the ORDER BY key are NOT kept together - tied rows sit in an unspecified order and can fall either side of a bucket boundary - so the result is only reproducible when the ORDER BY is a total order over the partition.",
+            "label": "NTILE(buckets) OVER (PARTITION BY expr [, ...] ORDER BY expr [ASC|DESC] [, ...])",
+            "parameters": [],
+            "related_functions": [],
+            "return_type": "INTEGER",
+            "returns": null
+        },
+        {
+            "category": "Window Functions",
+            "documentation": "Divides each window partition into `buckets` contiguous groups in the window's ORDER BY order, numbered 1..buckets. NTILE(buckets) splits a partition of n rows into `buckets` groups as evenly as n divides: the first (n mod buckets) groups take one row more than the rest, and every group is contiguous in the ORDER BY order. When buckets is GREATER than n the first n buckets take one row each and the remainder are empty - no row is ever given a bucket number above n, so a 10-bucket decile over 3 rows yields 1, 2, 3 and not 1, 4, 8. The bucket count must be an integer literal of 1 or more; it cannot be a column, because the bucket sizes depend on it before any row is read. Rows that tie on the ORDER BY key are NOT kept together - tied rows sit in an unspecified order and can fall either side of a bucket boundary - so the result is only reproducible when the ORDER BY is a total order over the partition.",
+            "label": "NTILE(buckets) OVER window_name",
+            "parameters": [],
+            "related_functions": [],
+            "return_type": "INTEGER",
+            "returns": null
+        },
+        {
+            "category": "Window Functions",
+            "documentation": "Divides each window partition into `buckets` contiguous groups in the window's ORDER BY order, numbered 1..buckets. NTILE(buckets) splits a partition of n rows into `buckets` groups as evenly as n divides: the first (n mod buckets) groups take one row more than the rest, and every group is contiguous in the ORDER BY order. When buckets is GREATER than n the first n buckets take one row each and the remainder are empty - no row is ever given a bucket number above n, so a 10-bucket decile over 3 rows yields 1, 2, 3 and not 1, 4, 8. The bucket count must be an integer literal of 1 or more; it cannot be a column, because the bucket sizes depend on it before any row is read. Rows that tie on the ORDER BY key are NOT kept together - tied rows sit in an unspecified order and can fall either side of a bucket boundary - so the result is only reproducible when the ORDER BY is a total order over the partition.",
+            "label": "NTILE(buckets) OVER (window_name [ORDER BY expr [ASC|DESC] [, ...]])",
+            "parameters": [],
+            "related_functions": [],
+            "return_type": "INTEGER",
+            "returns": null
+        }
+    ],
+    "NULLIF": [
+        {
+            "category": "Utility Functions",
+            "documentation": "Compares the two arguments and yields null when they are equal; otherwise preserves the first argument.",
+            "label": "NULLIF(value, compare)",
+            "parameters": [
+                {
+                    "documentation": "A branch value. All branches must share one blendable family \u2014 all BOOLEAN, all string, or a numeric/temporal scalar mix. DECIMAL is not blendable; CAST it to DOUBLE first.",
+                    "label": "value",
+                    "type": "any"
+                },
+                {
+                    "documentation": "A branch value. All branches must share one blendable family \u2014 all BOOLEAN, all string, or a numeric/temporal scalar mix. DECIMAL is not blendable; CAST it to DOUBLE first.",
+                    "label": "compare",
+                    "type": "any"
+                }
+            ],
+            "related_functions": [
+                "IFNULL",
+                "IFNOTNULL",
+                "COALESCE",
+                "IIF",
+                "RANDOM"
+            ],
+            "return_type": "same as `value`",
+            "returns": {
+                "documentation": "Returns a value with the same type as `value`.",
+                "type": "same as `value`"
+            }
+        }
+    ],
+    "OCTET_LENGTH": [
+        {
+            "category": "String Functions",
+            "documentation": "Computes the number of bytes in a string, regardless of string type.",
+            "label": "OCTET_LENGTH(string)",
+            "parameters": [
+                {
+                    "documentation": "String input value.",
+                    "label": "string",
+                    "type": "varchar"
+                }
+            ],
+            "related_functions": [
+                "LENGTH",
+                "UPPER",
+                "LOWER",
+                "INITCAP",
+                "TRIM"
+            ],
+            "return_type": "INTEGER",
+            "returns": {
+                "documentation": "Returns the computed result as `INTEGER`.",
+                "type": "INTEGER"
+            }
+        }
+    ],
+    "PERCENTILE_CONT": [
+        {
+            "category": "Aggregate Functions",
+            "documentation": "Computes the exact percentile of the input values, interpolating between neighbours. The SQL-standard ordered-set aggregate. The argument is the fraction, a numeric literal between 0 and 1; the values come from WITHIN GROUP (ORDER BY expr), ascending or DESC. Linear interpolation between the two nearest ranks (position fraction * (n - 1)), matching PostgreSQL and DuckDB. Result type is FLOAT; NULLs are ignored and a group with no non-null values is NULL. Exact: buffers every non-null value, bounded by the global memory budget shared with MEDIAN (see @@median_memory_budget_bytes). Several percentiles of the same column in one query share a single buffer. Decimal inputs must be CAST to FLOAT; PERCENTILE_DISC is not supported.",
+            "label": "PERCENTILE_CONT(fraction) WITHIN GROUP (ORDER BY expr [ASC|DESC])",
+            "parameters": [
+                {
+                    "label": "fraction) WITHIN GROUP (ORDER BY expr [ASC|DESC]"
+                }
+            ],
+            "related_functions": [],
+            "return_type": null,
+            "returns": null
+        }
+    ],
+    "PERCENT_RANK": [
+        {
+            "category": "Window Functions",
+            "documentation": "The row's RANK expressed as a fraction of the partition, from 0 for the first row to 1 for the last. (RANK - 1) / (partition rows - 1). The first row of every partition is 0 and the last is 1, so the value spans the CLOSED interval [0, 1] - unlike CUME_DIST, which is never 0. A partition of ONE row has no spread to be a fraction of and the result is 0, not a division by zero. Rows equal on the ORDER BY key share a RANK and therefore share a percent rank, so the answer does not depend on the order tied rows arrive in.",
+            "label": "PERCENT_RANK() OVER (ORDER BY expr [ASC|DESC] [, ...])",
+            "parameters": [],
+            "related_functions": [],
+            "return_type": "FLOAT",
+            "returns": null
+        },
+        {
+            "category": "Window Functions",
+            "documentation": "The row's RANK expressed as a fraction of the partition, from 0 for the first row to 1 for the last. (RANK - 1) / (partition rows - 1). The first row of every partition is 0 and the last is 1, so the value spans the CLOSED interval [0, 1] - unlike CUME_DIST, which is never 0. A partition of ONE row has no spread to be a fraction of and the result is 0, not a division by zero. Rows equal on the ORDER BY key share a RANK and therefore share a percent rank, so the answer does not depend on the order tied rows arrive in.",
+            "label": "PERCENT_RANK() OVER (PARTITION BY expr [, ...] ORDER BY expr [ASC|DESC] [, ...])",
+            "parameters": [],
+            "related_functions": [],
+            "return_type": "FLOAT",
+            "returns": null
+        },
+        {
+            "category": "Window Functions",
+            "documentation": "The row's RANK expressed as a fraction of the partition, from 0 for the first row to 1 for the last. (RANK - 1) / (partition rows - 1). The first row of every partition is 0 and the last is 1, so the value spans the CLOSED interval [0, 1] - unlike CUME_DIST, which is never 0. A partition of ONE row has no spread to be a fraction of and the result is 0, not a division by zero. Rows equal on the ORDER BY key share a RANK and therefore share a percent rank, so the answer does not depend on the order tied rows arrive in.",
+            "label": "PERCENT_RANK() OVER window_name",
+            "parameters": [],
+            "related_functions": [],
+            "return_type": "FLOAT",
+            "returns": null
+        },
+        {
+            "category": "Window Functions",
+            "documentation": "The row's RANK expressed as a fraction of the partition, from 0 for the first row to 1 for the last. (RANK - 1) / (partition rows - 1). The first row of every partition is 0 and the last is 1, so the value spans the CLOSED interval [0, 1] - unlike CUME_DIST, which is never 0. A partition of ONE row has no spread to be a fraction of and the result is 0, not a division by zero. Rows equal on the ORDER BY key share a RANK and therefore share a percent rank, so the answer does not depend on the order tied rows arrive in.",
+            "label": "PERCENT_RANK() OVER (window_name [ORDER BY expr [ASC|DESC] [, ...]])",
+            "parameters": [],
+            "related_functions": [],
+            "return_type": "FLOAT",
+            "returns": null
+        }
+    ],
+    "PHI": [
+        {
+            "category": "Numeric Functions",
+            "documentation": "Golden ratio \u03c6.",
+            "label": "PHI()",
+            "parameters": [],
+            "related_functions": [
+                "ABS",
+                "CEILING",
+                "FLOOR",
+                "ROUND",
+                "TRUNC"
+            ],
+            "return_type": "FLOAT",
+            "returns": {
+                "documentation": "Returns the computed result as `FLOAT`.",
+                "type": "FLOAT"
+            }
+        }
+    ],
+    "PI": [
+        {
+            "category": "Numeric Functions",
+            "documentation": "Mathematical constant \u03c0.",
+            "label": "PI()",
+            "parameters": [],
+            "related_functions": [
+                "ABS",
+                "CEILING",
+                "FLOOR",
+                "ROUND",
+                "TRUNC"
+            ],
+            "return_type": "FLOAT",
+            "returns": {
+                "documentation": "Returns the computed result as `FLOAT`.",
+                "type": "FLOAT"
+            }
+        }
+    ],
+    "POSITION": [
+        {
+            "category": "String Functions",
+            "documentation": "Computes the starting position (1-based) of substring in string, or 0 if not found.",
+            "label": "POSITION(needle IN haystack)",
+            "parameters": [
+                {
+                    "documentation": "String input value.",
+                    "label": "sub",
+                    "type": "varchar"
+                },
+                {
+                    "documentation": "String input value.",
+                    "label": "string",
+                    "type": "varchar"
+                }
+            ],
+            "related_functions": [
+                "SUBSTRING",
+                "REPLACE",
+                "REGEXP_REPLACE",
+                "LENGTH",
+                "UPPER"
+            ],
+            "return_type": "INTEGER",
+            "returns": {
+                "documentation": "Returns the computed result as `INTEGER`.",
+                "type": "INTEGER"
+            }
+        }
+    ],
+    "POWER": [
+        {
+            "category": "Numeric Functions",
+            "documentation": "Raise base to exponent (SQL-92).",
+            "label": "POWER(num, exp)",
+            "parameters": [
+                {
+                    "documentation": "Numeric input value.",
+                    "label": "num",
+                    "type": "number"
+                },
+                {
+                    "documentation": "Exponent to raise the base value by.",
+                    "label": "exp",
+                    "type": "number"
+                }
+            ],
+            "related_functions": [
+                "ABS",
+                "CEILING",
+                "FLOOR",
+                "ROUND",
+                "TRUNC"
+            ],
+            "return_type": "FLOAT",
+            "returns": {
+                "documentation": "Returns the computed result as `FLOAT`.",
+                "type": "FLOAT"
+            }
+        }
+    ],
+    "RANDOM": [
+        {
+            "category": "Utility Functions",
+            "documentation": "Computes uniform random float(s) in [0, 1).",
+            "label": "RANDOM(n)",
+            "parameters": [
+                {
+                    "documentation": "Number of random values to generate.",
+                    "label": "n",
+                    "type": "integer"
+                }
+            ],
+            "related_functions": [
+                "COALESCE",
+                "IFNULL",
+                "IFNOTNULL",
+                "NULLIF",
+                "IIF"
+            ],
+            "return_type": "FLOAT",
+            "returns": {
+                "documentation": "Returns the computed result as `FLOAT`.",
+                "type": "FLOAT"
+            }
+        },
+        {
+            "category": "Utility Functions",
+            "documentation": "Computes uniform random float(s) in [0, 1).",
+            "label": "RANDOM()",
+            "parameters": [],
+            "related_functions": [
+                "COALESCE",
+                "IFNULL",
+                "IFNOTNULL",
+                "NULLIF",
+                "IIF"
+            ],
+            "return_type": "FLOAT",
+            "returns": {
+                "documentation": "Returns the computed result as `FLOAT`.",
+                "type": "FLOAT"
+            }
+        }
+    ],
+    "RANDOM_STRING": [
+        {
+            "category": "Utility Functions",
+            "documentation": "Computes n random bytes as varbinary, one value per row.",
+            "label": "RANDOM_STRING(n)",
+            "parameters": [
+                {
+                    "documentation": "Number of random bytes to generate for each row.",
+                    "label": "n",
+                    "type": "integer"
+                }
+            ],
+            "related_functions": [
+                "COALESCE",
+                "IFNULL",
+                "IFNOTNULL",
+                "NULLIF",
+                "IIF"
+            ],
+            "return_type": "VARBINARY",
+            "returns": {
+                "documentation": "Returns the computed result as `VARBINARY`.",
+                "type": "VARBINARY"
+            }
+        }
+    ],
+    "RANK": [
+        {
+            "category": "Window Functions",
+            "documentation": "Ranks the rows of each window partition, tied rows sharing a rank and the next rank skipping. 1-based. Rows equal on the ORDER BY key share a rank, and the following rank skips the ties it jumped over, so a two-way tie for first yields 1, 1, 3. Ties are resolved by the ORDER BY key alone, so the answer does not depend on the order tied rows arrive in.",
+            "label": "RANK() OVER (ORDER BY expr [ASC|DESC] [, ...])",
+            "parameters": [],
+            "related_functions": [],
+            "return_type": "INTEGER",
+            "returns": null
+        },
+        {
+            "category": "Window Functions",
+            "documentation": "Ranks the rows of each window partition, tied rows sharing a rank and the next rank skipping. 1-based. Rows equal on the ORDER BY key share a rank, and the following rank skips the ties it jumped over, so a two-way tie for first yields 1, 1, 3. Ties are resolved by the ORDER BY key alone, so the answer does not depend on the order tied rows arrive in.",
+            "label": "RANK() OVER (PARTITION BY expr [, ...] ORDER BY expr [ASC|DESC] [, ...])",
+            "parameters": [],
+            "related_functions": [],
+            "return_type": "INTEGER",
+            "returns": null
+        },
+        {
+            "category": "Window Functions",
+            "documentation": "Ranks the rows of each window partition, tied rows sharing a rank and the next rank skipping. 1-based. Rows equal on the ORDER BY key share a rank, and the following rank skips the ties it jumped over, so a two-way tie for first yields 1, 1, 3. Ties are resolved by the ORDER BY key alone, so the answer does not depend on the order tied rows arrive in.",
+            "label": "RANK() OVER window_name",
+            "parameters": [],
+            "related_functions": [],
+            "return_type": "INTEGER",
+            "returns": null
+        },
+        {
+            "category": "Window Functions",
+            "documentation": "Ranks the rows of each window partition, tied rows sharing a rank and the next rank skipping. 1-based. Rows equal on the ORDER BY key share a rank, and the following rank skips the ties it jumped over, so a two-way tie for first yields 1, 1, 3. Ties are resolved by the ORDER BY key alone, so the answer does not depend on the order tied rows arrive in.",
+            "label": "RANK() OVER (window_name [ORDER BY expr [ASC|DESC] [, ...]])",
+            "parameters": [],
+            "related_functions": [],
+            "return_type": "INTEGER",
+            "returns": null
+        }
+    ],
+    "READ_CSV": [
+        {
+            "category": "Table Functions",
+            "documentation": "Read CSV files by path in FROM, without registering a table.",
+            "label": "READ_CSV(path, separator => ',', has_header_row => true, ignore_errors => false, infer_sample_size => 5, credentials => 'workspace.secret')",
+            "parameters": [
+                {
+                    "documentation": "A file path, URL, or glob as a string literal. gs:// and s3:// are read anonymously unless `credentials` names a secret; globs over them need `credentials`.",
+                    "label": "path",
+                    "type": "varchar"
+                },
+                {
+                    "documentation": "Single-character field separator; '\\t' for TSV.",
+                    "label": "separator => ','",
+                    "type": "varchar"
+                },
+                {
+                    "documentation": "If false, columns are named col_0, col_1, ...",
+                    "label": "has_header_row => true",
+                    "type": "boolean"
+                },
+                {
+                    "documentation": "Read values that don't fit the inferred type as NULL instead of failing.",
+                    "label": "ignore_errors => false",
+                    "type": "boolean"
+                },
+                {
+                    "documentation": "Values sampled per column to infer its type.",
+                    "label": "infer_sample_size => 5",
+                    "type": "integer"
+                },
+                {
+                    "documentation": "Optional. Names a secret (CREATE SECRET) to read a private gs:// or s3:// path with, qualified by its workspace. Every file must fall under the secret's SCOPE; requires ALTER on that workspace. Never inferred from the path.",
+                    "label": "credentials => 'workspace.secret'",
+                    "type": "varchar"
+                }
+            ],
+            "related_functions": [
+                "READ_PARQUET",
+                "READ_JSONL",
+                "READ_CSV"
+            ],
+            "return_type": "relation",
+            "returns": null
+        }
+    ],
+    "READ_JSONL": [
+        {
+            "category": "Table Functions",
+            "documentation": "Read JSON Lines files by path in FROM, without registering a table.",
+            "label": "READ_JSONL(path, ignore_errors => false, infer_schema => true, infer_sample_size => 5, credentials => 'workspace.secret')",
+            "parameters": [
+                {
+                    "documentation": "A file path, URL, or glob as a string literal. gs:// and s3:// are read anonymously unless `credentials` names a secret; globs over them need `credentials`.",
+                    "label": "path",
+                    "type": "varchar"
+                },
+                {
+                    "documentation": "Skip malformed records instead of failing.",
+                    "label": "ignore_errors => false",
+                    "type": "boolean"
+                },
+                {
+                    "documentation": "Infer each column's type from sampled values.",
+                    "label": "infer_schema => true",
+                    "type": "boolean"
+                },
+                {
+                    "documentation": "Rows sampled to infer column types.",
+                    "label": "infer_sample_size => 5",
+                    "type": "integer"
+                },
+                {
+                    "documentation": "Optional. Names a secret (CREATE SECRET) to read a private gs:// or s3:// path with, qualified by its workspace. Every file must fall under the secret's SCOPE; requires ALTER on that workspace. Never inferred from the path.",
+                    "label": "credentials => 'workspace.secret'",
+                    "type": "varchar"
+                }
+            ],
+            "related_functions": [
+                "READ_PARQUET",
+                "READ_JSONL",
+                "READ_CSV"
+            ],
+            "return_type": "relation",
+            "returns": null
+        }
+    ],
+    "READ_PARQUET": [
+        {
+            "category": "Table Functions",
+            "documentation": "Read Parquet files by path in FROM, without registering a table. The schema comes from the file footer.",
+            "label": "READ_PARQUET(path, credentials => 'workspace.secret')",
+            "parameters": [
+                {
+                    "documentation": "A file path, URL, or glob as a string literal. gs:// and s3:// are read anonymously unless `credentials` names a secret; globs over them need `credentials`.",
+                    "label": "path",
+                    "type": "varchar"
+                },
+                {
+                    "documentation": "Optional. Names a secret (CREATE SECRET) to read a private gs:// or s3:// path with, qualified by its workspace. Every file must fall under the secret's SCOPE; requires ALTER on that workspace. Never inferred from the path.",
+                    "label": "credentials => 'workspace.secret'",
+                    "type": "varchar"
+                }
+            ],
+            "related_functions": [
+                "READ_PARQUET",
+                "READ_JSONL",
+                "READ_CSV"
+            ],
+            "return_type": "relation",
+            "returns": null
+        }
+    ],
+    "REGEXP_REPLACE": [
+        {
+            "category": "String Functions",
+            "documentation": "Replaces all matches of a regular expression pattern with a replacement string.",
+            "label": "REGEXP_REPLACE(string, pattern, replacement)",
+            "parameters": [
+                {
+                    "documentation": "String input value.",
+                    "label": "string",
+                    "type": "varchar"
+                },
+                {
+                    "documentation": "Regular expression pattern to match in the input string. Must be a constant expression.",
+                    "label": "pattern",
+                    "type": "varchar"
+                },
+                {
+                    "documentation": "Only the whole-match capture reference `'\\1'` is supported. An arbitrary replacement template is refused. Must be a constant expression.",
+                    "label": "replacement",
+                    "type": "varchar"
+                }
+            ],
+            "related_functions": [
+                "LENGTH",
+                "UPPER",
+                "LOWER",
+                "INITCAP",
+                "TRIM"
+            ],
+            "return_type": "VARCHAR",
+            "returns": {
+                "documentation": "Returns the computed result as `VARCHAR`.",
+                "type": "VARCHAR"
+            }
+        }
+    ],
+    "REPLACE": [
+        {
+            "category": "String Functions",
+            "documentation": "Replace all occurrences.",
+            "label": "REPLACE(string, search, replace_val)",
+            "parameters": [
+                {
+                    "documentation": "String input value.",
+                    "label": "string",
+                    "type": "varchar"
+                },
+                {
+                    "documentation": "Text or pattern to replace in the input.",
+                    "label": "search",
+                    "type": "varchar"
+                },
+                {
+                    "documentation": "String input value.",
+                    "label": "replace_val",
+                    "type": "varchar"
+                }
+            ],
+            "related_functions": [
+                "REGEXP_REPLACE",
+                "SUBSTRING",
+                "POSITION",
+                "LENGTH",
+                "UPPER"
+            ],
+            "return_type": "same as `string`",
+            "returns": {
+                "documentation": "Returns a value with the same type as `string`.",
+                "type": "same as `string`"
+            }
+        }
+    ],
+    "REVERSE": [
+        {
+            "category": "String Functions",
+            "documentation": "Reverse a string.",
+            "label": "REVERSE(string)",
+            "parameters": [
+                {
+                    "documentation": "String input value.",
+                    "label": "string",
+                    "type": "varchar"
+                }
+            ],
+            "related_functions": [
+                "LENGTH",
+                "UPPER",
+                "LOWER",
+                "INITCAP",
+                "TRIM"
+            ],
+            "return_type": "same as `string`",
+            "returns": {
+                "documentation": "Returns a value with the same type as `string`.",
+                "type": "same as `string`"
+            }
+        }
+    ],
+    "RIGHT": [
+        {
+            "category": "String Functions",
+            "documentation": "Extract rightmost characters.",
+            "label": "RIGHT(string, length)",
+            "parameters": [
+                {
+                    "documentation": "String input value.",
+                    "label": "string",
+                    "type": "varchar"
+                },
+                {
+                    "documentation": "Integer input value.",
+                    "label": "length",
+                    "type": "integer"
+                }
+            ],
+            "related_functions": [
+                "LENGTH",
+                "UPPER",
+                "LOWER",
+                "INITCAP",
+                "TRIM"
+            ],
+            "return_type": "same as `string`",
+            "returns": {
+                "documentation": "Returns a value with the same type as `string`.",
+                "type": "same as `string`"
+            }
+        }
+    ],
+    "ROUND": [
+        {
+            "category": "Numeric Functions",
+            "documentation": "Rounds input number to nearest integer or specified decimal places.",
+            "label": "ROUND(num)",
+            "parameters": [
+                {
+                    "documentation": "Numeric value to round.",
+                    "label": "num",
+                    "type": "number"
+                }
+            ],
+            "related_functions": [
+                "CEILING",
+                "FLOOR",
+                "TRUNC",
+                "ABS",
+                "SIGN"
+            ],
+            "return_type": "FLOAT",
+            "returns": {
+                "documentation": "Returns the computed result as `FLOAT`.",
+                "type": "FLOAT"
+            }
+        },
+        {
+            "category": "Numeric Functions",
+            "documentation": "Rounds input number to nearest integer or specified decimal places.",
+            "label": "ROUND(num, precision)",
+            "parameters": [
+                {
+                    "documentation": "Numeric value to round.",
+                    "label": "num",
+                    "type": "number"
+                },
+                {
+                    "documentation": "Number of decimal places to keep. Negative values round to tens, hundreds, and larger positions.",
+                    "label": "precision",
+                    "type": "integer"
+                }
+            ],
+            "related_functions": [
+                "CEILING",
+                "FLOOR",
+                "TRUNC",
+                "ABS",
+                "SIGN"
+            ],
+            "return_type": "FLOAT",
+            "returns": {
+                "documentation": "Returns the computed result as `FLOAT`.",
+                "type": "FLOAT"
+            }
+        }
+    ],
+    "ROW_NUMBER": [
+        {
+            "category": "Window Functions",
+            "documentation": "Numbers the rows of each window partition 1..n in the window's ORDER BY order. Every row in a partition gets a distinct number, so the numbering is a permutation of 1..n. Rows that tie on the ORDER BY key are numbered in an unspecified order: the result is only reproducible when the ORDER BY is a total order over the partition. The operator emits rows in the window's sort order (partition keys, then order keys) - SQL guarantees no ordering without a top-level ORDER BY, so add one if the output order matters.",
+            "label": "ROW_NUMBER() OVER (ORDER BY expr [ASC|DESC] [, ...])",
+            "parameters": [],
+            "related_functions": [],
+            "return_type": "INTEGER",
+            "returns": null
+        },
+        {
+            "category": "Window Functions",
+            "documentation": "Numbers the rows of each window partition 1..n in the window's ORDER BY order. Every row in a partition gets a distinct number, so the numbering is a permutation of 1..n. Rows that tie on the ORDER BY key are numbered in an unspecified order: the result is only reproducible when the ORDER BY is a total order over the partition. The operator emits rows in the window's sort order (partition keys, then order keys) - SQL guarantees no ordering without a top-level ORDER BY, so add one if the output order matters.",
+            "label": "ROW_NUMBER() OVER (PARTITION BY expr [, ...] ORDER BY expr [ASC|DESC] [, ...])",
+            "parameters": [],
+            "related_functions": [],
+            "return_type": "INTEGER",
+            "returns": null
+        },
+        {
+            "category": "Window Functions",
+            "documentation": "Numbers the rows of each window partition 1..n in the window's ORDER BY order. Every row in a partition gets a distinct number, so the numbering is a permutation of 1..n. Rows that tie on the ORDER BY key are numbered in an unspecified order: the result is only reproducible when the ORDER BY is a total order over the partition. The operator emits rows in the window's sort order (partition keys, then order keys) - SQL guarantees no ordering without a top-level ORDER BY, so add one if the output order matters.",
+            "label": "ROW_NUMBER() OVER window_name",
+            "parameters": [],
+            "related_functions": [],
+            "return_type": "INTEGER",
+            "returns": null
+        },
+        {
+            "category": "Window Functions",
+            "documentation": "Numbers the rows of each window partition 1..n in the window's ORDER BY order. Every row in a partition gets a distinct number, so the numbering is a permutation of 1..n. Rows that tie on the ORDER BY key are numbered in an unspecified order: the result is only reproducible when the ORDER BY is a total order over the partition. The operator emits rows in the window's sort order (partition keys, then order keys) - SQL guarantees no ordering without a top-level ORDER BY, so add one if the output order matters.",
+            "label": "ROW_NUMBER() OVER (window_name [ORDER BY expr [ASC|DESC] [, ...]])",
+            "parameters": [],
+            "related_functions": [],
+            "return_type": "INTEGER",
+            "returns": null
+        }
+    ],
+    "RPAD": [
+        {
+            "category": "String Functions",
+            "documentation": "Pads string on the right with fill character to reach specified width.",
+            "label": "RPAD(string, width, fill)",
+            "parameters": [
+                {
+                    "documentation": "String input value.",
+                    "label": "string",
+                    "type": "varchar"
+                },
+                {
+                    "documentation": "Target width for the output. Must be a constant expression.",
+                    "label": "width",
+                    "type": "integer"
+                },
+                {
+                    "documentation": "Padding text used when the input is shorter than the target width. Must be a constant expression.",
+                    "label": "fill",
+                    "type": "varchar"
+                }
+            ],
+            "related_functions": [
+                "LENGTH",
+                "UPPER",
+                "LOWER",
+                "INITCAP",
+                "TRIM"
+            ],
+            "return_type": "same as `string`",
+            "returns": {
+                "documentation": "Returns a value with the same type as `string`.",
+                "type": "same as `string`"
+            }
+        }
+    ],
+    "RTRIM": [
+        {
+            "category": "String Functions",
+            "documentation": "Removes trailing whitespace from string.",
+            "label": "RTRIM(string, [characters])",
+            "parameters": [
+                {
+                    "documentation": "String input value.",
+                    "label": "string",
+                    "type": "varchar"
+                },
+                {
+                    "documentation": "The SET of characters to strip, not a substring to match: `TRIM(BOTH 'ab' FROM 'baXab')` is `X`. Must be constant. Omitted, ASCII whitespace is stripped. Over an NVARCHAR operand the set is matched by codepoint, so a multibyte character can never be split. Must be a constant expression. Optional.",
+                    "label": "characters",
+                    "type": "varchar"
+                }
+            ],
+            "related_functions": [
+                "TRIM",
+                "LTRIM",
+                "REPLACE",
+                "LENGTH",
+                "UPPER"
+            ],
+            "return_type": "same as `string`",
+            "returns": {
+                "documentation": "Returns a value with the same type as `string`.",
+                "type": "same as `string`"
+            }
+        }
+    ],
+    "SHA1": [
+        {
+            "category": "Hash & Encoding Functions",
+            "documentation": "SHA-1 hash.",
+            "label": "SHA1(val)",
+            "parameters": [
+                {
+                    "documentation": "Input value.",
+                    "label": "val",
+                    "type": "varchar"
+                }
+            ],
+            "related_functions": [
+                "HASH",
+                "MD5",
+                "SHA224",
+                "SHA256",
+                "SHA384"
+            ],
+            "return_type": "VARCHAR",
+            "returns": {
+                "documentation": "Returns the computed result as `VARCHAR`.",
+                "type": "VARCHAR"
+            }
+        }
+    ],
+    "SHA224": [
+        {
+            "category": "Hash & Encoding Functions",
+            "documentation": "SHA-224 hash.",
+            "label": "SHA224(val)",
+            "parameters": [
+                {
+                    "documentation": "Input value.",
+                    "label": "val",
+                    "type": "varchar"
+                }
+            ],
+            "related_functions": [
+                "HASH",
+                "MD5",
+                "SHA1",
+                "SHA256",
+                "SHA384"
+            ],
+            "return_type": "VARCHAR",
+            "returns": {
+                "documentation": "Returns the computed result as `VARCHAR`.",
+                "type": "VARCHAR"
+            }
+        }
+    ],
+    "SHA256": [
+        {
+            "category": "Hash & Encoding Functions",
+            "documentation": "SHA-256 hash.",
+            "label": "SHA256(val)",
+            "parameters": [
+                {
+                    "documentation": "Input value.",
+                    "label": "val",
+                    "type": "varchar"
+                }
+            ],
+            "related_functions": [
+                "HASH",
+                "MD5",
+                "SHA1",
+                "SHA224",
+                "SHA384"
+            ],
+            "return_type": "VARCHAR",
+            "returns": {
+                "documentation": "Returns the computed result as `VARCHAR`.",
+                "type": "VARCHAR"
+            }
+        }
+    ],
+    "SHA384": [
+        {
+            "category": "Hash & Encoding Functions",
+            "documentation": "SHA-384 hash.",
+            "label": "SHA384(val)",
+            "parameters": [
+                {
+                    "documentation": "Input value.",
+                    "label": "val",
+                    "type": "varchar"
+                }
+            ],
+            "related_functions": [
+                "HASH",
+                "MD5",
+                "SHA1",
+                "SHA224",
+                "SHA256"
+            ],
+            "return_type": "VARCHAR",
+            "returns": {
+                "documentation": "Returns the computed result as `VARCHAR`.",
+                "type": "VARCHAR"
+            }
+        }
+    ],
+    "SHA512": [
+        {
+            "category": "Hash & Encoding Functions",
+            "documentation": "SHA-512 hash.",
+            "label": "SHA512(val)",
+            "parameters": [
+                {
+                    "documentation": "Input value.",
+                    "label": "val",
+                    "type": "varchar"
+                }
+            ],
+            "related_functions": [
+                "HASH",
+                "MD5",
+                "SHA1",
+                "SHA224",
+                "SHA256"
+            ],
+            "return_type": "VARCHAR",
+            "returns": {
+                "documentation": "Returns the computed result as `VARCHAR`.",
+                "type": "VARCHAR"
+            }
+        }
+    ],
+    "SIGN": [
+        {
+            "category": "Numeric Functions",
+            "documentation": "Computes -1 for negative, 0 for zero, 1 for positive.",
+            "label": "SIGN(num)",
+            "parameters": [
+                {
+                    "documentation": "Numeric input value.",
+                    "label": "num",
+                    "type": "number"
+                }
+            ],
+            "related_functions": [
+                "ABS",
+                "CEILING",
+                "FLOOR",
+                "ROUND",
+                "TRUNC"
+            ],
+            "return_type": "INTEGER",
+            "returns": {
+                "documentation": "Returns the computed result as `INTEGER`.",
+                "type": "INTEGER"
+            }
+        }
+    ],
+    "SORT": [
+        {
+            "category": "Array Functions",
+            "documentation": "Sorts an array column.",
+            "label": "SORT(arr)",
+            "parameters": [
+                {
+                    "documentation": "Input array or vector value.",
+                    "label": "arr",
+                    "type": "array"
+                }
+            ],
+            "related_functions": [
+                "GREATEST",
+                "LEAST",
+                "UNNEST"
+            ],
+            "return_type": "same as `arr`",
+            "returns": {
+                "documentation": "Returns a sorted array while preserving the input array type.",
+                "type": "same as `arr`"
+            }
+        }
+    ],
+    "SOUNDEX": [
+        {
+            "category": "String Functions",
+            "documentation": "Computes soundex code of string.",
+            "label": "SOUNDEX(string)",
+            "parameters": [
+                {
+                    "documentation": "String input value.",
+                    "label": "string",
+                    "type": "varchar"
+                }
+            ],
+            "related_functions": [
+                "LENGTH",
+                "UPPER",
+                "LOWER",
+                "INITCAP",
+                "TRIM"
+            ],
+            "return_type": "VARCHAR",
+            "returns": {
+                "documentation": "Returns the computed result as `VARCHAR`.",
+                "type": "VARCHAR"
+            }
+        }
+    ],
+    "SPLIT": [
+        {
+            "category": "String Functions",
+            "documentation": "Splits a string into an array using the specified delimiter. The resulting array is subscripted ZERO-based, with negative indexes counting back from the end: SPLIT('a.b.c.d','.')[0] is 'a', [1] is 'b' and [-1] is 'd'. Most SQL dialects index from 1, so a query ported from one of those returns the wrong element rather than an error - an out-of-range index gives NULL, not a failure.",
+            "label": "SPLIT(string, delimiter)",
+            "parameters": [
+                {
+                    "documentation": "String input value.",
+                    "label": "string",
+                    "type": "varchar"
+                },
+                {
+                    "documentation": "Separator used to split the input string.",
+                    "label": "delimiter",
+                    "type": "varchar"
+                }
+            ],
+            "related_functions": [
+                "LENGTH",
+                "UPPER",
+                "LOWER",
+                "INITCAP",
+                "TRIM"
+            ],
+            "return_type": "array<element type of `string`>",
+            "returns": {
+                "documentation": "Returns an array whose element type is the string type of `string` \u2014 the parts are substrings of the input, so the element type is fixed and known.",
+                "type": "array<element type of `string`>"
+            }
+        },
+        {
+            "category": "String Functions",
+            "documentation": "Splits a string into an array using the specified delimiter. The resulting array is subscripted ZERO-based, with negative indexes counting back from the end: SPLIT('a.b.c.d','.')[0] is 'a', [1] is 'b' and [-1] is 'd'. Most SQL dialects index from 1, so a query ported from one of those returns the wrong element rather than an error - an out-of-range index gives NULL, not a failure.",
+            "label": "SPLIT(string, delimiter, limit)",
+            "parameters": [
+                {
+                    "documentation": "String input value.",
+                    "label": "string",
+                    "type": "varchar"
+                },
+                {
+                    "documentation": "Separator used to split the input string.",
+                    "label": "delimiter",
+                    "type": "varchar"
+                },
+                {
+                    "documentation": "Maximum number of items or splits to return.",
+                    "label": "limit",
+                    "type": "integer"
+                }
+            ],
+            "related_functions": [
+                "LENGTH",
+                "UPPER",
+                "LOWER",
+                "INITCAP",
+                "TRIM"
+            ],
+            "return_type": "array<element type of `string`>",
+            "returns": {
+                "documentation": "Returns an array whose element type is the string type of `string` \u2014 the parts are substrings of the input, so the element type is fixed and known.",
+                "type": "array<element type of `string`>"
+            }
+        }
+    ],
+    "SQRT": [
+        {
+            "category": "Numeric Functions",
+            "documentation": "Calculates the square root of the input number.",
+            "label": "SQRT(num)",
+            "parameters": [
+                {
+                    "documentation": "Numeric input value.",
+                    "label": "num",
+                    "type": "number"
+                }
+            ],
+            "related_functions": [
+                "ABS",
+                "CEILING",
+                "FLOOR",
+                "ROUND",
+                "TRUNC"
+            ],
+            "return_type": "FLOAT",
+            "returns": {
+                "documentation": "Returns the computed result as `FLOAT`.",
+                "type": "FLOAT"
+            }
+        }
+    ],
+    "STDDEV": [
+        {
+            "category": "Aggregate Functions",
+            "documentation": "Computes the population standard deviation of the input values. Population standard deviation (N denominator, not N-1/sample). Ignores nulls. DECIMAL inputs must be CAST to DOUBLE first.",
+            "label": "STDDEV(expr)",
+            "parameters": [
+                {
+                    "label": "expr"
+                }
+            ],
+            "related_functions": [],
+            "return_type": null,
+            "returns": null
+        },
+        {
+            "category": "Aggregate Functions",
+            "documentation": "Computes the population standard deviation of the input values. Population standard deviation (N denominator, not N-1/sample). Ignores nulls. DECIMAL inputs must be CAST to DOUBLE first.",
+            "label": "STDDEV(DISTINCT expr)",
+            "parameters": [
+                {
+                    "label": "DISTINCT expr"
+                }
+            ],
+            "related_functions": [],
+            "return_type": null,
+            "returns": null
+        }
+    ],
+    "STDDEV_POP": [
+        {
+            "category": "Aggregate Functions",
+            "documentation": "Computes the population standard deviation of the input values. Population standard deviation (N denominator). Identical to STDDEV \u2014 an alternate SQL spelling of the same function. Ignores nulls. DECIMAL inputs must be CAST to DOUBLE first.",
+            "label": "STDDEV_POP(expr)",
+            "parameters": [
+                {
+                    "label": "expr"
+                }
+            ],
+            "related_functions": [],
+            "return_type": null,
+            "returns": null
+        },
+        {
+            "category": "Aggregate Functions",
+            "documentation": "Computes the population standard deviation of the input values. Population standard deviation (N denominator). Identical to STDDEV \u2014 an alternate SQL spelling of the same function. Ignores nulls. DECIMAL inputs must be CAST to DOUBLE first.",
+            "label": "STDDEV_POP(DISTINCT expr)",
+            "parameters": [
+                {
+                    "label": "DISTINCT expr"
+                }
+            ],
+            "related_functions": [],
+            "return_type": null,
+            "returns": null
+        }
+    ],
+    "STDDEV_SAMP": [
+        {
+            "category": "Aggregate Functions",
+            "documentation": "Computes the sample standard deviation of the input values. Sample standard deviation (N-1 denominator, Bessel's correction). Ignores nulls. NULL for a group with fewer than 2 non-null values (N-1 == 0 is undefined). DECIMAL inputs must be CAST to DOUBLE first.",
+            "label": "STDDEV_SAMP(expr)",
+            "parameters": [
+                {
+                    "label": "expr"
+                }
+            ],
+            "related_functions": [],
+            "return_type": null,
+            "returns": null
+        },
+        {
+            "category": "Aggregate Functions",
+            "documentation": "Computes the sample standard deviation of the input values. Sample standard deviation (N-1 denominator, Bessel's correction). Ignores nulls. NULL for a group with fewer than 2 non-null values (N-1 == 0 is undefined). DECIMAL inputs must be CAST to DOUBLE first.",
+            "label": "STDDEV_SAMP(DISTINCT expr)",
+            "parameters": [
+                {
+                    "label": "DISTINCT expr"
+                }
+            ],
+            "related_functions": [],
+            "return_type": null,
+            "returns": null
+        }
+    ],
+    "SUBSTRING": [
+        {
+            "category": "String Functions",
+            "documentation": "Extracts a substring starting at the specified position with optional length.",
+            "label": "SUBSTRING(str FROM start)",
+            "parameters": [
+                {
+                    "documentation": "String input value.",
+                    "label": "string",
+                    "type": "varchar"
+                },
+                {
+                    "documentation": "Integer input value.",
+                    "label": "from_pos",
+                    "type": "integer"
+                }
+            ],
+            "related_functions": [
+                "LEFT",
+                "RIGHT",
+                "POSITION",
+                "LENGTH",
+                "UPPER"
+            ],
+            "return_type": "same as `string`",
+            "returns": {
+                "documentation": "Returns a value with the same type as `string`.",
+                "type": "same as `string`"
+            }
+        },
+        {
+            "category": "String Functions",
+            "documentation": "Extracts a substring starting at the specified position with optional length.",
+            "label": "SUBSTRING(str FROM start FOR length)",
+            "parameters": [
+                {
+                    "documentation": "String input value.",
+                    "label": "string",
+                    "type": "varchar"
+                },
+                {
+                    "documentation": "Integer input value.",
+                    "label": "from_pos",
+                    "type": "integer"
+                },
+                {
+                    "documentation": "Integer input value.",
+                    "label": "count",
+                    "type": "integer"
+                }
+            ],
+            "related_functions": [
+                "LEFT",
+                "RIGHT",
+                "POSITION",
+                "LENGTH",
+                "UPPER"
+            ],
+            "return_type": "same as `string`",
+            "returns": {
+                "documentation": "Returns a value with the same type as `string`.",
+                "type": "same as `string`"
+            }
+        }
+    ],
+    "SUM": [
+        {
+            "category": "Aggregate Functions",
+            "documentation": "Sums the input values. Nulls are ignored; non-null values are accumulated.",
+            "label": "SUM(expr)",
+            "parameters": [
+                {
+                    "label": "expr"
+                }
+            ],
+            "related_functions": [],
+            "return_type": null,
+            "returns": null
+        },
+        {
+            "category": "Aggregate Functions",
+            "documentation": "Sums the input values. Nulls are ignored; non-null values are accumulated.",
+            "label": "SUM(DISTINCT expr)",
+            "parameters": [
+                {
+                    "label": "DISTINCT expr"
+                }
+            ],
+            "related_functions": [],
+            "return_type": null,
+            "returns": null
+        }
+    ],
+    "TIMEDIFF": [
+        {
+            "category": "Date & Time Functions",
+            "documentation": "Difference between two times.",
+            "label": "TIMEDIFF(time1, time2)",
+            "parameters": [
+                {
+                    "documentation": "First date or timestamp value.",
+                    "label": "time1",
+                    "type": "temporal"
+                },
+                {
+                    "documentation": "Second date or timestamp value.",
+                    "label": "time2",
+                    "type": "temporal"
+                }
+            ],
+            "related_functions": [
+                "CURRENT_DATE",
+                "CURRENT_TIME",
+                "CURRENT_TIMESTAMP",
+                "DATE",
+                "EXTRACT"
+            ],
+            "return_type": "INTEGER",
+            "returns": {
+                "documentation": "Returns the computed result as `INTEGER`.",
+                "type": "INTEGER"
+            }
+        }
+    ],
+    "TIME_BUCKET": [
+        {
+            "category": "Date & Time Functions",
+            "documentation": "Bucket date into fixed-width intervals.",
+            "label": "TIME_BUCKET(magnitude, units, date)",
+            "parameters": [
+                {
+                    "documentation": "Bucket width for each interval.",
+                    "label": "magnitude",
+                    "type": "number"
+                },
+                {
+                    "documentation": "Unit for the bucket width, such as `minute`, `hour`, or `day`. Must be a constant expression.",
+                    "label": "units",
+                    "type": "varchar"
+                },
+                {
+                    "documentation": "Date or timestamp value to evaluate.",
+                    "label": "date",
+                    "type": "temporal"
+                }
+            ],
+            "related_functions": [
+                "TRUNC",
+                "EXTRACT",
+                "DATEDIFF",
+                "CURRENT_DATE",
+                "CURRENT_TIME"
+            ],
+            "return_type": "TIMESTAMP[US]",
+            "returns": {
+                "documentation": "Returns the computed result as `TIMESTAMP[US]`.",
+                "type": "TIMESTAMP[US]"
+            }
+        }
+    ],
+    "TO_ASCII": [
+        {
+            "category": "String Functions",
+            "documentation": "Converts the first character of a string to its integer codepoint.",
+            "label": "TO_ASCII(string)",
+            "parameters": [
+                {
+                    "documentation": "String input value.",
+                    "label": "string",
+                    "type": "varchar"
+                }
+            ],
+            "related_functions": [
+                "LENGTH",
+                "UPPER",
+                "LOWER",
+                "INITCAP",
+                "TRIM"
+            ],
+            "return_type": "INTEGER",
+            "returns": {
+                "documentation": "Returns the computed result as `INTEGER`.",
+                "type": "INTEGER"
+            }
+        }
+    ],
+    "TO_CHAR": [
+        {
+            "category": "String Functions",
+            "documentation": "Converts an integer codepoint to its corresponding character.",
+            "label": "TO_CHAR(num)",
+            "parameters": [
+                {
+                    "documentation": "A Unicode codepoint in 0..1114111 (U+10FFFF). The surrogate range 55296..57343 (U+D800..U+DFFF) is excluded as well \u2014 those are not Unicode scalar values.",
+                    "label": "num",
+                    "type": "integer"
+                }
+            ],
+            "related_functions": [
+                "LENGTH",
+                "UPPER",
+                "LOWER",
+                "INITCAP",
+                "TRIM"
+            ],
+            "return_type": "VARCHAR",
+            "returns": {
+                "documentation": "Returns the computed result as `VARCHAR`.",
+                "type": "VARCHAR"
+            }
+        }
+    ],
+    "TRIM": [
+        {
+            "category": "String Functions",
+            "documentation": "Removes leading and trailing whitespace from string.",
+            "label": "TRIM([BOTH|LEADING|TRAILING] chars FROM str)",
+            "parameters": [
+                {
+                    "documentation": "String input value.",
+                    "label": "string",
+                    "type": "varchar"
+                },
+                {
+                    "documentation": "The SET of characters to strip, not a substring to match: `TRIM(BOTH 'ab' FROM 'baXab')` is `X`. Must be constant. Omitted, ASCII whitespace is stripped. Over an NVARCHAR operand the set is matched by codepoint, so a multibyte character can never be split. Must be a constant expression. Optional.",
+                    "label": "characters",
+                    "type": "varchar"
+                }
+            ],
+            "related_functions": [
+                "LTRIM",
+                "RTRIM",
+                "REPLACE",
+                "LENGTH",
+                "UPPER"
+            ],
+            "return_type": "same as `string`",
+            "returns": {
+                "documentation": "Returns a value with the same type as `string`.",
+                "type": "same as `string`"
+            }
+        }
+    ],
+    "TRUNC": [
+        {
+            "category": "Numeric Functions",
+            "documentation": "Truncates a numeric value toward zero at the requested scale.",
+            "label": "TRUNC(num, [scale...])",
+            "parameters": [
+                {
+                    "documentation": "Numeric value to truncate.",
+                    "label": "num",
+                    "type": "number"
+                },
+                {
+                    "documentation": "Decimal scale to keep before truncating toward zero. Optional. Can be repeated.",
+                    "label": "scale",
+                    "type": "integer"
+                }
+            ],
+            "related_functions": [
+                "ROUND",
+                "CEILING",
+                "FLOOR",
+                "ABS",
+                "SIGN"
+            ],
+            "return_type": "FLOAT",
+            "returns": {
+                "documentation": "Returns the computed result as `FLOAT`.",
+                "type": "FLOAT"
+            }
+        },
+        {
+            "category": "Date & Time Functions",
+            "documentation": "Truncates a temporal value to the start of the specified unit.",
+            "label": "TRUNC(value, unit)",
+            "parameters": [
+                {
+                    "documentation": "Date or timestamp value to truncate.",
+                    "label": "value",
+                    "type": "temporal"
+                },
+                {
+                    "documentation": "Granularity to truncate to, such as `day`, `month`, or `year`. Must be a constant expression.",
+                    "label": "unit",
+                    "type": "varchar"
+                }
+            ],
+            "related_functions": [
+                "EXTRACT",
+                "TIME_BUCKET",
+                "DATEDIFF",
+                "CURRENT_DATE",
+                "CURRENT_TIME"
+            ],
+            "return_type": "TIMESTAMP[US]",
+            "returns": {
+                "documentation": "Returns the computed result as `TIMESTAMP[US]`.",
+                "type": "TIMESTAMP[US]"
+            }
+        },
+        {
+            "category": "Date & Time Functions",
+            "documentation": "Truncates a temporal value to the start of the specified unit.",
+            "label": "TRUNC(value, unit)",
+            "parameters": [
+                {
+                    "documentation": "Date or timestamp value to truncate.",
+                    "label": "value",
+                    "type": "temporal"
+                },
+                {
+                    "documentation": "Granularity to truncate to, such as `day`, `month`, or `year`. Must be a constant expression.",
+                    "label": "unit",
+                    "type": "varchar"
+                }
+            ],
+            "related_functions": [
+                "EXTRACT",
+                "TIME_BUCKET",
+                "DATEDIFF",
+                "CURRENT_DATE",
+                "CURRENT_TIME"
+            ],
+            "return_type": "TIMESTAMP[US]",
+            "returns": {
+                "documentation": "Returns the computed result as `TIMESTAMP[US]`.",
+                "type": "TIMESTAMP[US]"
+            }
+        }
+    ],
+    "UNIXTIME": [
+        {
+            "category": "Date & Time Functions",
+            "documentation": "Converts a DATE or TIMESTAMP to whole Unix epoch seconds as an INTEGER; sub-second detail is discarded. With no argument, gives the epoch seconds at which the query's connection was opened - the same value as UNIXTIME(NOW()).",
+            "label": "UNIXTIME(date)",
+            "parameters": [
+                {
+                    "documentation": "Date or timestamp value to evaluate.",
+                    "label": "date",
+                    "type": "temporal"
+                }
+            ],
+            "related_functions": [
+                "CURRENT_DATE",
+                "CURRENT_TIME",
+                "CURRENT_TIMESTAMP",
+                "DATE",
+                "EXTRACT"
+            ],
+            "return_type": "INTEGER",
+            "returns": {
+                "documentation": "Returns the computed result as `INTEGER`.",
+                "type": "INTEGER"
+            }
+        },
+        {
+            "category": "Date & Time Functions",
+            "documentation": "Converts a DATE or TIMESTAMP to whole Unix epoch seconds as an INTEGER; sub-second detail is discarded. With no argument, gives the epoch seconds at which the query's connection was opened - the same value as UNIXTIME(NOW()).",
+            "label": "UNIXTIME()",
+            "parameters": [],
+            "related_functions": [
+                "CURRENT_DATE",
+                "CURRENT_TIME",
+                "CURRENT_TIMESTAMP",
+                "DATE",
+                "EXTRACT"
+            ],
+            "return_type": "INTEGER",
+            "returns": {
+                "documentation": "Returns the computed result as `INTEGER`.",
+                "type": "INTEGER"
+            }
+        }
+    ],
+    "UPPER": [
+        {
+            "category": "String Functions",
+            "documentation": "Convert string to uppercase.",
+            "label": "UPPER(str)",
+            "parameters": [
+                {
+                    "documentation": "Input string value.",
+                    "label": "str",
+                    "type": "varchar"
+                }
+            ],
+            "related_functions": [
+                "LOWER",
+                "INITCAP",
+                "LENGTH",
+                "TRIM",
+                "LTRIM"
+            ],
+            "return_type": "same as `str`",
+            "returns": {
+                "documentation": "Returns a value with the same type as `str`.",
+                "type": "same as `str`"
+            }
+        }
+    ],
+    "USER": [
+        {
+            "category": "Utility Functions",
+            "documentation": "Current user name.",
+            "label": "USER()",
+            "parameters": [],
+            "related_functions": [
+                "COALESCE",
+                "IFNULL",
+                "IFNOTNULL",
+                "NULLIF",
+                "IIF"
+            ],
+            "return_type": "VARCHAR",
+            "returns": {
+                "documentation": "Returns the computed result as `VARCHAR`.",
+                "type": "VARCHAR"
+            }
+        }
+    ],
+    "UTC_TIMESTAMP": [
+        {
+            "category": "Misc",
+            "documentation": "Current UTC timestamp.",
+            "label": "UTC_TIMESTAMP()",
+            "parameters": [],
+            "related_functions": [],
+            "return_type": "TIMESTAMP[US]",
+            "returns": {
+                "documentation": "Returns the computed result as `TIMESTAMP[US]`.",
+                "type": "TIMESTAMP[US]"
+            }
+        }
+    ],
+    "VAR_POP": [
+        {
+            "category": "Aggregate Functions",
+            "documentation": "Computes the population variance of the input values. Population variance (N denominator) \u2014 STDDEV_POP without the final square root. Ignores nulls. DECIMAL inputs must be CAST to DOUBLE first.",
+            "label": "VAR_POP(expr)",
+            "parameters": [
+                {
+                    "label": "expr"
+                }
+            ],
+            "related_functions": [],
+            "return_type": null,
+            "returns": null
+        },
+        {
+            "category": "Aggregate Functions",
+            "documentation": "Computes the population variance of the input values. Population variance (N denominator) \u2014 STDDEV_POP without the final square root. Ignores nulls. DECIMAL inputs must be CAST to DOUBLE first.",
+            "label": "VAR_POP(DISTINCT expr)",
+            "parameters": [
+                {
+                    "label": "DISTINCT expr"
+                }
+            ],
+            "related_functions": [],
+            "return_type": null,
+            "returns": null
+        }
+    ],
+    "VAR_SAMP": [
+        {
+            "category": "Aggregate Functions",
+            "documentation": "Computes the sample variance of the input values. Sample variance (N-1 denominator, Bessel's correction) \u2014 STDDEV_SAMP without the final square root. Ignores nulls. NULL for a group with fewer than 2 non-null values. DECIMAL inputs must be CAST to DOUBLE first.",
+            "label": "VAR_SAMP(expr)",
+            "parameters": [
+                {
+                    "label": "expr"
+                }
+            ],
+            "related_functions": [],
+            "return_type": null,
+            "returns": null
+        },
+        {
+            "category": "Aggregate Functions",
+            "documentation": "Computes the sample variance of the input values. Sample variance (N-1 denominator, Bessel's correction) \u2014 STDDEV_SAMP without the final square root. Ignores nulls. NULL for a group with fewer than 2 non-null values. DECIMAL inputs must be CAST to DOUBLE first.",
+            "label": "VAR_SAMP(DISTINCT expr)",
+            "parameters": [
+                {
+                    "label": "DISTINCT expr"
+                }
+            ],
+            "related_functions": [],
+            "return_type": null,
+            "returns": null
+        }
+    ]
+}

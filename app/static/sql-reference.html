@@ -1,0 +1,529 @@
+<style>
+    *,
+    *::before,
+    *::after {
+        box-sizing: border-box;
+    }
+    body,
+    div {
+        font-family: "IBM Plex Sans", sans-serif;
+        color: #3d4a4e;
+        font-size: 14px;
+        line-height: 1.6;
+    }
+    .ref-root {
+        padding: 8px;
+    }
+    h1 {
+        font-size: 1.125rem;
+        font-weight: 700;
+        color: #1f2e61;
+        margin: 0 0 4px;
+    }
+    h2 {
+        font-size: 1rem;
+        font-weight: 600;
+        color: #1f2e61;
+        margin: 1.5rem 0 0.5rem;
+    }
+    h3 {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: #1f2e61;
+        margin: 1rem 0 0.25rem;
+        padding-bottom: 0.25rem;
+        border-bottom: 1px solid #d9e2e8;
+    }
+    p {
+        margin-bottom: 0.75rem;
+    }
+    a {
+        color: #07797c;
+        font-weight: 600;
+        text-decoration: none;
+    }
+    a:hover {
+        text-decoration: underline;
+    }
+    code {
+        font-family: "JetBrains Mono", monospace;
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: #07797c;
+        background: #f3fbfa;
+        padding: 1px 4px;
+        border-radius: 3px;
+    }
+    .function-item {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        padding: 4px 0;
+        border-bottom: 1px solid rgba(61, 74, 78, 0.06);
+    }
+    .function-item span {
+        font-size: 0.75rem;
+        color: #5f6b78;
+    }
+    .function-category {
+        margin-bottom: 1.5rem;
+    }
+    .function-list {
+        display: flex;
+        flex-direction: column;
+    }
+    .quick-nav {
+        display: flex;
+        gap: 0.75rem;
+        margin-bottom: 1.5rem;
+    }
+    .search-box {
+        width: 100%;
+        padding: 0.5rem 0.75rem;
+        font-size: 0.8rem;
+        border: 1px solid #d9e2e8;
+        border-radius: 8px;
+        color: #3d4a4e;
+        background: #fff;
+        font-family: inherit;
+        margin-bottom: 1.5rem;
+        caret-color: #3d4a4e;
+    }
+    .search-box:focus {
+        outline: 2px solid #07797c;
+        outline-offset: 1px;
+    }
+    .loading-text {
+        font-size: 0.8rem;
+        color: #5f6b78;
+    }
+    .error-text {
+        font-size: 0.8rem;
+        color: #dc2626;
+    }
+    .statement-section {
+        margin-bottom: 2rem;
+    }
+</style>
+<div class="ref-root">
+    <h1>Opteryx SQL</h1>
+    <p>Mostly ANSI-compliant SQL with analytical extensions.</p>
+
+    <div class="quick-nav">
+        <a href="#statement-support">Statements</a>
+        <a href="#function-reference">Functions</a>
+    </div>
+
+    <div id="statement-support" class="statement-section">
+        <h2>Statement Support</h2>
+        <div>
+            <div class="function-item">
+                <code>SELECT</code>
+                <span>→ SELECT, SELECT DISTINCT, SELECT DISTINCT ON</span>
+            </div>
+            <div class="function-item">
+                <code>WHERE</code>
+                <span>→ Filter rows based on conditions</span>
+            </div>
+            <div class="function-item">
+                <code>TIMESTAMP AS OF</code>
+                <span
+                    >→ Time travel queries (table version as of given
+                    timestamp)</span
+                >
+            </div>
+            <div class="function-item">
+                <code>VERSION AS OF</code>
+                <span
+                    >→ Time travel by snapshot id, or VERSION AS OF PREVIOUS
+                    for the version before the current one</span
+                >
+            </div>
+            <div class="function-item">
+                <code>JOIN</code>
+                <span>→ INNER, LEFT, RIGHT, CROSS, LEFT SEMI, LEFT ANTI</span>
+            </div>
+            <div class="function-item">
+                <code>GROUP BY</code> <span>→ Group rows by columns</span>
+            </div>
+            <div class="function-item">
+                <code>HAVING</code> <span>→ Filter grouped results</span>
+            </div>
+            <div class="function-item">
+                <code>ORDER BY</code> <span>→ ORDER BY column ASC|DESC</span>
+            </div>
+            <div class="function-item">
+                <code>LIMIT</code> <span>→ Limit number of rows returned</span>
+            </div>
+            <div class="function-item">
+                <code>OFFSET</code> <span>→ Skip specified number of rows</span>
+            </div>
+            <div class="function-item">
+                <code>UNION</code>
+                <span>→ UNION, UNION ALL to combine query results</span>
+            </div>
+            <div class="function-item">
+                <code>CLONE</code>
+                <span
+                    >→ CREATE TABLE target CLONE source, or CREATE COLLECTION
+                    target CLONE source — fork a dataset without copying its
+                    data</span
+                >
+            </div>
+            <div class="function-item">
+                <code>RESYNC</code>
+                <span
+                    >→ ALTER TABLE fork RESYNC [FORCE] — bring a fork back up to
+                    date with what it was cloned from</span
+                >
+            </div>
+            <div class="function-item">
+                <code>DETACH</code>
+                <span
+                    >→ ALTER TABLE fork DETACH — copy what a fork borrowed and
+                    end the relationship</span
+                >
+            </div>
+            <div class="function-item">
+                <code>CREATE SECRET</code>
+                <span
+                    >→ CREATE [OR REPLACE] SECRET name IN workspace (TYPE
+                    'gcs_service_account' | 'aws_access_key' | 'http_endpoint',
+                    KEY 'value', SCOPE 'gs://bucket/prefix/', …) — store a
+                    write-only credential. Inline values are lifted out before
+                    the statement is stored; history shows
+                    <code>:redacted_key</code>. Needs owner on the whole
+                    workspace</span
+                >
+            </div>
+            <div class="function-item">
+                <code>DROP SECRET</code>
+                <span
+                    >→ DROP SECRET [IF EXISTS] name IN workspace — stop using a
+                    credential (also revoke it at its source if it leaked)</span
+                >
+            </div>
+            <div class="function-item">
+                <code>SHOW SECRETS</code>
+                <span
+                    >→ SHOW SECRETS IN workspace, or SELECT * FROM
+                    workspace.information_schema.secrets — name, type, scope,
+                    created/updated by and at, last used, use count. Never the
+                    value</span
+                >
+            </div>
+            <div class="function-item">
+                <code>credentials =&gt;</code>
+                <span
+                    >→ READ_PARQUET / READ_JSONL / READ_CSV('gs://bucket/prefix/*.parquet',
+                    credentials =&gt; 'workspace.secret') — read a private bucket
+                    with a stored secret; globs work, every file must be under
+                    its SCOPE.
+                    <a
+                        href="https://docs.opteryx.app/docs/reference/sql/advanced/adv-secret-management"
+                        target="_blank"
+                        rel="noopener"
+                        >Secrets docs</a
+                    ></span
+                >
+            </div>
+        </div>
+    </div>
+
+    <div id="function-reference">
+        <h2>Functions</h2>
+
+        <div>
+            <input
+                type="text"
+                id="reference-search"
+                placeholder="Search functions"
+                class="search-box"
+            />
+        </div>
+
+        <!-- Function categories will be populated dynamically from the
+         JSON signature file at runtime.  This keeps the reference in sync
+         with whatever functions are shipped in the engine. -->
+        <div id="function-categories">
+            <p class="loading-text">Loading functions…</p>
+        </div>
+        <noscript>
+            <p class="error-text">
+                JavaScript is required to display the function reference. Open
+                this page through the Opteryx UI or enable scripting in your
+                browser.
+            </p>
+        </noscript>
+
+        <script>
+            // build a simple categorization map; only names appearing in the JSON
+            // will be rendered.  Any functions omitted from the JSON automatically
+            // disappear from the page, and newly-added ones will show up without
+            // editing this file.
+            async function populateFunctionReference() {
+                try {
+                    // mirror sql_ide.js logic: attempt several candidate URLs so the
+                    // reference can load whether the site is served with or without a
+                    // leading slash or under a subdirectory.  log each attempt for
+                    // debugging since the user mentioned no request shows up in the
+                    // network tab.
+                    async function loadSignatures() {
+                        const candidates = [
+                            "/js/sql_function_signatures_v2.json",
+                            "/js/sql_function_signatures.json",
+                            "js/sql_function_signatures_v2.json",
+                        ];
+                        for (const p of candidates) {
+                            try {
+                                console.log(
+                                    "sql-reference: trying signature file",
+                                    p,
+                                );
+                                const r = await fetch(p);
+                                if (!r.ok)
+                                    throw new Error(`status ${r.status}`);
+                                const j = await r.json();
+                                console.log(
+                                    "sql-reference: loaded signatures from",
+                                    p,
+                                );
+                                return j;
+                            } catch (e) {
+                                console.debug(
+                                    "sql-reference: fetch failed for",
+                                    p,
+                                    e,
+                                );
+                            }
+                        }
+                        throw new Error("could not fetch any signature file");
+                    }
+
+                    const signatures = await loadSignatures();
+
+                    // Category grouping is derived from the catalog itself: every overload in
+                    // sql_function_signatures_v2.json carries the `category` that opteryx-core
+                    // assigned it. This was a ~160-line hardcoded name list, and it had drifted
+                    // in both directions — naming 12 functions the engine no longer has (which
+                    // silently rendered nothing) while missing 5 it does (IP_TRUNC,
+                    // OCTET_LENGTH, TO_ASCII, TO_CHAR, UTC_TIMESTAMP), which fell through to
+                    // the "Other Functions" bucket. Nothing here is hand-maintained now:
+                    // `make sql-signatures` regenerates the source it reads.
+                    //
+                    // Only the DISPLAY ORDER is declared here — a presentation choice, not
+                    // catalog data. A category the catalog gains later still renders, sorted,
+                    // after these.
+                    const CATEGORY_ORDER = [
+                        "Conversion Functions",
+                        "Date & Time Functions",
+                        "Numeric Functions",
+                        "String Functions",
+                        "Array Functions",
+                        "Struct/JSON Functions",
+                        "Aggregate Functions",
+                        "Window Functions",
+                        "Hash & Encoding Functions",
+                        "Vector / Embedding Functions",
+                        "Utility Functions",
+                        "Table Functions",
+                    ];
+
+                    const byCategory = new Map();
+                    for (const [name, sigs] of Object.entries(signatures)) {
+                        for (const sig of sigs) {
+                            const cat = sig.category || "Other Functions";
+                            if (!byCategory.has(cat)) byCategory.set(cat, new Set());
+                            byCategory.get(cat).add(name);
+                        }
+                    }
+
+                    const categoryMap = Object.fromEntries(
+                        [
+                            ...CATEGORY_ORDER.filter((c) => byCategory.has(c)),
+                            ...[...byCategory.keys()]
+                                .filter((c) => !CATEGORY_ORDER.includes(c))
+                                .sort(),
+                        ].map((c) => [c, [...byCategory.get(c)].sort()]),
+                    );
+
+                    const container = document.getElementById(
+                        "function-categories",
+                    );
+                    container.innerHTML = "";
+
+                    const usedNames = new Set();
+                    for (const [title, names] of Object.entries(categoryMap)) {
+                        const catDiv = document.createElement("div");
+                        catDiv.className = "function-category";
+                        const h3 = document.createElement("h3");
+                        h3.className = "";
+                        h3.textContent = title;
+                        catDiv.appendChild(h3);
+                        const list = document.createElement("div");
+                        list.className = "function-list";
+
+                        names.forEach((name) => {
+                            const key = name.toUpperCase();
+                            usedNames.add(key);
+                            const sigs = signatures[key];
+                            if (!sigs) return;
+                            sigs.forEach((sig) => {
+                                const item = document.createElement("div");
+                                item.className = "function-item";
+                                item.innerHTML = `<code>${sig.label}</code> <span>→ ${sig.documentation}</span>`;
+                                list.appendChild(item);
+                            });
+                        });
+
+                        if (list.children.length > 0) {
+                            catDiv.appendChild(list);
+                            container.appendChild(catDiv);
+                        }
+                    }
+
+                    // anything not yet rendered goes into "Other Functions"
+                    const otherKeys = Object.keys(signatures).filter(
+                        (k) => !usedNames.has(k),
+                    );
+                    if (otherKeys.length) {
+                        const catDiv = document.createElement("div");
+                        catDiv.className = "function-category";
+                        const h3 = document.createElement("h3");
+                        h3.className = "";
+                        h3.textContent = "Other Functions";
+                        catDiv.appendChild(h3);
+                        const list = document.createElement("div");
+                        list.className = "function-list";
+                        otherKeys.sort().forEach((key) => {
+                            signatures[key].forEach((sig) => {
+                                const item = document.createElement("div");
+                                item.className = "function-item";
+                                item.innerHTML = `<code>${sig.label}</code> <span>→ ${sig.documentation}</span>`;
+                                list.appendChild(item);
+                            });
+                        });
+                        catDiv.appendChild(list);
+                        container.appendChild(catDiv);
+                    }
+                } catch (err) {
+                    console.error("failed to populate function reference", err);
+                    const container = document.getElementById(
+                        "function-categories",
+                    );
+                    if (container) {
+                        container.innerHTML = `<p class="error-text">Unable to load function list: ${err.message}</p>`;
+                    }
+                }
+            }
+            document.addEventListener(
+                "DOMContentLoaded",
+                populateFunctionReference,
+            );
+            // if the page has already loaded (e.g. when injected via AJAX), run
+            // immediately rather than waiting for a DOMContentLoaded event that
+            // already fired.
+            if (document.readyState !== "loading") {
+                populateFunctionReference();
+            }
+        </script>
+
+        <!-- dynamic categories inserted above; static lists removed to avoid duplication -->
+
+        <!-- Operators — rendered from /js/sql_operators.json, which is
+             generated from opteryx-core's catalogs by
+             scripts/generate_sql_operators.py (make sql-signatures). This list
+             used to be hand-written HTML and drifted: it was missing the IP
+             containment operators, the shifts, JSON extraction, subscripting
+             and the logical operators, and it advertised `~*`, which the
+             engine does not support. Add operators in core, not here. -->
+        <div id="operator-categories">
+            <p class="loading-text">Loading operators…</p>
+        </div>
+
+        <script>
+            async function populateOperatorReference() {
+                const container = document.getElementById(
+                    "operator-categories",
+                );
+                if (!container) return;
+                try {
+                    // Same candidate walk as the signature loader above, so the
+                    // page works served from the root or a subdirectory, and
+                    // the same ?v= cache stamp every runtime fetch uses.
+                    const version = window.__APP_VERSION || "0";
+                    const candidates = [
+                        "/js/sql_operators.json",
+                        "js/sql_operators.json",
+                    ];
+                    let operators = null;
+                    for (const path of candidates) {
+                        try {
+                            const response = await fetch(
+                                `${path}?v=${version}`,
+                            );
+                            if (!response.ok)
+                                throw new Error(`status ${response.status}`);
+                            operators = await response.json();
+                            break;
+                        } catch (e) {
+                            console.debug(
+                                "sql-reference: operator fetch failed for",
+                                path,
+                                e,
+                            );
+                        }
+                    }
+                    if (!operators)
+                        throw new Error("could not fetch the operator list");
+
+                    container.innerHTML = "";
+                    operators.categories.forEach((category) => {
+                        const catDiv = document.createElement("div");
+                        catDiv.className = "function-category";
+                        const h3 = document.createElement("h3");
+                        h3.textContent = category.title;
+                        catDiv.appendChild(h3);
+                        const list = document.createElement("div");
+                        list.className = "function-list";
+
+                        category.items.forEach((operator) => {
+                            const item = document.createElement("div");
+                            item.className = "function-item";
+                            // textContent, not innerHTML: these symbols are
+                            // `<`, `>`, `&`, `|` and friends — the one list on
+                            // this page that must never be parsed as markup.
+                            const code = document.createElement("code");
+                            code.textContent = operator.symbol;
+                            const text = document.createElement("span");
+                            const aliases = operator.aliases
+                                ? ` (also ${operator.aliases.join(", ")})`
+                                : "";
+                            text.textContent = `→ ${operator.name} — ${operator.description}${aliases}`;
+                            item.appendChild(code);
+                            item.appendChild(document.createTextNode(" "));
+                            item.appendChild(text);
+                            list.appendChild(item);
+                        });
+
+                        catDiv.appendChild(list);
+                        container.appendChild(catDiv);
+                    });
+                } catch (err) {
+                    console.error("failed to populate operator reference", err);
+                    container.innerHTML = `<p class="error-text">Unable to load operator list: ${err.message}</p>`;
+                }
+            }
+            document.addEventListener(
+                "DOMContentLoaded",
+                populateOperatorReference,
+            );
+            // Injected into the Studio's Learn drawer after DOMContentLoaded
+            // has already fired — same reason populateFunctionReference does
+            // this.
+            if (document.readyState !== "loading") {
+                populateOperatorReference();
+            }
+        </script>
+    </div>
+</div>

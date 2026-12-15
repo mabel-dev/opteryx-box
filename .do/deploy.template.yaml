@@ -1,0 +1,31 @@
+# The "Deploy to DigitalOcean" button reads this file. App Platform builds the
+# Dockerfile from this repository and runs it as one service.
+#
+# App Platform has no persistent disk: the job history and, unless
+# OPTERYX_SIGNING_KEY is set, the signing key are lost on every redeploy or
+# restart. The demo catalog is baked into the image, and a remote catalog
+# (OPTERYX_CATALOG_*) lives elsewhere, so neither is affected.
+spec:
+  name: opteryx-box
+  services:
+    - name: opteryx-box
+      git:
+        repo_clone_url: https://github.com/mabel-dev/opteryx-box.git
+        branch: main
+      dockerfile_path: Dockerfile
+      http_port: 8080
+      # ONE instance: job state is SQLite inside the container, so a submit and
+      # its poll must reach the same one.
+      instance_count: 1
+      instance_size_slug: apps-s-1vcpu-2gb
+      health_check:
+        http_path: /health
+      envs:
+        - key: OPTERYX_ADMIN_PASSWORD
+          type: SECRET
+          scope: RUN_TIME
+          value: ""
+        - key: OPTERYX_SIGNING_KEY
+          type: SECRET
+          scope: RUN_TIME
+          value: ""

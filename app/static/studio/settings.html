@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Settings &middot; Opteryx</title>
+    <link rel="icon" type="image/svg+xml" href="/img/favicon.svg" />
+    <link rel="stylesheet" href="/css/style.css" />
+    <link rel="stylesheet" href="/css/manage.css" />
+    <script src="/config.js"></script>
+    <style>
+      .wrap { max-width: 640px; margin: 0 auto; padding: 2rem 1.5rem; }
+      .row { display: flex; justify-content: space-between; align-items: center;
+             padding: .85rem 0; border-bottom: 1px solid var(--border, #e5e5e5); }
+      .row:last-of-type { border-bottom: 0; }
+      .key { font-size: .85rem; opacity: .75; }
+      .val { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+      .head { display: flex; justify-content: space-between; align-items: baseline; }
+      .note { font-size: .85rem; opacity: .7; margin: 1.5rem 0 0; line-height: 1.5; }
+      button { padding: .5rem .9rem; cursor: pointer; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="head">
+        <h1>Settings</h1>
+        <a href="/studio/index.html">Back to Studio</a>
+      </div>
+
+      <h2>Account</h2>
+      <div class="row"><span class="key">Signed in as</span>
+        <span class="val" id="identity">&hellip;</span></div>
+      <div class="row"><span class="key">Entitlements</span>
+        <span class="val" id="entitlements">&hellip;</span></div>
+
+      <h2>This deployment</h2>
+      <div class="row"><span class="key">Workspaces</span>
+        <span class="val" id="workspaces">&hellip;</span></div>
+      <div class="row"><span class="key">Version</span>
+        <span class="val" id="version">&hellip;</span></div>
+
+      <p class="note">
+        This is opteryx-box: a self-contained Opteryx in one container. It is
+        read-only and has a single identity, both set by environment variables
+        rather than editable here. There are no accounts, billing, service
+        accounts or access tokens to manage.
+      </p>
+
+      <p><button id="signout">Sign out</button></p>
+    </div>
+
+    <script>
+      (function () {
+        var token = localStorage.getItem("opteryx_auth_token");
+        function set(id, value) { document.getElementById(id).textContent = value; }
+
+        fetch("/me", { headers: { Authorization: "Bearer " + token } })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (me) {
+            if (!me) { window.location.href = "/login.html"; return; }
+            set("identity", me.sub || me.identity || "unknown");
+            set("entitlements", (me.entitlements || []).join(", ") || "none");
+          })
+          .catch(function () { set("identity", "unavailable"); });
+
+        fetch("/health")
+          .then(function (r) { return r.json(); })
+          .then(function (health) {
+            set("workspaces", (health.workspaces || [health.workspace]).join(", "));
+            set("version", health.version || "unknown");
+          })
+          .catch(function () { set("workspaces", "unavailable"); });
+
+        document.getElementById("signout").addEventListener("click", function () {
+          localStorage.removeItem("opteryx_auth_token");
+          localStorage.removeItem("opteryx_refresh_token");
+          window.location.href = "/login.html";
+        });
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,2027 @@
+{
+    "_generated_by": "scripts/generate_sql_language.py from opteryx-core/reference",
+    "keywords": [
+        "ADD",
+        "ALL",
+        "ALTER",
+        "ANALYZE",
+        "AS",
+        "ASC",
+        "AT",
+        "BY",
+        "CASE",
+        "CAST",
+        "CLONE",
+        "CLUSTER",
+        "COLLECTION",
+        "COLUMN",
+        "COLUMNS",
+        "COMMENT",
+        "CONSTRAINT",
+        "CREATE",
+        "CURRENT",
+        "CURRENT_USER",
+        "DATASET",
+        "DEFAULT",
+        "DELETE",
+        "DESC",
+        "DETACH",
+        "DISTINCT",
+        "DROP",
+        "EFFECTIVE",
+        "ELSE",
+        "END",
+        "ENFORCED",
+        "EXECUTE",
+        "EXPLAIN",
+        "FALSE",
+        "FIRST",
+        "FOR",
+        "FORCE",
+        "FOREIGN",
+        "FROM",
+        "GRANT",
+        "GRANTS",
+        "GROUP",
+        "HAVING",
+        "IF",
+        "INSERT",
+        "INTO",
+        "KEY",
+        "LAST",
+        "LIMIT",
+        "MANIFEST",
+        "MATCHED",
+        "MATERIALIZED",
+        "MERGE",
+        "MINIMUM",
+        "NULLS",
+        "OF",
+        "OFFSET",
+        "ON",
+        "OPTIMIZE",
+        "ORDER",
+        "OVER",
+        "PARTITION",
+        "PREVIOUS",
+        "QUALIFY",
+        "READER",
+        "RECURSIVE",
+        "REFERENCES",
+        "REFRESH",
+        "RENAME",
+        "RESUME",
+        "RESYNC",
+        "REVOKE",
+        "SCHEDULE",
+        "SECRET",
+        "SECRETS",
+        "SECURE",
+        "SELECT",
+        "SET",
+        "SHOW",
+        "SIGNAL",
+        "SNAPSHOTS",
+        "STATISTICS",
+        "SUSPEND",
+        "TABLE",
+        "TAG",
+        "TASK",
+        "THEN",
+        "TO",
+        "TOP",
+        "TRIGGER",
+        "TRIGGERS",
+        "TRUE",
+        "TRUNCATE",
+        "TYPE",
+        "UNION",
+        "UNNEST",
+        "UPDATE",
+        "USING",
+        "VALUES",
+        "VARIABLES",
+        "VIEW",
+        "WHEN",
+        "WHERE",
+        "WINDOW",
+        "WITH",
+        "WORKSPACE",
+        "WRITER",
+        "ZONE"
+    ],
+    "keywordPhrases": [
+        "ADD COLUMN",
+        "ADD COLUMN IF NOT EXISTS",
+        "ADD CONSTRAINT",
+        "ALTER COLUMN",
+        "ALTER MATERIALIZED VIEW",
+        "ALTER MATERIALIZED VIEW ... OWNER TO",
+        "ALTER MATERIALIZED VIEW ... SUSPEND / RESUME",
+        "ALTER TABLE",
+        "ALTER TABLE ... DETACH",
+        "ALTER TABLE ... RESYNC",
+        "ALTER TABLE IF EXISTS",
+        "ALTER TASK",
+        "ALTER TASK ... AS",
+        "ALTER TRIGGER",
+        "ALTER TRIGGER ... OWNER TO",
+        "ALTER TRIGGER ... SET MINIMUM INTERVAL TO",
+        "ALTER TRIGGER ... SUSPEND / RESUME",
+        "ALTER VIEW",
+        "ALTER WORKSPACE",
+        "ANALYZE TABLE",
+        "AS OF VERSION",
+        "AT TIME ZONE",
+        "CLUSTER BY",
+        "COMMENT ON",
+        "COMMENT ON TABLE",
+        "COMMENT ON VIEW",
+        "CREATE COLLECTION",
+        "CREATE COLLECTION ... CLONE",
+        "CREATE COLLECTION IF NOT EXISTS",
+        "CREATE MATERIALIZED VIEW",
+        "CREATE OR REPLACE MATERIALIZED VIEW",
+        "CREATE OR REPLACE SECRET",
+        "CREATE OR REPLACE SECRET IF NOT EXISTS",
+        "CREATE OR REPLACE TABLE",
+        "CREATE OR REPLACE TASK",
+        "CREATE OR REPLACE TASK IF NOT EXISTS",
+        "CREATE OR REPLACE TRIGGER",
+        "CREATE OR REPLACE TRIGGER IF NOT EXISTS",
+        "CREATE OR REPLACE VIEW",
+        "CREATE OR REPLACE VIEW IF NOT EXISTS",
+        "CREATE SECRET",
+        "CREATE SECRET IF NOT EXISTS",
+        "CREATE TABLE",
+        "CREATE TABLE ... CLONE",
+        "CREATE TABLE IF NOT EXISTS",
+        "CREATE TAG",
+        "CREATE TASK",
+        "CREATE TASK IF NOT EXISTS",
+        "CREATE TRIGGER",
+        "CREATE TRIGGER IF NOT EXISTS",
+        "CREATE VIEW",
+        "CREATE VIEW IF NOT EXISTS",
+        "DELETE FROM",
+        "DISTINCT ON",
+        "DROP COLLECTION",
+        "DROP COLLECTION IF EXISTS",
+        "DROP COLUMN",
+        "DROP COLUMN IF EXISTS",
+        "DROP CONSTRAINT",
+        "DROP CONSTRAINT IF EXISTS",
+        "DROP MATERIALIZED VIEW",
+        "DROP MATERIALIZED VIEW IF EXISTS",
+        "DROP SECRET",
+        "DROP SECRET IF EXISTS",
+        "DROP SECURE",
+        "DROP STATISTICS",
+        "DROP STATISTICS ON",
+        "DROP TABLE",
+        "DROP TABLE IF EXISTS",
+        "DROP TAG",
+        "DROP TASK",
+        "DROP TASK IF EXISTS",
+        "DROP TRIGGER",
+        "DROP TRIGGER IF EXISTS",
+        "DROP VIEW",
+        "DROP VIEW IF EXISTS",
+        "DROP WORKSPACE",
+        "DROP WORKSPACE IF EXISTS",
+        "EXPLAIN ANALYZE",
+        "FOR COLUMNS",
+        "FOREIGN KEY",
+        "FROM USER",
+        "GRANT READER",
+        "GROUP BY",
+        "GROUP BY ALL",
+        "IF EXISTS",
+        "INSERT INTO",
+        "MERGE INTO",
+        "NOT ENFORCED",
+        "NOT NULL",
+        "NOT NULL CONSTRAINT",
+        "NULLS FIRST",
+        "NULLS LAST",
+        "ON SCHEDULE",
+        "ON SIGNAL EXECUTE",
+        "ON SIGNAL OVER",
+        "OPTIMIZE TABLE",
+        "ORDER BY",
+        "OWNER ON COLLECTION",
+        "OWNER ON DATASET",
+        "OWNER ON WORKSPACE",
+        "OWNER TO",
+        "OWNER TO CURRENT_USER",
+        "PARTITION BY",
+        "REFRESH MATERIALIZED VIEW",
+        "RENAME COLUMN",
+        "RENAME TO",
+        "RESYNC FORCE",
+        "REVOKE READER",
+        "SELECT DISTINCT",
+        "SELECT TOP",
+        "SET MINIMUM INTERVAL TO",
+        "SET SECURE",
+        "SHOW ALL SNAPSHOTS FOR",
+        "SHOW COLUMNS",
+        "SHOW COLUMNS FROM",
+        "SHOW CREATE",
+        "SHOW CREATE MATERIALIZED VIEW",
+        "SHOW CREATE TABLE",
+        "SHOW CREATE TASK",
+        "SHOW CREATE TRIGGER",
+        "SHOW CREATE VIEW",
+        "SHOW EFFECTIVE GRANTS ON",
+        "SHOW EFFECTIVE GRANTS ON COLLECTION",
+        "SHOW EFFECTIVE GRANTS ON DATASET",
+        "SHOW EFFECTIVE GRANTS ON WORKSPACE",
+        "SHOW GRANTS",
+        "SHOW GRANTS ON",
+        "SHOW GRANTS ON COLLECTION",
+        "SHOW GRANTS ON DATASET",
+        "SHOW GRANTS ON WORKSPACE",
+        "SHOW MANIFEST FOR",
+        "SHOW SECRETS FROM",
+        "SHOW SECRETS IN",
+        "SHOW SNAPSHOTS FOR",
+        "SHOW TRIGGERS FOR",
+        "SHOW USER",
+        "SHOW VARIABLES",
+        "THEN DELETE",
+        "THEN DELETE WHEN NOT MATCHED AND",
+        "THEN DELETE WHEN NOT MATCHED THEN INSERT",
+        "THEN INSERT",
+        "THEN UPDATE SET",
+        "TIMESTAMP AS OF",
+        "TO USER",
+        "TRUNCATE TABLE",
+        "TRUNCATE TABLE IF EXISTS",
+        "UNION ALL",
+        "VERSION AS OF",
+        "VERSION AS OF PREVIOUS",
+        "WHEN MATCHED AND",
+        "WHEN MATCHED THEN DELETE",
+        "WHEN MATCHED THEN DELETE WHEN NOT MATCHED AND",
+        "WHEN MATCHED THEN DELETE WHEN NOT MATCHED THEN INSERT",
+        "WHEN MATCHED THEN UPDATE SET",
+        "WHEN NOT MATCHED AND",
+        "WHEN NOT MATCHED THEN INSERT",
+        "WITH RECURSIVE"
+    ],
+    "operators": [
+        "AND",
+        "ANY",
+        "BETWEEN",
+        "DIV",
+        "EXCEPT",
+        "EXISTS",
+        "ILIKE",
+        "IN",
+        "INTERSECT",
+        "IS",
+        "JOIN",
+        "LIKE",
+        "NOT",
+        "OR",
+        "RLIKE",
+        "SOME",
+        "XOR"
+    ],
+    "operatorPhrases": [
+        "CROSS JOIN",
+        "CROSS JOIN UNNEST",
+        "FULL JOIN",
+        "FULL OUTER JOIN",
+        "INNER JOIN",
+        "IS FALSE",
+        "IS JSON",
+        "IS JSON ARRAY",
+        "IS JSON OBJECT",
+        "IS JSON SCALAR",
+        "IS JSON VALUE",
+        "IS NOT FALSE",
+        "IS NOT JSON",
+        "IS NOT JSON ARRAY",
+        "IS NOT JSON OBJECT",
+        "IS NOT JSON SCALAR",
+        "IS NOT JSON VALUE",
+        "IS NOT NULL",
+        "IS NOT TRUE",
+        "IS NULL",
+        "IS TRUE",
+        "LEFT ANTI JOIN",
+        "LEFT JOIN",
+        "LEFT OUTER JOIN",
+        "LEFT SEMI JOIN",
+        "NATURAL JOIN",
+        "NOT BETWEEN",
+        "NOT EXISTS",
+        "NOT ILIKE",
+        "NOT IN",
+        "NOT LIKE",
+        "NOT RLIKE",
+        "RIGHT ANTI JOIN",
+        "RIGHT JOIN",
+        "RIGHT OUTER JOIN",
+        "RIGHT SEMI JOIN"
+    ],
+    "symbolOperators": [
+        "->>",
+        "<<=",
+        ">>=",
+        "@>>",
+        "!=",
+        "->",
+        "::",
+        "<<",
+        "<=",
+        "<>",
+        ">=",
+        ">>",
+        "@>",
+        "@?",
+        "||",
+        "%",
+        "&",
+        "*",
+        "+",
+        "-",
+        "/",
+        "<",
+        "=",
+        ">",
+        "^",
+        "|"
+    ],
+    "types": [
+        "ARRAY",
+        "BOOL",
+        "BOOLEAN",
+        "DATE",
+        "DECIMAL",
+        "FLOAT",
+        "FLOAT32",
+        "FLOAT64",
+        "INT16",
+        "INT32",
+        "INT64",
+        "INT8",
+        "INTEGER",
+        "INTERVAL",
+        "IPV4",
+        "NULL",
+        "NVARCHAR",
+        "TIME",
+        "TIMESTAMP",
+        "UINT16",
+        "UINT32",
+        "UINT64",
+        "UINT8",
+        "UUID",
+        "VARBINARY",
+        "VARCHAR",
+        "VARIANT"
+    ],
+    "functions": [
+        "ABS",
+        "ANY_VALUE",
+        "APPROX_COUNT_DISTINCT",
+        "APPROX_PERCENTILE",
+        "ARRAY_AGG",
+        "AVG",
+        "BASE64_DECODE",
+        "BASE64_ENCODE",
+        "BASE85_DECODE",
+        "BASE85_ENCODE",
+        "CEILING",
+        "CIDR_AGG",
+        "COALESCE",
+        "CONCAT",
+        "CONCAT_WS",
+        "CONNECTION_ID",
+        "CORR",
+        "COSINE_DISTANCE",
+        "COSINE_SIMILARITY",
+        "COUNT",
+        "COUNT_DISTINCT",
+        "CUME_DIST",
+        "CURRENT_DATE",
+        "CURRENT_TIME",
+        "CURRENT_TIMESTAMP",
+        "DATABASE",
+        "DATEDIFF",
+        "DENSE_RANK",
+        "E",
+        "EXTRACT",
+        "FIRST_VALUE",
+        "FLOOR",
+        "FORMAT_TIMESTAMP",
+        "FROM_UNIXTIME",
+        "GENERATE_SERIES",
+        "GREATEST",
+        "HASH",
+        "HEX_DECODE",
+        "HEX_ENCODE",
+        "HUMANIZE",
+        "IFNOTNULL",
+        "IFNULL",
+        "IIF",
+        "INITCAP",
+        "IP_TRUNC",
+        "JSONB_OBJECT_KEYS",
+        "LAG",
+        "LAST_VALUE",
+        "LEAD",
+        "LEAST",
+        "LEFT",
+        "LENGTH",
+        "LEVENSHTEIN",
+        "LOG",
+        "LOWER",
+        "LPAD",
+        "LTRIM",
+        "MATCH",
+        "MAX",
+        "MD5",
+        "MEDIAN",
+        "MIN",
+        "NORMAL",
+        "NTH_VALUE",
+        "NTILE",
+        "NULLIF",
+        "OCTET_LENGTH",
+        "PERCENTILE_CONT",
+        "PERCENT_RANK",
+        "PHI",
+        "PI",
+        "POSITION",
+        "POWER",
+        "RANDOM",
+        "RANDOM_STRING",
+        "RANK",
+        "REGEXP_REPLACE",
+        "REPLACE",
+        "REVERSE",
+        "RIGHT",
+        "ROUND",
+        "ROW_NUMBER",
+        "RPAD",
+        "RTRIM",
+        "SHA1",
+        "SHA224",
+        "SHA256",
+        "SHA384",
+        "SHA512",
+        "SIGN",
+        "SORT",
+        "SOUNDEX",
+        "SPLIT",
+        "SQRT",
+        "STDDEV",
+        "STDDEV_POP",
+        "STDDEV_SAMP",
+        "SUBSTRING",
+        "SUM",
+        "TIMEDIFF",
+        "TIME_BUCKET",
+        "TO_ASCII",
+        "TO_CHAR",
+        "TRIM",
+        "TRUNC",
+        "UNIXTIME",
+        "UPPER",
+        "USER",
+        "UTC_TIMESTAMP",
+        "VAR_POP",
+        "VAR_SAMP"
+    ],
+    "aggregates": [
+        "ANY_VALUE",
+        "APPROX_COUNT_DISTINCT",
+        "APPROX_PERCENTILE",
+        "ARRAY_AGG",
+        "AVG",
+        "CIDR_AGG",
+        "CORR",
+        "COUNT",
+        "COUNT_DISTINCT",
+        "MAX",
+        "MEDIAN",
+        "MIN",
+        "PERCENTILE_CONT",
+        "STDDEV",
+        "STDDEV_POP",
+        "STDDEV_SAMP",
+        "SUM",
+        "VAR_POP",
+        "VAR_SAMP"
+    ],
+    "systemVariables": [
+        "array_agg_memory_budget_bytes",
+        "billing_account",
+        "build",
+        "character_set_client",
+        "chunk_cache_admit",
+        "chunk_cache_budget_bytes",
+        "chunk_cache_memory_percent",
+        "chunk_cache_reserve_bytes",
+        "cidr_agg_emit_budget_bytes",
+        "cidr_agg_state_budget_bytes",
+        "default_storage_engine",
+        "disable_runtime_minmax_join_filter",
+        "disable_statistics_coverage",
+        "disable_topn_runtime_boundary",
+        "external_user",
+        "like_selectivity_decay",
+        "match_threshold",
+        "max_execution_time",
+        "max_sql_length",
+        "median_memory_budget_bytes",
+        "nprobe",
+        "result_retention_days",
+        "slab_pool_budget_bytes",
+        "slab_pool_prefault_bytes",
+        "spill_ceiling_bytes",
+        "spill_flush_bytes",
+        "sql_mode",
+        "sql_select_limit",
+        "system_time_zone",
+        "trace",
+        "user_entitlements",
+        "user_memberships",
+        "version",
+        "write_coalesce_rows"
+    ],
+    "completions": [
+        {
+            "label": "ADD",
+            "detail": "Keyword"
+        },
+        {
+            "label": "ADD COLUMN",
+            "detail": "Keyword"
+        },
+        {
+            "label": "ADD COLUMN IF NOT EXISTS",
+            "detail": "Keyword"
+        },
+        {
+            "label": "ADD CONSTRAINT",
+            "detail": "Keyword"
+        },
+        {
+            "label": "ALL",
+            "detail": "Keyword"
+        },
+        {
+            "label": "ALTER",
+            "detail": "Keyword"
+        },
+        {
+            "label": "ALTER COLUMN",
+            "detail": "Keyword"
+        },
+        {
+            "label": "ALTER MATERIALIZED VIEW",
+            "detail": "Keyword"
+        },
+        {
+            "label": "ALTER MATERIALIZED VIEW ... OWNER TO",
+            "detail": "Keyword"
+        },
+        {
+            "label": "ALTER MATERIALIZED VIEW ... SUSPEND / RESUME",
+            "detail": "Keyword"
+        },
+        {
+            "label": "ALTER TABLE",
+            "detail": "Keyword"
+        },
+        {
+            "label": "ALTER TABLE ... DETACH",
+            "detail": "Keyword"
+        },
+        {
+            "label": "ALTER TABLE ... RESYNC",
+            "detail": "Keyword"
+        },
+        {
+            "label": "ALTER TABLE IF EXISTS",
+            "detail": "Keyword"
+        },
+        {
+            "label": "ALTER TASK",
+            "detail": "Keyword"
+        },
+        {
+            "label": "ALTER TASK ... AS",
+            "detail": "Keyword"
+        },
+        {
+            "label": "ALTER TRIGGER",
+            "detail": "Keyword"
+        },
+        {
+            "label": "ALTER TRIGGER ... OWNER TO",
+            "detail": "Keyword"
+        },
+        {
+            "label": "ALTER TRIGGER ... SET MINIMUM INTERVAL TO",
+            "detail": "Keyword"
+        },
+        {
+            "label": "ALTER TRIGGER ... SUSPEND / RESUME",
+            "detail": "Keyword"
+        },
+        {
+            "label": "ALTER VIEW",
+            "detail": "Keyword"
+        },
+        {
+            "label": "ALTER WORKSPACE",
+            "detail": "Keyword"
+        },
+        {
+            "label": "ANALYZE TABLE",
+            "detail": "Keyword"
+        },
+        {
+            "label": "AS",
+            "detail": "Keyword"
+        },
+        {
+            "label": "AS OF VERSION",
+            "detail": "Keyword"
+        },
+        {
+            "label": "ASC",
+            "detail": "Keyword"
+        },
+        {
+            "label": "AT TIME ZONE",
+            "detail": "Keyword"
+        },
+        {
+            "label": "BY",
+            "detail": "Keyword"
+        },
+        {
+            "label": "CASE",
+            "detail": "Keyword"
+        },
+        {
+            "label": "CAST",
+            "detail": "Keyword"
+        },
+        {
+            "label": "CLONE",
+            "detail": "Keyword"
+        },
+        {
+            "label": "CLUSTER BY",
+            "detail": "Keyword"
+        },
+        {
+            "label": "COLLECTION",
+            "detail": "Keyword"
+        },
+        {
+            "label": "COLUMN",
+            "detail": "Keyword"
+        },
+        {
+            "label": "COLUMNS",
+            "detail": "Keyword"
+        },
+        {
+            "label": "COMMENT ON",
+            "detail": "Keyword"
+        },
+        {
+            "label": "COMMENT ON TABLE",
+            "detail": "Keyword"
+        },
+        {
+            "label": "COMMENT ON VIEW",
+            "detail": "Keyword"
+        },
+        {
+            "label": "CONSTRAINT",
+            "detail": "Keyword"
+        },
+        {
+            "label": "CREATE",
+            "detail": "Keyword"
+        },
+        {
+            "label": "CREATE COLLECTION",
+            "detail": "Keyword"
+        },
+        {
+            "label": "CREATE COLLECTION ... CLONE",
+            "detail": "Keyword"
+        },
+        {
+            "label": "CREATE COLLECTION IF NOT EXISTS",
+            "detail": "Keyword"
+        },
+        {
+            "label": "CREATE MATERIALIZED VIEW",
+            "detail": "Keyword"
+        },
+        {
+            "label": "CREATE OR REPLACE MATERIALIZED VIEW",
+            "detail": "Keyword"
+        },
+        {
+            "label": "CREATE OR REPLACE SECRET",
+            "detail": "Keyword"
+        },
+        {
+            "label": "CREATE OR REPLACE SECRET IF NOT EXISTS",
+            "detail": "Keyword"
+        },
+        {
+            "label": "CREATE OR REPLACE TABLE",
+            "detail": "Keyword"
+        },
+        {
+            "label": "CREATE OR REPLACE TASK",
+            "detail": "Keyword"
+        },
+        {
+            "label": "CREATE OR REPLACE TASK IF NOT EXISTS",
+            "detail": "Keyword"
+        },
+        {
+            "label": "CREATE OR REPLACE TRIGGER",
+            "detail": "Keyword"
+        },
+        {
+            "label": "CREATE OR REPLACE TRIGGER IF NOT EXISTS",
+            "detail": "Keyword"
+        },
+        {
+            "label": "CREATE OR REPLACE VIEW",
+            "detail": "Keyword"
+        },
+        {
+            "label": "CREATE OR REPLACE VIEW IF NOT EXISTS",
+            "detail": "Keyword"
+        },
+        {
+            "label": "CREATE SECRET",
+            "detail": "Keyword"
+        },
+        {
+            "label": "CREATE SECRET IF NOT EXISTS",
+            "detail": "Keyword"
+        },
+        {
+            "label": "CREATE TABLE",
+            "detail": "Keyword"
+        },
+        {
+            "label": "CREATE TABLE ... CLONE",
+            "detail": "Keyword"
+        },
+        {
+            "label": "CREATE TABLE IF NOT EXISTS",
+            "detail": "Keyword"
+        },
+        {
+            "label": "CREATE TAG",
+            "detail": "Keyword"
+        },
+        {
+            "label": "CREATE TASK",
+            "detail": "Keyword"
+        },
+        {
+            "label": "CREATE TASK IF NOT EXISTS",
+            "detail": "Keyword"
+        },
+        {
+            "label": "CREATE TRIGGER",
+            "detail": "Keyword"
+        },
+        {
+            "label": "CREATE TRIGGER IF NOT EXISTS",
+            "detail": "Keyword"
+        },
+        {
+            "label": "CREATE VIEW",
+            "detail": "Keyword"
+        },
+        {
+            "label": "CREATE VIEW IF NOT EXISTS",
+            "detail": "Keyword"
+        },
+        {
+            "label": "CURRENT",
+            "detail": "Keyword"
+        },
+        {
+            "label": "CURRENT_USER",
+            "detail": "Keyword"
+        },
+        {
+            "label": "DATASET",
+            "detail": "Keyword"
+        },
+        {
+            "label": "DEFAULT",
+            "detail": "Keyword"
+        },
+        {
+            "label": "DELETE",
+            "detail": "Keyword"
+        },
+        {
+            "label": "DELETE FROM",
+            "detail": "Keyword"
+        },
+        {
+            "label": "DESC",
+            "detail": "Keyword"
+        },
+        {
+            "label": "DETACH",
+            "detail": "Keyword"
+        },
+        {
+            "label": "DISTINCT",
+            "detail": "Keyword"
+        },
+        {
+            "label": "DISTINCT ON",
+            "detail": "Keyword"
+        },
+        {
+            "label": "DROP",
+            "detail": "Keyword"
+        },
+        {
+            "label": "DROP COLLECTION",
+            "detail": "Keyword"
+        },
+        {
+            "label": "DROP COLLECTION IF EXISTS",
+            "detail": "Keyword"
+        },
+        {
+            "label": "DROP COLUMN",
+            "detail": "Keyword"
+        },
+        {
+            "label": "DROP COLUMN IF EXISTS",
+            "detail": "Keyword"
+        },
+        {
+            "label": "DROP CONSTRAINT",
+            "detail": "Keyword"
+        },
+        {
+            "label": "DROP CONSTRAINT IF EXISTS",
+            "detail": "Keyword"
+        },
+        {
+            "label": "DROP MATERIALIZED VIEW",
+            "detail": "Keyword"
+        },
+        {
+            "label": "DROP MATERIALIZED VIEW IF EXISTS",
+            "detail": "Keyword"
+        },
+        {
+            "label": "DROP SECRET",
+            "detail": "Keyword"
+        },
+        {
+            "label": "DROP SECRET IF EXISTS",
+            "detail": "Keyword"
+        },
+        {
+            "label": "DROP SECURE",
+            "detail": "Keyword"
+        },
+        {
+            "label": "DROP STATISTICS",
+            "detail": "Keyword"
+        },
+        {
+            "label": "DROP STATISTICS ON",
+            "detail": "Keyword"
+        },
+        {
+            "label": "DROP TABLE",
+            "detail": "Keyword"
+        },
+        {
+            "label": "DROP TABLE IF EXISTS",
+            "detail": "Keyword"
+        },
+        {
+            "label": "DROP TAG",
+            "detail": "Keyword"
+        },
+        {
+            "label": "DROP TASK",
+            "detail": "Keyword"
+        },
+        {
+            "label": "DROP TASK IF EXISTS",
+            "detail": "Keyword"
+        },
+        {
+            "label": "DROP TRIGGER",
+            "detail": "Keyword"
+        },
+        {
+            "label": "DROP TRIGGER IF EXISTS",
+            "detail": "Keyword"
+        },
+        {
+            "label": "DROP VIEW",
+            "detail": "Keyword"
+        },
+        {
+            "label": "DROP VIEW IF EXISTS",
+            "detail": "Keyword"
+        },
+        {
+            "label": "DROP WORKSPACE",
+            "detail": "Keyword"
+        },
+        {
+            "label": "DROP WORKSPACE IF EXISTS",
+            "detail": "Keyword"
+        },
+        {
+            "label": "EFFECTIVE",
+            "detail": "Keyword"
+        },
+        {
+            "label": "ELSE",
+            "detail": "Keyword"
+        },
+        {
+            "label": "END",
+            "detail": "Keyword"
+        },
+        {
+            "label": "ENFORCED",
+            "detail": "Keyword"
+        },
+        {
+            "label": "EXECUTE",
+            "detail": "Keyword"
+        },
+        {
+            "label": "EXPLAIN",
+            "detail": "Keyword"
+        },
+        {
+            "label": "EXPLAIN ANALYZE",
+            "detail": "Keyword"
+        },
+        {
+            "label": "FALSE",
+            "detail": "Keyword"
+        },
+        {
+            "label": "FIRST",
+            "detail": "Keyword"
+        },
+        {
+            "label": "FOR COLUMNS",
+            "detail": "Keyword"
+        },
+        {
+            "label": "FORCE",
+            "detail": "Keyword"
+        },
+        {
+            "label": "FOREIGN KEY",
+            "detail": "Keyword"
+        },
+        {
+            "label": "FROM",
+            "detail": "Keyword"
+        },
+        {
+            "label": "FROM USER",
+            "detail": "Keyword"
+        },
+        {
+            "label": "GRANT",
+            "detail": "Keyword"
+        },
+        {
+            "label": "GRANT READER",
+            "detail": "Keyword"
+        },
+        {
+            "label": "GRANTS",
+            "detail": "Keyword"
+        },
+        {
+            "label": "GROUP BY",
+            "detail": "Keyword"
+        },
+        {
+            "label": "GROUP BY ALL",
+            "detail": "Keyword"
+        },
+        {
+            "label": "HAVING",
+            "detail": "Keyword"
+        },
+        {
+            "label": "IF",
+            "detail": "Keyword"
+        },
+        {
+            "label": "IF EXISTS",
+            "detail": "Keyword"
+        },
+        {
+            "label": "INSERT",
+            "detail": "Keyword"
+        },
+        {
+            "label": "INSERT INTO",
+            "detail": "Keyword"
+        },
+        {
+            "label": "INTO",
+            "detail": "Keyword"
+        },
+        {
+            "label": "KEY",
+            "detail": "Keyword"
+        },
+        {
+            "label": "LAST",
+            "detail": "Keyword"
+        },
+        {
+            "label": "LIMIT",
+            "detail": "Keyword"
+        },
+        {
+            "label": "MANIFEST",
+            "detail": "Keyword"
+        },
+        {
+            "label": "MATCHED",
+            "detail": "Keyword"
+        },
+        {
+            "label": "MATERIALIZED",
+            "detail": "Keyword"
+        },
+        {
+            "label": "MERGE",
+            "detail": "Keyword"
+        },
+        {
+            "label": "MERGE INTO",
+            "detail": "Keyword"
+        },
+        {
+            "label": "MINIMUM",
+            "detail": "Keyword"
+        },
+        {
+            "label": "NOT ENFORCED",
+            "detail": "Keyword"
+        },
+        {
+            "label": "NOT NULL",
+            "detail": "Keyword"
+        },
+        {
+            "label": "NOT NULL CONSTRAINT",
+            "detail": "Keyword"
+        },
+        {
+            "label": "NULLS",
+            "detail": "Keyword"
+        },
+        {
+            "label": "NULLS FIRST",
+            "detail": "Keyword"
+        },
+        {
+            "label": "NULLS LAST",
+            "detail": "Keyword"
+        },
+        {
+            "label": "OF",
+            "detail": "Keyword"
+        },
+        {
+            "label": "OFFSET",
+            "detail": "Keyword"
+        },
+        {
+            "label": "ON",
+            "detail": "Keyword"
+        },
+        {
+            "label": "ON SCHEDULE",
+            "detail": "Keyword"
+        },
+        {
+            "label": "ON SIGNAL EXECUTE",
+            "detail": "Keyword"
+        },
+        {
+            "label": "ON SIGNAL OVER",
+            "detail": "Keyword"
+        },
+        {
+            "label": "OPTIMIZE TABLE",
+            "detail": "Keyword"
+        },
+        {
+            "label": "ORDER BY",
+            "detail": "Keyword"
+        },
+        {
+            "label": "OVER",
+            "detail": "Keyword"
+        },
+        {
+            "label": "OWNER ON COLLECTION",
+            "detail": "Keyword"
+        },
+        {
+            "label": "OWNER ON DATASET",
+            "detail": "Keyword"
+        },
+        {
+            "label": "OWNER ON WORKSPACE",
+            "detail": "Keyword"
+        },
+        {
+            "label": "OWNER TO",
+            "detail": "Keyword"
+        },
+        {
+            "label": "OWNER TO CURRENT_USER",
+            "detail": "Keyword"
+        },
+        {
+            "label": "PARTITION",
+            "detail": "Keyword"
+        },
+        {
+            "label": "PARTITION BY",
+            "detail": "Keyword"
+        },
+        {
+            "label": "PREVIOUS",
+            "detail": "Keyword"
+        },
+        {
+            "label": "QUALIFY",
+            "detail": "Keyword"
+        },
+        {
+            "label": "READER",
+            "detail": "Keyword"
+        },
+        {
+            "label": "RECURSIVE",
+            "detail": "Keyword"
+        },
+        {
+            "label": "REFERENCES",
+            "detail": "Keyword"
+        },
+        {
+            "label": "REFRESH MATERIALIZED VIEW",
+            "detail": "Keyword"
+        },
+        {
+            "label": "RENAME",
+            "detail": "Keyword"
+        },
+        {
+            "label": "RENAME COLUMN",
+            "detail": "Keyword"
+        },
+        {
+            "label": "RENAME TO",
+            "detail": "Keyword"
+        },
+        {
+            "label": "RESUME",
+            "detail": "Keyword"
+        },
+        {
+            "label": "RESYNC",
+            "detail": "Keyword"
+        },
+        {
+            "label": "RESYNC FORCE",
+            "detail": "Keyword"
+        },
+        {
+            "label": "REVOKE",
+            "detail": "Keyword"
+        },
+        {
+            "label": "REVOKE READER",
+            "detail": "Keyword"
+        },
+        {
+            "label": "SCHEDULE",
+            "detail": "Keyword"
+        },
+        {
+            "label": "SECRET",
+            "detail": "Keyword"
+        },
+        {
+            "label": "SECRETS",
+            "detail": "Keyword"
+        },
+        {
+            "label": "SECURE",
+            "detail": "Keyword"
+        },
+        {
+            "label": "SELECT",
+            "detail": "Keyword"
+        },
+        {
+            "label": "SELECT DISTINCT",
+            "detail": "Keyword"
+        },
+        {
+            "label": "SELECT TOP",
+            "detail": "Keyword"
+        },
+        {
+            "label": "SET",
+            "detail": "Keyword"
+        },
+        {
+            "label": "SET MINIMUM INTERVAL TO",
+            "detail": "Keyword"
+        },
+        {
+            "label": "SET SECURE",
+            "detail": "Keyword"
+        },
+        {
+            "label": "SHOW",
+            "detail": "Keyword"
+        },
+        {
+            "label": "SHOW ALL SNAPSHOTS FOR",
+            "detail": "Keyword"
+        },
+        {
+            "label": "SHOW COLUMNS",
+            "detail": "Keyword"
+        },
+        {
+            "label": "SHOW COLUMNS FROM",
+            "detail": "Keyword"
+        },
+        {
+            "label": "SHOW CREATE",
+            "detail": "Keyword"
+        },
+        {
+            "label": "SHOW CREATE MATERIALIZED VIEW",
+            "detail": "Keyword"
+        },
+        {
+            "label": "SHOW CREATE TABLE",
+            "detail": "Keyword"
+        },
+        {
+            "label": "SHOW CREATE TASK",
+            "detail": "Keyword"
+        },
+        {
+            "label": "SHOW CREATE TRIGGER",
+            "detail": "Keyword"
+        },
+        {
+            "label": "SHOW CREATE VIEW",
+            "detail": "Keyword"
+        },
+        {
+            "label": "SHOW EFFECTIVE GRANTS ON",
+            "detail": "Keyword"
+        },
+        {
+            "label": "SHOW EFFECTIVE GRANTS ON COLLECTION",
+            "detail": "Keyword"
+        },
+        {
+            "label": "SHOW EFFECTIVE GRANTS ON DATASET",
+            "detail": "Keyword"
+        },
+        {
+            "label": "SHOW EFFECTIVE GRANTS ON WORKSPACE",
+            "detail": "Keyword"
+        },
+        {
+            "label": "SHOW GRANTS",
+            "detail": "Keyword"
+        },
+        {
+            "label": "SHOW GRANTS ON",
+            "detail": "Keyword"
+        },
+        {
+            "label": "SHOW GRANTS ON COLLECTION",
+            "detail": "Keyword"
+        },
+        {
+            "label": "SHOW GRANTS ON DATASET",
+            "detail": "Keyword"
+        },
+        {
+            "label": "SHOW GRANTS ON WORKSPACE",
+            "detail": "Keyword"
+        },
+        {
+            "label": "SHOW MANIFEST FOR",
+            "detail": "Keyword"
+        },
+        {
+            "label": "SHOW SECRETS FROM",
+            "detail": "Keyword"
+        },
+        {
+            "label": "SHOW SECRETS IN",
+            "detail": "Keyword"
+        },
+        {
+            "label": "SHOW SNAPSHOTS FOR",
+            "detail": "Keyword"
+        },
+        {
+            "label": "SHOW TRIGGERS FOR",
+            "detail": "Keyword"
+        },
+        {
+            "label": "SHOW USER",
+            "detail": "Keyword"
+        },
+        {
+            "label": "SHOW VARIABLES",
+            "detail": "Keyword"
+        },
+        {
+            "label": "SIGNAL",
+            "detail": "Keyword"
+        },
+        {
+            "label": "SNAPSHOTS",
+            "detail": "Keyword"
+        },
+        {
+            "label": "STATISTICS",
+            "detail": "Keyword"
+        },
+        {
+            "label": "SUSPEND",
+            "detail": "Keyword"
+        },
+        {
+            "label": "TABLE",
+            "detail": "Keyword"
+        },
+        {
+            "label": "TAG",
+            "detail": "Keyword"
+        },
+        {
+            "label": "TASK",
+            "detail": "Keyword"
+        },
+        {
+            "label": "THEN",
+            "detail": "Keyword"
+        },
+        {
+            "label": "THEN DELETE",
+            "detail": "Keyword"
+        },
+        {
+            "label": "THEN DELETE WHEN NOT MATCHED AND",
+            "detail": "Keyword"
+        },
+        {
+            "label": "THEN DELETE WHEN NOT MATCHED THEN INSERT",
+            "detail": "Keyword"
+        },
+        {
+            "label": "THEN INSERT",
+            "detail": "Keyword"
+        },
+        {
+            "label": "THEN UPDATE SET",
+            "detail": "Keyword"
+        },
+        {
+            "label": "TIMESTAMP AS OF",
+            "detail": "Keyword"
+        },
+        {
+            "label": "TO",
+            "detail": "Keyword"
+        },
+        {
+            "label": "TO USER",
+            "detail": "Keyword"
+        },
+        {
+            "label": "TOP",
+            "detail": "Keyword"
+        },
+        {
+            "label": "TRIGGER",
+            "detail": "Keyword"
+        },
+        {
+            "label": "TRIGGERS",
+            "detail": "Keyword"
+        },
+        {
+            "label": "TRUE",
+            "detail": "Keyword"
+        },
+        {
+            "label": "TRUNCATE TABLE",
+            "detail": "Keyword"
+        },
+        {
+            "label": "TRUNCATE TABLE IF EXISTS",
+            "detail": "Keyword"
+        },
+        {
+            "label": "TYPE",
+            "detail": "Keyword"
+        },
+        {
+            "label": "UNION",
+            "detail": "Keyword"
+        },
+        {
+            "label": "UNION ALL",
+            "detail": "Keyword"
+        },
+        {
+            "label": "UNNEST",
+            "detail": "Keyword"
+        },
+        {
+            "label": "UPDATE",
+            "detail": "Keyword"
+        },
+        {
+            "label": "USING",
+            "detail": "Keyword"
+        },
+        {
+            "label": "VALUES",
+            "detail": "Keyword"
+        },
+        {
+            "label": "VARIABLES",
+            "detail": "Keyword"
+        },
+        {
+            "label": "VERSION AS OF",
+            "detail": "Keyword"
+        },
+        {
+            "label": "VERSION AS OF PREVIOUS",
+            "detail": "Keyword"
+        },
+        {
+            "label": "VIEW",
+            "detail": "Keyword"
+        },
+        {
+            "label": "WHEN",
+            "detail": "Keyword"
+        },
+        {
+            "label": "WHEN MATCHED AND",
+            "detail": "Keyword"
+        },
+        {
+            "label": "WHEN MATCHED THEN DELETE",
+            "detail": "Keyword"
+        },
+        {
+            "label": "WHEN MATCHED THEN DELETE WHEN NOT MATCHED AND",
+            "detail": "Keyword"
+        },
+        {
+            "label": "WHEN MATCHED THEN DELETE WHEN NOT MATCHED THEN INSERT",
+            "detail": "Keyword"
+        },
+        {
+            "label": "WHEN MATCHED THEN UPDATE SET",
+            "detail": "Keyword"
+        },
+        {
+            "label": "WHEN NOT MATCHED AND",
+            "detail": "Keyword"
+        },
+        {
+            "label": "WHEN NOT MATCHED THEN INSERT",
+            "detail": "Keyword"
+        },
+        {
+            "label": "WHERE",
+            "detail": "Keyword"
+        },
+        {
+            "label": "WINDOW",
+            "detail": "Keyword"
+        },
+        {
+            "label": "WITH",
+            "detail": "Keyword"
+        },
+        {
+            "label": "WITH RECURSIVE",
+            "detail": "Keyword"
+        },
+        {
+            "label": "WORKSPACE",
+            "detail": "Keyword"
+        },
+        {
+            "label": "WRITER",
+            "detail": "Keyword"
+        },
+        {
+            "label": "ZONE",
+            "detail": "Keyword"
+        },
+        {
+            "label": "AND",
+            "detail": "Operator"
+        },
+        {
+            "label": "ANY",
+            "detail": "Operator"
+        },
+        {
+            "label": "BETWEEN",
+            "detail": "Operator"
+        },
+        {
+            "label": "CROSS JOIN",
+            "detail": "Operator"
+        },
+        {
+            "label": "CROSS JOIN UNNEST",
+            "detail": "Operator"
+        },
+        {
+            "label": "DIV",
+            "detail": "Operator"
+        },
+        {
+            "label": "EXCEPT",
+            "detail": "Operator"
+        },
+        {
+            "label": "EXISTS",
+            "detail": "Operator"
+        },
+        {
+            "label": "FULL JOIN",
+            "detail": "Operator"
+        },
+        {
+            "label": "FULL OUTER JOIN",
+            "detail": "Operator"
+        },
+        {
+            "label": "ILIKE",
+            "detail": "Operator"
+        },
+        {
+            "label": "IN",
+            "detail": "Operator"
+        },
+        {
+            "label": "INNER JOIN",
+            "detail": "Operator"
+        },
+        {
+            "label": "INTERSECT",
+            "detail": "Operator"
+        },
+        {
+            "label": "IS",
+            "detail": "Operator"
+        },
+        {
+            "label": "IS FALSE",
+            "detail": "Operator"
+        },
+        {
+            "label": "IS JSON",
+            "detail": "Operator"
+        },
+        {
+            "label": "IS JSON ARRAY",
+            "detail": "Operator"
+        },
+        {
+            "label": "IS JSON OBJECT",
+            "detail": "Operator"
+        },
+        {
+            "label": "IS JSON SCALAR",
+            "detail": "Operator"
+        },
+        {
+            "label": "IS JSON VALUE",
+            "detail": "Operator"
+        },
+        {
+            "label": "IS NOT FALSE",
+            "detail": "Operator"
+        },
+        {
+            "label": "IS NOT JSON",
+            "detail": "Operator"
+        },
+        {
+            "label": "IS NOT JSON ARRAY",
+            "detail": "Operator"
+        },
+        {
+            "label": "IS NOT JSON OBJECT",
+            "detail": "Operator"
+        },
+        {
+            "label": "IS NOT JSON SCALAR",
+            "detail": "Operator"
+        },
+        {
+            "label": "IS NOT JSON VALUE",
+            "detail": "Operator"
+        },
+        {
+            "label": "IS NOT NULL",
+            "detail": "Operator"
+        },
+        {
+            "label": "IS NOT TRUE",
+            "detail": "Operator"
+        },
+        {
+            "label": "IS NULL",
+            "detail": "Operator"
+        },
+        {
+            "label": "IS TRUE",
+            "detail": "Operator"
+        },
+        {
+            "label": "JOIN",
+            "detail": "Operator"
+        },
+        {
+            "label": "LEFT ANTI JOIN",
+            "detail": "Operator"
+        },
+        {
+            "label": "LEFT JOIN",
+            "detail": "Operator"
+        },
+        {
+            "label": "LEFT OUTER JOIN",
+            "detail": "Operator"
+        },
+        {
+            "label": "LEFT SEMI JOIN",
+            "detail": "Operator"
+        },
+        {
+            "label": "LIKE",
+            "detail": "Operator"
+        },
+        {
+            "label": "NATURAL JOIN",
+            "detail": "Operator"
+        },
+        {
+            "label": "NOT",
+            "detail": "Operator"
+        },
+        {
+            "label": "NOT BETWEEN",
+            "detail": "Operator"
+        },
+        {
+            "label": "NOT EXISTS",
+            "detail": "Operator"
+        },
+        {
+            "label": "NOT ILIKE",
+            "detail": "Operator"
+        },
+        {
+            "label": "NOT IN",
+            "detail": "Operator"
+        },
+        {
+            "label": "NOT LIKE",
+            "detail": "Operator"
+        },
+        {
+            "label": "NOT RLIKE",
+            "detail": "Operator"
+        },
+        {
+            "label": "OR",
+            "detail": "Operator"
+        },
+        {
+            "label": "RIGHT JOIN",
+            "detail": "Operator"
+        },
+        {
+            "label": "RIGHT OUTER JOIN",
+            "detail": "Operator"
+        },
+        {
+            "label": "RLIKE",
+            "detail": "Operator"
+        },
+        {
+            "label": "SOME",
+            "detail": "Operator"
+        },
+        {
+            "label": "XOR",
+            "detail": "Operator"
+        },
+        {
+            "label": "ARRAY",
+            "detail": "Type"
+        },
+        {
+            "label": "BOOL",
+            "detail": "Type"
+        },
+        {
+            "label": "BOOLEAN",
+            "detail": "Type"
+        },
+        {
+            "label": "DATE",
+            "detail": "Type"
+        },
+        {
+            "label": "DECIMAL",
+            "detail": "Type"
+        },
+        {
+            "label": "FLOAT",
+            "detail": "Type"
+        },
+        {
+            "label": "FLOAT32",
+            "detail": "Type"
+        },
+        {
+            "label": "FLOAT64",
+            "detail": "Type"
+        },
+        {
+            "label": "INT16",
+            "detail": "Type"
+        },
+        {
+            "label": "INT32",
+            "detail": "Type"
+        },
+        {
+            "label": "INT64",
+            "detail": "Type"
+        },
+        {
+            "label": "INT8",
+            "detail": "Type"
+        },
+        {
+            "label": "INTEGER",
+            "detail": "Type"
+        },
+        {
+            "label": "INTERVAL",
+            "detail": "Type"
+        },
+        {
+            "label": "IPV4",
+            "detail": "Type"
+        },
+        {
+            "label": "NULL",
+            "detail": "Type"
+        },
+        {
+            "label": "NVARCHAR",
+            "detail": "Type"
+        },
+        {
+            "label": "TIME",
+            "detail": "Type"
+        },
+        {
+            "label": "TIMESTAMP",
+            "detail": "Type"
+        },
+        {
+            "label": "UINT16",
+            "detail": "Type"
+        },
+        {
+            "label": "UINT32",
+            "detail": "Type"
+        },
+        {
+            "label": "UINT64",
+            "detail": "Type"
+        },
+        {
+            "label": "UINT8",
+            "detail": "Type"
+        },
+        {
+            "label": "UUID",
+            "detail": "Type"
+        },
+        {
+            "label": "VARBINARY",
+            "detail": "Type"
+        },
+        {
+            "label": "VARCHAR",
+            "detail": "Type"
+        },
+        {
+            "label": "VARIANT",
+            "detail": "Type"
+        },
+        {
+            "label": "@@array_agg_memory_budget_bytes",
+            "detail": "System variable"
+        },
+        {
+            "label": "@@billing_account",
+            "detail": "System variable"
+        },
+        {
+            "label": "@@build",
+            "detail": "System variable"
+        },
+        {
+            "label": "@@character_set_client",
+            "detail": "System variable"
+        },
+        {
+            "label": "@@chunk_cache_admit",
+            "detail": "System variable"
+        },
+        {
+            "label": "@@chunk_cache_budget_bytes",
+            "detail": "System variable"
+        },
+        {
+            "label": "@@chunk_cache_memory_percent",
+            "detail": "System variable"
+        },
+        {
+            "label": "@@chunk_cache_reserve_bytes",
+            "detail": "System variable"
+        },
+        {
+            "label": "@@cidr_agg_emit_budget_bytes",
+            "detail": "System variable"
+        },
+        {
+            "label": "@@cidr_agg_state_budget_bytes",
+            "detail": "System variable"
+        },
+        {
+            "label": "@@default_storage_engine",
+            "detail": "System variable"
+        },
+        {
+            "label": "@@disable_runtime_minmax_join_filter",
+            "detail": "System variable"
+        },
+        {
+            "label": "@@disable_statistics_coverage",
+            "detail": "System variable"
+        },
+        {
+            "label": "@@disable_topn_runtime_boundary",
+            "detail": "System variable"
+        },
+        {
+            "label": "@@external_user",
+            "detail": "System variable"
+        },
+        {
+            "label": "@@like_selectivity_decay",
+            "detail": "System variable"
+        },
+        {
+            "label": "@@match_threshold",
+            "detail": "System variable"
+        },
+        {
+            "label": "@@max_execution_time",
+            "detail": "System variable"
+        },
+        {
+            "label": "@@max_sql_length",
+            "detail": "System variable"
+        },
+        {
+            "label": "@@median_memory_budget_bytes",
+            "detail": "System variable"
+        },
+        {
+            "label": "@@nprobe",
+            "detail": "System variable"
+        },
+        {
+            "label": "@@result_retention_days",
+            "detail": "System variable"
+        },
+        {
+            "label": "@@slab_pool_budget_bytes",
+            "detail": "System variable"
+        },
+        {
+            "label": "@@slab_pool_prefault_bytes",
+            "detail": "System variable"
+        },
+        {
+            "label": "@@spill_ceiling_bytes",
+            "detail": "System variable"
+        },
+        {
+            "label": "@@spill_flush_bytes",
+            "detail": "System variable"
+        },
+        {
+            "label": "@@sql_mode",
+            "detail": "System variable"
+        },
+        {
+            "label": "@@sql_select_limit",
+            "detail": "System variable"
+        },
+        {
+            "label": "@@system_time_zone",
+            "detail": "System variable"
+        },
+        {
+            "label": "@@trace",
+            "detail": "System variable"
+        },
+        {
+            "label": "@@user_entitlements",
+            "detail": "System variable"
+        },
+        {
+            "label": "@@user_memberships",
+            "detail": "System variable"
+        },
+        {
+            "label": "@@version",
+            "detail": "System variable"
+        },
+        {
+            "label": "@@write_coalesce_rows",
+            "detail": "System variable"
+        }
+    ]
+}

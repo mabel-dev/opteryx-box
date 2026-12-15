@@ -1,0 +1,3116 @@
+/* ===========================================================================
+   Opteryx — Colors & Type tokens
+   Source of truth for brand color palette, typography, spacing, radii, shadows.
+   Values lifted directly from opteryx.studio (web.opteryx/static/css/style.css
+   and opteryx-sql-ide/src/styles/tailwind.css).
+   =========================================================================== */
+
+/* Webfonts — self-hosted under /fonts/ ---------------------------------- */
+@font-face {
+    font-family: "Space Grotesk";
+    src: url("/fonts/space-grotesk-400.woff2") format("woff2");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Space Grotesk";
+    src: url("/fonts/space-grotesk-600.woff2") format("woff2");
+    font-weight: 600;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "IBM Plex Sans";
+    src: url("/fonts/ibm-plex-sans-200.woff2") format("woff2");
+    font-weight: 200;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "IBM Plex Sans";
+    src: url("/fonts/ibm-plex-sans-400.woff2") format("woff2");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "IBM Plex Sans";
+    src: url("/fonts/ibm-plex-sans-500.woff2") format("woff2");
+    font-weight: 500;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "JetBrains Mono";
+    src: url("/fonts/jetbrains-mono-400.woff2") format("woff2");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "JetBrains Mono";
+    src: url("/fonts/jetbrains-mono-700.woff2") format("woff2");
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}
+
+:root {
+    /* --- Brand palette (from site + app) -------------------------------- */
+    --opteryx-teal: #07797c; /* primary accent. logo mark background. */
+    --opteryx-orange: #ca4c00; /* secondary accent. active tab underline, CTA hover, links on marketing. Deliberately darker than the raw #fe7701 brand swatch for text/icon readability (e.g. Run button). */
+    --opteryx-navy: #1f2e61; /* deep navy. primary CTA bg on marketing, IDE body text. */
+    --opteryx-indigo-line: #666699; /* header/footer rule in IDE shell. */
+    --opteryx-pale-teal: #f3fbfa; /* surface tint. badges bg. */
+
+    /* --- Neutrals ------------------------------------------------------- */
+    --bg: #ffffff;
+    --panel: #f6f8fb; /* IDE side panels. */
+    --panel-2: #eef3f5;
+    --header-surface: #eaf1f3;
+    --muted-surface: #f8fafc; /* slate-50 tone used on marketing hero tiles */
+    --text: #3d4a4e; /* marketing body */
+    --text-deep: #1f2e61; /* IDE text, marketing h1 */
+    --muted: #5f6b78; /* IDE secondary text */
+    --muted-2: #94a3b8; /* slate-400; placeholder, inactive icons */
+    --border: #d9e2e8; /* IDE panel rule */
+    --border-2: #cbd7de;
+    --muted-border: rgba(61, 74, 78, 0.08); /* marketing hairline */
+    --on-accent: #fff; /* text/icon color on a solid brand-color fill (buttons, active pills, badges) */
+
+    /* --- Semantic status ----------------------------------------------- */
+    --success: #188038;
+    --danger: #cb0101;
+    --warning: #ffa503;
+    --gold: #c89427;
+    /* A set favourite star. Its own token rather than `--warning`, which is
+       this exact value today: a favourite is not a warning, and binding the
+       two would repaint every star the day the warning hue is retuned. Lives
+       here, not in studio.css, because two surfaces draw stars now - the
+       Studio's catalog tree and the workspace management page, which does
+       not load studio.css. Same value in both themes: it is already bright
+       enough to read on the dark surface. */
+    --ide-star: #ffa503;
+    --info: #ca4c00; /* orange used as "info" hue in IDE */
+    /* Studio's light-theme SQL and first chart colour, for the landing page's
+       rebuilt Studio views (index.html#studio), which don't load studio.css or
+       chart-render.js. Keep in step with studio.css's light --ide-kw/-op/-fn/-num
+       and CHART_PALETTE_LIGHT[0]. */
+    --sql-kw: #4438a8;
+    --sql-op: #6a62be;
+    --sql-fn: #0a9096;
+    --sql-num: #2a3e8f;
+    --chart-1: #7c3aed;
+    /* Teal that stays readable on a navy surface (landing CTA strip terminal);
+       --opteryx-teal is too dark there. */
+    --on-navy-teal: #6cc7c9;
+
+    /* Alpha variants used throughout */
+    --accent-soft: rgba(7, 121, 124, 0.08);
+    --accent-soft-2: rgba(7, 121, 124, 0.12);
+    --accent-soft-3: rgba(7, 121, 124, 0.28); /* gutter, focus ring */
+    --accent-ring: rgba(7, 121, 124, 0.18); /* focus outline */
+    --orange-soft: rgba(254, 119, 1, 0.08);
+    --navy-soft: rgba(31, 46, 97, 0.04);
+    --success-soft: rgba(24, 128, 56, 0.1);
+    --danger-soft: rgba(203, 1, 1, 0.08);
+    --warning-soft: rgba(255, 165, 3, 0.08);
+
+    /* --- Aliases (legacy names from opteryx codebases) ---------------- */
+    --accent: var(--opteryx-teal);
+    --accent-2: var(--opteryx-orange);
+    --accent-3: var(--opteryx-navy);
+    --pale-accent: var(--opteryx-pale-teal);
+
+    /* --- Type stacks --------------------------------------------------- */
+    --font-display:
+        "Space Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+        Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-body:
+        "IBM Plex Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+        Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-mono:
+        "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+        "Liberation Mono", "Courier New", monospace;
+
+    /* Sizes --------------------------------------------------------------- */
+    --fs-display-xl: 60px; /* hero — marketing */
+    --fs-display-l: 48px;
+    --fs-display-m: 32px;
+    --fs-h1: 28px;
+    --fs-h2: 22px;
+    --fs-h3: 18px;
+    --fs-body-l: 16px;
+    --fs-body: 14px;
+    --fs-body-s: 13px; /* IDE base */
+    --fs-caption: 12px;
+    --fs-micro: 11px;
+
+    --lh-tight: 1.1;
+    --lh-heading: 1.2;
+    --lh-body: 1.6;
+
+    /* Spacing (4px base) ------------------------------------------------- */
+    --sp-0: 0px;
+    --sp-1: 4px;
+    --sp-2: 8px;
+    --sp-3: 12px;
+    --sp-4: 16px;
+    --sp-5: 20px;
+    --sp-6: 24px;
+    --sp-8: 32px;
+    --sp-10: 40px;
+    --sp-12: 48px;
+    --sp-16: 64px;
+
+    /* Radii — small & sober. IDE uses 5–6px, marketing uses 8–14px -------- */
+    --r-xs: 2px;
+    --r-s: 5px; /* .btn in IDE */
+    --r-m: 6px; /* input, icon-btn */
+    --r-l: 8px; /* marketing .btn */
+    --r-xl: 12px; /* cards, hero tile, search, leader-card */
+    --r-2xl: 14px; /* hero section, user-menu */
+    --r-pill: 999px;
+
+    /* Shadows — very soft. Marketing only; IDE is flat/hairline. ---------- */
+    --shadow-xs: 0 6px 18px rgba(15, 23, 42, 0.02);
+    --shadow-s: 0 6px 18px rgba(7, 121, 124, 0.08); /* btn-primary */
+    --shadow-m: 0 8px 24px rgba(15, 23, 42, 0.035); /* feature card */
+    --shadow-l: 0 8px 30px rgba(15, 23, 42, 0.04); /* leader card */
+    --shadow-menu: 0 16px 36px rgba(15, 23, 42, 0.12); /* user menu */
+    --shadow-modal: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+
+    /* Motion ------------------------------------------------------------- */
+    --t-fast: 120ms ease;
+    --t-base: 150ms ease;
+    --t-slow: 200ms ease-in-out;
+}
+
+/* ===========================================================================
+   Semantic element styles
+   =========================================================================== */
+
+body {
+    font-family: var(--font-body);
+    color: var(--text);
+    background: var(--bg);
+    font-size: var(--fs-body);
+    line-height: var(--lh-body);
+    -webkit-font-smoothing: antialiased;
+}
+
+/* Display type — marketing hero uses Space Grotesk bold, navy */
+.display-xl,
+h1.display {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--fs-display-xl);
+    line-height: var(--lh-tight);
+    color: var(--text-deep);
+    letter-spacing: -0.01em;
+}
+
+h1 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--fs-h1);
+    line-height: var(--lh-heading);
+    color: var(--text-deep);
+}
+
+h2 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--fs-h2);
+    line-height: var(--lh-heading);
+    color: var(--text-deep);
+}
+
+h3 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--fs-h3);
+    line-height: var(--lh-heading);
+    color: var(--text-deep);
+}
+
+p {
+    font-family: var(--font-body);
+    font-weight: 400;
+    font-size: var(--fs-body-l);
+    line-height: var(--lh-body);
+    color: var(--text);
+}
+
+.text-muted {
+    color: var(--muted);
+}
+.text-micro {
+    font-size: var(--fs-micro);
+    color: var(--muted-2);
+}
+
+code,
+pre,
+.mono {
+    font-family: var(--font-mono);
+    font-size: var(--fs-body-s);
+}
+
+/* No programming ligatures in monospace.
+   JetBrains Mono draws `<<=`, `>=`, `>>`, `!=`, `<>`, `->` and friends as
+   single combined glyphs. In an editor that is fine — you typed the
+   characters. On a reference page it is not: a reader copying an operator off
+   the page sees one arrow and cannot tell which keys to press. `calt` matters
+   as much as `liga` here, because most operator combinations are routed
+   through contextual alternates. Prose keeps its ordinary fi/fl ligatures. */
+code,
+pre,
+kbd,
+samp,
+tt,
+.mono,
+.font-code {
+    font-variant-ligatures: none;
+    font-feature-settings:
+        "liga" 0,
+        "clig" 0,
+        "calt" 0,
+        "dlig" 0;
+}
+
+a {
+    color: var(--opteryx-orange);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 2px;
+}
+a:hover {
+    color: var(--opteryx-teal);
+}
+
+:focus-visible {
+    outline: 3px solid var(--accent-ring);
+    outline-offset: 2px;
+}
+
+/* ===========================================================================
+   Marketing site stylesheet
+   =========================================================================== */
+
+* {
+    box-sizing: border-box;
+}
+html,
+body {
+    margin: 0;
+    padding: 0;
+}
+body {
+    font-family: var(--font-body);
+    color: var(--text);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+    line-height: var(--lh-body);
+}
+a {
+    color: var(--opteryx-orange);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-thickness: 1px;
+}
+a:hover {
+    color: var(--opteryx-teal);
+}
+
+.wrap {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 28px;
+}
+
+/* Nav */
+.nav {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: rgba(255, 255, 255, 0.82);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--muted-border);
+}
+.nav-inner {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    height: 64px;
+}
+.nav-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 18px;
+    color: var(--text-deep);
+    letter-spacing: -0.005em;
+    text-decoration: none;
+}
+.nav-logo img {
+    width: 28px;
+    height: 28px;
+}
+.nav-links {
+    display: flex;
+    gap: 20px;
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: 14px;
+}
+.nav-links a {
+    color: var(--muted);
+    text-decoration: none;
+}
+.nav-links a:hover {
+    color: var(--text-deep);
+}
+.nav-cta {
+    margin-left: auto;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.btn-navy {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--opteryx-navy);
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: var(--r-l);
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 14px;
+    text-decoration: none;
+    box-shadow: var(--shadow-s);
+    border: none;
+    cursor: pointer;
+}
+.btn-navy:hover {
+    filter: brightness(1.1);
+}
+.btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: transparent;
+    color: var(--text-deep);
+    padding: 9px 16px;
+    border-radius: var(--r-l);
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: 14px;
+    text-decoration: none;
+    border: 1px solid var(--muted-border);
+    cursor: pointer;
+}
+/* Third, quietest call to action: text with a chevron, no box. */
+.btn-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 9px 4px;
+    color: var(--text-deep);
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: 14px;
+    text-decoration: none;
+}
+.btn-link:hover {
+    color: var(--opteryx-teal);
+}
+.btn-secondary:hover {
+    background: var(--muted-surface);
+}
+
+/* ── Busy state: traced outline ─────────────────────────────────────────── */
+/* Shared "I'm actively doing something" indicator for any button awaiting an
+   async response (Describe dataset, catalog Refresh, …). A bright segment
+   sweeps around the button's own perimeter rather than a separate spinner, so
+   there's no layout shift while it waits. Driven purely by
+   [aria-busy="true"], so any .btn opts in by setting/clearing that attribute
+   — and clears it in a `finally` so a failed request doesn't spin forever.
+
+   Lives here in style.css (loaded by every page) rather than per-page, so the
+   look stays one thing as more buttons adopt it.
+
+   The sweep is animated by rotating --trace-angle (registered below so it's
+   interpolatable), not by `transform: rotate()` on the ring itself. Buttons
+   are rectangular, not square: rotating the whole masked ring as a rigid body
+   swings its corners out past the button's actual footprint mid-spin, so the
+   "traced" segment appears to detach and fly off the button instead of
+   hugging its edge. Animating the gradient's own angle keeps the ring locked
+   to the button and only the visible arc travels. */
+@property --trace-angle {
+    syntax: "<angle>";
+    inherits: false;
+    initial-value: 0deg;
+}
+/* --trace-color rides the same 1s linear loop as --trace-angle so the bright
+   segment brightens and dims as it travels rather than staying one flat
+   value. Registered separately (not folded into --trace-angle) because a
+   custom property can only interpolate as one syntax type, and colour needs
+   <color> where the rotation needs <angle>. initial-value can't reference
+   --opteryx-teal via var() (@property requires a computationally independent
+   value); it's only a placeholder anyway since the 0%/100% keyframes below
+   always win. */
+@property --trace-color {
+    syntax: "<color>";
+    inherits: false;
+    initial-value: #07797c;
+}
+.btn[aria-busy="true"] {
+    position: relative;
+}
+/* Callers usually disable the button while it works, and .btn:disabled dims
+   to 0.5 — which would dim the very indicator saying why it's disabled.
+   Busy is a different state from unavailable: keep it at full strength and
+   say "working" with the cursor. */
+.btn[aria-busy="true"]:disabled {
+    opacity: 1;
+    cursor: progress;
+}
+.btn[aria-busy="true"]::after {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    border-radius: inherit;
+    padding: 1.5px;
+    background: conic-gradient(
+        from var(--trace-angle),
+        transparent 0%,
+        transparent 78%,
+        var(--trace-color) 92%,
+        transparent 100%
+    );
+    -webkit-mask:
+        linear-gradient(#000 0 0) content-box,
+        linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    animation:
+        btn-trace-spin 1s linear infinite,
+        btn-trace-color 1s linear infinite;
+    pointer-events: none;
+}
+@keyframes btn-trace-spin {
+    to {
+        --trace-angle: 360deg;
+    }
+}
+/* One hue family — brand teal travelling through the green end of it — so the
+   indicator reads as a single "working" signal wherever it's used, rather
+   than as two colours chasing each other. The travel is in lightness, not
+   hue: a light mint peak dimming back to deep teal keeps the arc legible on
+   both ghost and filled buttons.
+
+   The bright segment peaks at the gradient's 92% stop above, i.e. 331.2deg
+   (0.92 * 360) ahead of --trace-angle. Solving trace-angle + 331.2 = corner
+   for each corner (conic-gradient 0deg is up, clockwise: top-right = 45deg,
+   bottom-left = 225deg — exactly opposite each other, hence the two colour
+   keyframes landing exactly 50% apart) gives the peak's screen position at
+   ~20.5% and ~70.5% through the loop. Keep in sync with the 92% stop and the
+   1s linear timing above if either ever changes. */
+@keyframes btn-trace-color {
+    0%,
+    100% {
+        --trace-color: oklch(0.62 0.11 185);
+    }
+    /* Brand teal lifted in lightness and nudged toward green, in oklch so the
+       lift keeps its chroma — mixing toward #fff instead would wash the peak
+       out to a pale sage that reads as *less* important than the dim part of
+       the arc, which is backwards for the brightest point of the sweep. */
+    20.5% {
+        --trace-color: oklch(0.78 0.14 168);
+    }
+    70.5% {
+        --trace-color: var(--opteryx-teal);
+    }
+}
+
+/* Hero */
+.hero {
+    padding: 72px 0 56px;
+    position: relative;
+    overflow: hidden;
+}
+.hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(
+        135deg,
+        rgba(7, 121, 124, 0.06),
+        rgba(31, 46, 97, 0.03)
+    );
+}
+.hero-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 48px;
+    align-items: center;
+}
+@media (max-width: 960px) {
+    .hero-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Hero query card (Oct 2026 design pass): one card showing the Studio query,
+   its chart and its scan stats, over a tilted ghost card, with a faint grid
+   behind the right half of the hero. */
+.hero::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 0 45%;
+    z-index: -1;
+    background-image:
+        linear-gradient(var(--muted-border) 1px, transparent 1px),
+        linear-gradient(90deg, var(--muted-border) 1px, transparent 1px);
+    background-size: 48px 48px;
+    -webkit-mask-image: radial-gradient(ellipse at 65% 35%, black, transparent 70%);
+    mask-image: radial-gradient(ellipse at 65% 35%, black, transparent 70%);
+}
+.hq-stack {
+    position: relative;
+    max-width: 560px;
+    margin-left: auto;
+}
+.hq-back {
+    position: absolute;
+    inset: -22px -16px -30px -26px;
+    border-radius: var(--r-2xl);
+    background: var(--muted-surface);
+    border: 1px solid var(--muted-border);
+    transform: rotate(-2deg);
+}
+.hq-card {
+    position: relative;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--r-xl);
+    box-shadow: var(--shadow-l);
+    overflow: hidden;
+}
+.hq-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--muted-border);
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    color: var(--text-deep);
+}
+.hq-time {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--success);
+}
+.hq-time i {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: var(--success);
+}
+.hq-sql {
+    margin: 0;
+    padding: 16px;
+    background: var(--muted-surface);
+    border-bottom: 1px solid var(--muted-border);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--text-deep);
+    white-space: pre;
+    overflow-x: auto;
+}
+.hq-sql .k {
+    color: var(--sql-kw);
+    font-weight: 600;
+}
+.hq-sql .f {
+    color: var(--sql-fn);
+}
+.hq-sql .n {
+    color: var(--sql-num);
+}
+.hq-chart {
+    padding: 14px 16px 6px;
+}
+.hq-chart svg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+.hq-bars rect {
+    fill: var(--opteryx-teal);
+    opacity: 0.78;
+}
+.hq-bars .hq-peak {
+    fill: var(--opteryx-orange);
+    opacity: 1;
+}
+.hq-tip rect {
+    fill: var(--opteryx-navy);
+}
+.hq-tip text {
+    fill: var(--on-accent);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    text-anchor: middle;
+}
+.hq-years text {
+    fill: var(--muted-2);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    text-anchor: middle;
+}
+/* Horizontal bars: the vendor names sit left of the bars, values at their tips. */
+.hq-row-labels text,
+.hq-row-values text {
+    font-size: 14px;
+}
+.hq-row-labels text {
+    text-anchor: end;
+}
+.hq-row-values text {
+    text-anchor: start;
+    fill: var(--muted);
+}
+.hq-foot {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    padding: 10px 16px 12px;
+    border-top: 1px solid var(--muted-border);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--muted);
+}
+.hq-ok {
+    color: var(--success);
+}
+@media (max-width: 960px) {
+    .hq-stack {
+        margin: 0 auto;
+    }
+}
+@media (max-width: 480px) {
+    .hq-back {
+        inset: -12px -8px -16px -10px;
+    }
+    .hq-sql {
+        font-size: 11px;
+    }
+    /* The chart scales to roughly half size here, so its labels are set in
+       larger SVG units to stay readable. */
+    .hq-years text,
+    .hq-row-labels text,
+    .hq-row-values text {
+        font-size: 20px;
+    }
+    .hq-tip text {
+        font-size: 15px;
+    }
+}
+
+/* Hero artwork ----------------------------------------------------------- */
+.hero-visual {
+    position: relative;
+    min-height: 380px;
+}
+.hero-art {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    max-width: 440px;
+    margin-left: auto;
+}
+.hero-art .ribbon {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+.hero-art .blob {
+    position: absolute;
+    right: -30px;
+    bottom: -30px;
+    width: 220px;
+    height: 220px;
+    z-index: -1;
+}
+.art-card {
+    position: absolute;
+    background: #fff;
+    border: 1px solid var(--muted-border);
+    border-radius: var(--r-xl);
+    box-shadow: var(--shadow-l);
+}
+.art-card.main {
+    left: 4%;
+    /* Clears the metric tile's lower edge — at 22% the two cards overlapped by
+       ~10px and the tile clipped the end of the main card's title. */
+    top: 27%;
+    width: 80%;
+    padding: 14px 16px 12px;
+}
+.art-card.metric {
+    right: 0;
+    top: 4%;
+    width: 46%;
+    padding: 12px 14px;
+}
+.art-card-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+    font-family: var(--font-display);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted);
+}
+.art-card-head .dotlet {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+}
+.art-card-head .dotlet.teal {
+    background: var(--opteryx-teal);
+}
+.art-card-head .art-title {
+    color: var(--text-deep);
+    font-weight: 600;
+}
+.art-card-head .art-meta {
+    margin-left: auto;
+    color: var(--muted);
+    font-size: 10.5px;
+}
+.art-chart svg {
+    width: 100%;
+    height: 110px;
+    display: block;
+}
+.art-card-foot {
+    margin-top: 8px;
+    display: flex;
+    gap: 14px;
+    font-family: var(--font-display);
+    font-size: 10.5px;
+    color: var(--muted);
+}
+.legend {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+.sw {
+    width: 9px;
+    height: 9px;
+    border-radius: 2px;
+}
+.sw.teal {
+    background: var(--opteryx-teal);
+}
+.sw.orange {
+    background: var(--opteryx-orange);
+}
+
+.art-metric-label {
+    font-family: var(--font-display);
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+.art-metric-val {
+    font-size: 18px;
+    color: var(--text-deep);
+    font-weight: 700;
+    margin: 4px 0 8px;
+    letter-spacing: -0.01em;
+}
+.art-sparkline svg {
+    width: 100%;
+    height: 28px;
+    display: block;
+}
+
+.art-pill {
+    position: absolute;
+    left: -10px;
+    bottom: 8%;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #fff;
+    border: 1px solid var(--muted-border);
+    border-radius: var(--r-pill);
+    padding: 6px 12px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-deep);
+    box-shadow: var(--shadow-m);
+}
+.art-pill .pulse {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--success);
+    box-shadow: 0 0 0 0 rgba(24, 128, 56, 0.6);
+    animation: pulse 1.8s ease-out infinite;
+}
+@keyframes pulse {
+    0% {
+        box-shadow: 0 0 0 0 rgba(24, 128, 56, 0.5);
+    }
+    100% {
+        box-shadow: 0 0 0 8px rgba(24, 128, 56, 0);
+    }
+}
+.eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--opteryx-teal);
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-size: 13px;
+    margin-bottom: 22px;
+}
+.eyebrow .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--opteryx-teal);
+    box-shadow: 0 0 0 4px var(--accent-soft-2);
+}
+
+.hero h1 {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: 60px;
+    line-height: 1.05;
+    letter-spacing: -0.015em;
+    color: var(--text-deep);
+    margin: 0 0 20px;
+    max-width: 820px;
+    text-wrap: balance;
+}
+.hero h1 em {
+    display: block;
+    color: var(--opteryx-teal);
+    font-style: normal;
+}
+.hero p.lede {
+    font-family: var(--font-body);
+    font-weight: 400;
+    font-size: 19px;
+    line-height: 1.55;
+    color: var(--muted);
+    max-width: 640px;
+    margin: 0 0 36px;
+}
+.hero p.lede strong {
+    color: var(--text-deep);
+    font-weight: 600;
+}
+.hero-cta {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+/* The hero's buttons are the page's main calls to action, so they're a size
+   up, and "Start free" is a solid white button rather than a faint outline. */
+.hero .hero-cta .btn-navy,
+.hero .hero-cta .btn-secondary {
+    padding: 13px 22px;
+    font-size: 16px;
+    font-weight: 600;
+}
+.hero .hero-cta .btn-secondary {
+    background: var(--bg);
+    border-color: var(--border);
+    box-shadow: var(--shadow-xs);
+}
+.hero .hero-cta .btn-secondary:hover {
+    background: var(--muted-surface);
+}
+.hero .hero-cta .btn-link {
+    font-size: 16px;
+    font-weight: 600;
+    padding-left: 10px;
+}
+.hero-meta {
+    margin-top: 28px;
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+    font-family: var(--font-display);
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 500;
+}
+.hero-meta span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.hero-meta .check {
+    color: var(--success);
+}
+
+/* Proof strip: four verifiable facts under the hero. A hairline rule and
+   dividers, not cards: the hero art above already carries the card language. */
+.proof-strip {
+    list-style: none;
+    margin: 56px 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    border-top: 1px solid var(--border);
+}
+.proof-strip li {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 24px 24px 0;
+    border-left: 1px solid var(--border);
+}
+.proof-strip li:first-child {
+    padding-left: 0;
+    border-left: 0;
+}
+.proof-figure {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: 32px;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: var(--text-deep);
+}
+.proof-label {
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--muted);
+}
+.proof-label a {
+    color: var(--opteryx-teal);
+    font-weight: 600;
+}
+@media (max-width: 960px) {
+    .proof-strip {
+        grid-template-columns: repeat(2, 1fr);
+        row-gap: 24px;
+    }
+    .proof-strip li:nth-child(odd) {
+        padding-left: 0;
+        border-left: 0;
+    }
+}
+@media (max-width: 480px) {
+    .proof-strip {
+        grid-template-columns: 1fr;
+    }
+    .proof-strip li {
+        padding: 0;
+        border-left: 0;
+    }
+}
+
+/* Section */
+section.block {
+    padding: 72px 0;
+}
+section.alt {
+    background: var(--muted-surface);
+    border-top: 1px solid var(--muted-border);
+    border-bottom: 1px solid var(--muted-border);
+}
+
+.section-head {
+    max-width: 720px;
+    margin: 0 0 40px;
+}
+.section-head .label {
+    font-family: var(--font-display);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--opteryx-teal);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+}
+.section-head h2 {
+    text-wrap: balance;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 40px;
+    line-height: 1.12;
+    letter-spacing: -0.01em;
+    color: var(--text-deep);
+    margin: 0 0 12px;
+}
+.section-head p {
+    font-size: 17px;
+    color: var(--text);
+    margin: 0;
+    max-width: 560px;
+    line-height: 1.55;
+}
+
+/* Pillars */
+.pillars {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+}
+@media (max-width: 1180px) {
+    .pillars {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+.pillar {
+    background: #fff;
+    border: 1px solid var(--muted-border);
+    border-radius: var(--r-xl);
+    overflow: hidden;
+    box-shadow: var(--shadow-m);
+    display: flex;
+    flex-direction: column;
+}
+.pillar-art {
+    background: var(--muted-surface);
+    border-bottom: 1px solid var(--muted-border);
+    padding: 18px 18px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.pillar-art svg {
+    width: 100%;
+    max-height: 130px;
+    display: block;
+}
+.pillar-body {
+    padding: 20px 22px 22px;
+}
+.pillar h3 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 18px;
+    color: var(--text-deep);
+    margin: 0 0 8px;
+}
+.pillar p {
+    font-size: 14px;
+    color: var(--muted);
+    margin: 0;
+    line-height: 1.55;
+}
+
+/* How it works: hub and spoke. Two source cards feed the Opteryx card through
+   labelled connectors, and two result cards draw from it. Cards carry no
+   coloured border; the hub is set apart by size and its soft teal footer. The
+   section sits on a faint grid so the connectors read as wiring. */
+.hub-section {
+    background-color: var(--muted-surface);
+    background-image:
+        linear-gradient(var(--muted-border) 1px, transparent 1px),
+        linear-gradient(90deg, var(--muted-border) 1px, transparent 1px);
+    background-size: 32px 32px;
+    border-top: 1px solid var(--muted-border);
+    border-bottom: 1px solid var(--muted-border);
+}
+.hub {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 96px minmax(0, 1.25fr) 96px minmax(0, 1fr);
+    grid-template-areas:
+        "l1 c1 core c3 r1"
+        "l2 c2 core c4 r2";
+    row-gap: 18px;
+    align-items: stretch;
+}
+.hub .ico {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    background: var(--opteryx-teal);
+    -webkit-mask: var(--ico) center / contain no-repeat;
+    mask: var(--ico) center / contain no-repeat;
+}
+.hub-card,
+.hub-core {
+    background: var(--bg);
+    border: 1px solid var(--muted-border);
+    border-radius: var(--r-xl);
+    box-shadow: var(--shadow-m);
+}
+.hub-card {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.hub-icons {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 4px;
+}
+/* A masked icon can't paint its own background, so each sits in a tile. */
+.hub-tile {
+    width: 32px;
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--r-m);
+    background: var(--pale-accent);
+}
+.hub-name {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 15px;
+    color: var(--text-deep);
+}
+.hub-desc {
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--muted);
+}
+.hub-tag {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+.hub-core {
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    box-shadow: var(--shadow-l);
+}
+.hub-core-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 6px;
+}
+.hub-core-name {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 18px;
+    color: var(--text-deep);
+}
+.hub-core-sub {
+    font-size: 13px;
+    color: var(--muted);
+}
+.hub-mods {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+.hub-mod {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: var(--r-l);
+    background: var(--panel);
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: 14px;
+    color: var(--text-deep);
+}
+.hub-mod .hub-tag {
+    margin-left: auto;
+}
+.hub-core-foot {
+    margin-top: auto;
+    padding: 10px 12px;
+    border-radius: var(--r-l);
+    background: var(--accent-soft-2);
+    color: var(--opteryx-teal);
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 13px;
+    text-align: center;
+}
+/* Connector: a hairline across the gap column, an arrowhead where it meets
+   the next card, a label above it, and a dot travelling along it. */
+.hub-link {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.hub-link::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 6px;
+    top: 50%;
+    border-top: 1.5px dashed var(--accent-soft-3);
+}
+.hub-link::after {
+    content: "";
+    position: absolute;
+    right: 1px;
+    top: 50%;
+    width: 7px;
+    height: 7px;
+    border-top: 1.5px solid var(--opteryx-teal);
+    border-right: 1.5px solid var(--opteryx-teal);
+    transform: translateY(-50%) rotate(45deg);
+}
+.hub-pill {
+    position: relative;
+    z-index: 1;
+    transform: translateY(-18px);
+    padding: 3px 9px;
+    border-radius: var(--r-pill);
+    background: var(--bg);
+    border: 1px solid var(--muted-border);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--muted);
+    white-space: nowrap;
+}
+.hub-dot {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 7px;
+    height: 7px;
+    margin-top: -3.5px;
+    border-radius: 999px;
+    background: var(--opteryx-teal);
+    animation: hub-travel 2.6s linear infinite;
+}
+.hub-link-quiet .hub-dot {
+    animation-delay: -1.3s;
+}
+@keyframes hub-travel {
+    from {
+        left: 0;
+        opacity: 0;
+    }
+    15% {
+        opacity: 1;
+    }
+    85% {
+        opacity: 1;
+    }
+    to {
+        left: calc(100% - 10px);
+        opacity: 0;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .hub-dot {
+        display: none;
+    }
+}
+@media (max-width: 960px) {
+    .hub {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: "l1" "l2" "c1" "core" "c3" "r1" "r2";
+        row-gap: 12px;
+    }
+    .hub-link-quiet {
+        display: none;
+    }
+    /* The connector turns vertical: a short drop between stacked cards. */
+    .hub-link {
+        height: 56px;
+    }
+    .hub-link::before {
+        left: 50%;
+        right: auto;
+        top: 0;
+        bottom: 6px;
+        border-top: 0;
+        border-left: 1.5px dashed var(--accent-soft-3);
+    }
+    .hub-link::after {
+        right: auto;
+        left: 50%;
+        top: auto;
+        bottom: 1px;
+        transform: translateX(-50%) rotate(135deg);
+    }
+    .hub-pill {
+        transform: translateX(64px);
+    }
+    .hub-dot {
+        display: none;
+    }
+}
+
+/* Answers you can check: the assistant's session on the left, the query it
+   ran (and the SQL it checked) on the right, so every number has a receipt. */
+.agent-stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: 20px;
+    align-items: stretch;
+}
+.agent-log {
+    padding: 18px 20px 20px;
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    line-height: 1.6;
+    color: var(--text-deep);
+}
+.agent-log p {
+    margin: 0 0 6px;
+}
+.agent-q {
+    font-weight: 600;
+    margin-bottom: 12px !important;
+}
+.agent-call {
+    color: var(--opteryx-teal);
+}
+.agent-call span {
+    color: var(--muted);
+}
+/* The call whose query is shown on the right. */
+.agent-call-ran {
+    margin-left: -8px !important;
+    padding: 1px 8px;
+    border-radius: var(--r-m);
+    background: var(--pale-accent);
+    font-weight: 600;
+}
+.agent-receipt-label {
+    padding: 12px 20px 0;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+.agent-receipt .agent-code {
+    margin: 8px 20px 0;
+    padding: 12px 14px;
+    border-radius: var(--r-l);
+    background: var(--muted-surface);
+    border: 1px solid var(--muted-border);
+    font-size: 12px;
+    line-height: 1.65;
+}
+.agent-receipt .agent-code .k {
+    color: var(--sql-kw);
+    font-weight: 600;
+}
+.agent-receipt .agent-code .f {
+    color: var(--sql-fn);
+}
+.agent-receipt .agent-code .n {
+    color: var(--sql-num);
+}
+.agent-receipt > .agent-code:last-child {
+    margin-bottom: 20px;
+}
+.agent-rows {
+    margin: 12px 20px 0;
+    padding: 4px 0 2px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+.agent-row {
+    display: grid;
+    grid-template-columns: 76px minmax(0, 1fr) 36px;
+    align-items: center;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--text-deep);
+}
+.agent-row i {
+    display: block;
+    width: var(--w);
+    height: 8px;
+    border-radius: 2px;
+    background: var(--accent-soft-3);
+}
+.agent-row:first-child i {
+    background: var(--opteryx-teal);
+}
+.agent-row b {
+    font-weight: 600;
+    text-align: right;
+}
+.agent-rows-more {
+    margin-top: 2px;
+    padding-left: 86px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+}
+.agent-session {
+    display: flex;
+    flex-direction: column;
+}
+.agent-session .agent-log {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+.agent-session .agent-a {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    padding: 16px 18px;
+    border-left: 0;
+    border-radius: var(--r-l);
+    background: var(--pale-accent);
+    font-size: 16px;
+    line-height: 1.6;
+}
+.agent-a {
+    margin-top: 12px !important;
+    padding-left: 12px;
+    border-left: 2px solid var(--accent-soft-3);
+    font-family: var(--font-body);
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--text);
+}
+.agent-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 16px;
+}
+.agent-chips span {
+    padding: 3px 9px;
+    border-radius: var(--r-m);
+    background: var(--panel);
+    border: 1px solid var(--muted-border);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+}
+.agent-facts {
+    margin-top: 20px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+.agent-fact {
+    background: var(--bg);
+    border: 1px solid var(--muted-border);
+    border-radius: var(--r-xl);
+    padding: 14px 18px;
+}
+.agent-fact-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+.agent-fact-val {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 22px;
+    color: var(--text-deep);
+    margin: 2px 0 4px;
+}
+.agent-fact p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--muted);
+}
+.agent-cta {
+    margin-top: 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 16px;
+}
+.agent-cta code {
+    padding: 9px 14px;
+    border-radius: var(--r-l);
+    background: var(--panel);
+    border: 1px solid var(--muted-border);
+    font-size: 13px;
+    color: var(--text-deep);
+}
+.agent-cta-note {
+    font-size: 13px;
+    color: var(--muted);
+}
+@media (max-width: 900px) {
+    .agent-stage,
+    .agent-facts {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+@media (max-width: 720px) {
+    .agent-cta code {
+        max-width: 100%;
+        overflow-x: auto;
+    }
+}
+
+/* Connect board (Oct 2026 design pass): one card, four labelled columns, each
+   item an icon tile beside its name and one line of detail. */
+.connect-board {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    background: var(--bg);
+    border: 1px solid var(--muted-border);
+    border-radius: var(--r-2xl);
+    box-shadow: var(--shadow-m);
+}
+.connect-col {
+    padding: 24px 22px 10px;
+    border-left: 1px solid var(--muted-border);
+}
+.connect-col:first-child {
+    border-left: 0;
+}
+.connect-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--muted-border);
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: 17px;
+    color: var(--text-deep);
+}
+.connect-count {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted-2);
+}
+.connect-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+.connect-list li {
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr);
+    gap: 14px;
+    padding: 16px 0;
+    border-bottom: 1px dashed var(--muted-border);
+}
+.connect-list li:last-child {
+    border-bottom: 0;
+}
+/* Rows line up across columns (a ragged grid: columns may hold different
+   numbers of items, but every cell in a row is the same height). The board's
+   rows are shared with each column through subgrid; 5 = header + 4 items, so
+   raise it if a column ever holds more. */
+@supports (grid-template-rows: subgrid) {
+    .connect-col {
+        display: grid;
+        grid-template-rows: subgrid;
+        grid-row: span 5;
+    }
+    .connect-list {
+        display: contents;
+    }
+}
+.connect-list .ico {
+    width: 16px;
+    height: 16px;
+    background: var(--opteryx-teal);
+    -webkit-mask: var(--ico) center / contain no-repeat;
+    mask: var(--ico) center / contain no-repeat;
+}
+.connect-list .name {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 15px;
+    color: var(--text-deep);
+    margin: 4px 0 4px;
+}
+.connect-list .desc {
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--muted);
+}
+.connect-list .desc .mono {
+    font-size: 13px;
+    color: var(--text-deep);
+}
+@media (max-width: 960px) {
+    .connect-board {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .connect-col:nth-child(3) {
+        border-left: 0;
+    }
+    .connect-col:nth-child(n + 3) {
+        border-top: 1px solid var(--muted-border);
+    }
+}
+@media (max-width: 560px) {
+    .connect-board {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .connect-col {
+        border-left: 0;
+    }
+    .connect-col + .connect-col {
+        border-top: 1px solid var(--muted-border);
+    }
+}
+
+/* Integrations */
+.integrations-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+}
+.integration {
+    background: #fff;
+    border: 1px solid var(--muted-border);
+    border-radius: var(--r-xl);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 130px;
+    transition:
+        box-shadow var(--t-slow),
+        transform var(--t-slow);
+}
+.integration:hover {
+    box-shadow: var(--shadow-m);
+}
+.integration .logo-box {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--r-m);
+    background: var(--pale-accent);
+    color: var(--opteryx-teal);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: -0.01em;
+}
+/* Logos are single-colour masks so every card reads as one family; the
+   brand SVGs (icons/brand-*.svg) are simple-icons, CC0. */
+.integration .logo-box .ico {
+    width: 20px;
+    height: 20px;
+    background: currentColor;
+    -webkit-mask: var(--ico) center / contain no-repeat;
+    mask: var(--ico) center / contain no-repeat;
+}
+.pricing-contact {
+    margin: 28px 0 0;
+    text-align: center;
+    font-size: 15px;
+    color: var(--muted);
+}
+.pricing-contact a {
+    color: var(--opteryx-teal);
+    font-weight: 600;
+}
+.integration .name {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--text-deep);
+}
+.integration .desc {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.5;
+}
+.integration .tag {
+    margin-top: auto;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+}
+
+/* Code / SQL demo */
+.demo {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap: 48px;
+    align-items: center;
+}
+.demo-stack {
+    position: relative;
+}
+/* Grid items default to min-width:auto, so a long <pre> line stretched the
+   single-column mobile layout past the viewport (page scrolled sideways). */
+.demo > * {
+    min-width: 0;
+}
+.demo-stack .code-window {
+    position: relative;
+    z-index: 1;
+}
+.dash-tile {
+    position: absolute;
+    right: -22px;
+    bottom: -32px;
+    z-index: 2;
+    width: 64%;
+    max-width: 300px;
+    background: #fff;
+    border: 1px solid var(--muted-border);
+    border-radius: var(--r-xl);
+    padding: 16px 18px 14px;
+    box-shadow: var(--shadow-l);
+}
+.dash-head {
+    margin-bottom: 12px;
+}
+.dash-title {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--text-deep);
+}
+.dash-sub {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+}
+.dash-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.dash-row {
+    display: grid;
+    grid-template-columns: 68px 1fr 40px;
+    align-items: center;
+    gap: 8px;
+}
+.dash-label {
+    font-family: var(--font-display);
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 500;
+}
+.dash-track {
+    height: 8px;
+    background: rgba(15, 23, 42, 0.06);
+    border-radius: 999px;
+    overflow: hidden;
+}
+.dash-fill {
+    height: 100%;
+    border-radius: 999px;
+}
+.dash-val {
+    font-size: 10.5px;
+    color: var(--text-deep);
+    text-align: right;
+}
+.dash-foot {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--muted-border);
+}
+.dash-foot .tag {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--opteryx-teal);
+    background: var(--accent-soft);
+    padding: 3px 8px;
+    border-radius: var(--r-pill);
+}
+@media (max-width: 760px) {
+    .dash-tile {
+        position: relative;
+        right: auto;
+        bottom: auto;
+        width: 100%;
+        margin-top: 20px;
+    }
+}
+.demo-copy h2 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 36px;
+    line-height: 1.15;
+    color: var(--text-deep);
+    margin: 0 0 14px;
+    letter-spacing: -0.01em;
+}
+.demo-copy p {
+    font-size: 16px;
+    color: var(--text);
+    line-height: 1.55;
+    margin: 0 0 20px;
+}
+.demo-copy ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.demo-copy li {
+    position: relative;
+    display: flex;
+    gap: 10px;
+    font-size: 14px;
+    color: var(--text-deep);
+}
+/* The tick is drawn in two layers: ::before is the soft disc, ::after is the
+   glyph. It pointed at /img/check-lg.svg, which has never existed — the file
+   is /icons/check-lg.svg — so every bullet on this page rendered as an empty
+   pale circle. It is also masked rather than used as a background-image:
+   check-lg.svg is fill="currentColor", and an SVG loaded as an image resolves
+   currentColor to black regardless of the page around it. */
+.demo-copy li::before {
+    content: "";
+    flex: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 999px;
+    background: var(--success-soft);
+}
+.demo-copy li::after {
+    content: "";
+    position: absolute;
+    left: 3px;
+    top: 3px;
+    width: 12px;
+    height: 12px;
+    background-color: var(--success);
+    -webkit-mask: url("/icons/check-lg.svg") center / 12px 12px no-repeat;
+    mask: url("/icons/check-lg.svg") center / 12px 12px no-repeat;
+}
+
+.code-window {
+    background: #fff;
+    border: 1px solid var(--muted-border);
+    border-radius: var(--r-2xl);
+    overflow: hidden;
+    box-shadow: var(--shadow-l);
+}
+.code-window .chrome {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--muted-border);
+    background: #fbfcfd;
+}
+.code-window .chrome .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 999px;
+}
+.code-window .chrome .dot.r {
+    background: #ff5f57;
+}
+.code-window .chrome .dot.y {
+    background: #febc2e;
+}
+.code-window .chrome .dot.g {
+    background: #28c840;
+}
+.code-window .chrome .name {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+    margin-left: 8px;
+}
+.code-window pre {
+    margin: 0;
+    padding: 20px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--text-deep);
+    overflow: auto;
+}
+.code-window .kw {
+    color: var(--opteryx-teal);
+    font-weight: 700;
+}
+.code-window .str {
+    color: var(--opteryx-orange);
+}
+.code-window .fn {
+    color: var(--opteryx-navy);
+    font-weight: 700;
+}
+.code-window .cmt {
+    color: var(--muted-2);
+}
+.code-window .num {
+    color: var(--opteryx-navy);
+}
+
+/* CTA strip */
+/* Closing strip (Oct 2026 design pass): solid navy on a faint grid, the pitch
+   on the left, a one-line terminal and the two calls to action on the right. */
+.cta-strip {
+    padding: 96px 0;
+    background-color: var(--opteryx-navy);
+    background-image:
+        linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+    background-size: 88px 88px;
+    color: var(--on-accent);
+}
+.cta-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: 48px;
+    align-items: center;
+}
+.cta-strip h2 {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: 48px;
+    line-height: 1.12;
+    color: var(--on-accent);
+    margin: 0 0 18px;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+}
+.cta-strip p {
+    font-size: 17px;
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.72);
+    margin: 0;
+    max-width: 520px;
+}
+.cta-term {
+    margin-bottom: 18px;
+    padding: 16px 20px;
+    border-radius: var(--r-xl);
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    font-family: var(--font-mono);
+    font-size: 13.5px;
+    line-height: 1.75;
+    color: rgba(255, 255, 255, 0.9);
+    overflow-x: auto;
+    white-space: nowrap;
+    scrollbar-width: none;
+}
+.cta-term::-webkit-scrollbar {
+    display: none;
+}
+.cta-prompt {
+    color: var(--on-navy-teal);
+}
+.cta-out {
+    color: rgba(255, 255, 255, 0.72);
+}
+.cta-strip .buttons {
+    display: flex;
+    gap: 12px;
+}
+.cta-strip .buttons a {
+    padding: 13px 22px;
+    font-size: 16px;
+    font-weight: 600;
+}
+.cta-strip .btn-w {
+    background: var(--bg);
+    color: var(--opteryx-navy);
+}
+.cta-strip .btn-o {
+    background: transparent;
+    color: var(--on-accent);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    box-shadow: none;
+}
+.cta-strip .btn-o:hover {
+    background: rgba(255, 255, 255, 0.06);
+}
+@media (max-width: 900px) {
+    .cta-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 32px;
+    }
+}
+
+/* Footer */
+footer.site {
+    background: #fbfcfd;
+    border-top: 1px solid var(--muted-border);
+    padding: 48px 0 32px;
+}
+.foot-grid {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr 1fr 1fr;
+    gap: 32px;
+    margin-bottom: 32px;
+}
+.foot-col h5 {
+    font-family: var(--font-display);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin: 0 0 12px;
+}
+.foot-col a {
+    display: block;
+    color: var(--text-deep);
+    font-size: 14px;
+    text-decoration: none;
+    padding: 3px 0;
+}
+.foot-col a:hover {
+    color: var(--opteryx-teal);
+}
+.foot-brand .name {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 18px;
+    color: var(--text-deep);
+}
+.foot-brand p {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.55;
+    max-width: 300px;
+    margin: 10px 0 0;
+}
+.foot-legal {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding-top: 24px;
+    border-top: 1px solid var(--muted-border);
+    font-size: 12px;
+    color: var(--muted);
+}
+.foot-brand-mark {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* Inline mono inside prose.
+   `.mono` pins font-size to --fs-body-s (13px), which is correct for a
+   standalone numeric readout but wrong for a `schema.table` mentioned inside
+   a 12px card description — it renders LARGER than the sentence around it.
+   Inline uses scale off the parent instead. */
+.integration .desc .mono,
+.pillar p .mono,
+.demo-note .mono {
+    font-size: 0.94em;
+}
+
+/* Scoped to .demo-copy so it outweighs `.demo-copy p`, which zeroes the top
+   margin and would otherwise glue this note to the last list item. */
+.demo-copy .demo-note {
+    font-size: 13px;
+    color: var(--muted);
+    margin: 22px 0 0;
+    line-height: 1.55;
+}
+
+/* Reversed demo row — code on the left, prose on the right. The base .demo
+   gives 1fr to the first child and 1.2fr to the second; with the children
+   swapped in the markup the wider track has to swap too, or the code window
+   ends up in the narrow column. */
+.demo-reverse {
+    grid-template-columns: 1.2fr 1fr;
+}
+
+/* Pricing */
+.pricing-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+    align-items: start;
+}
+.price-card {
+    background: var(--bg);
+    border: 1px solid var(--muted-border);
+    border-radius: var(--r-xl);
+    box-shadow: var(--shadow-m);
+    padding: 28px 28px 26px;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+.price-name {
+    font-family: var(--font-display);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--opteryx-teal);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+.price-figure {
+    font-size: 36px;
+    font-weight: 700;
+    color: var(--text-deep);
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    margin: 8px 0 0;
+}
+.price-note {
+    font-size: 13px;
+    color: var(--muted);
+    margin: 8px 0 20px;
+    line-height: 1.5;
+}
+.price-list,
+.rate-list {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.price-list li {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    font-size: 14px;
+    color: var(--text-deep);
+}
+.price-qty {
+    min-width: 56px;
+    font-weight: 700;
+    color: var(--opteryx-teal);
+    font-variant-numeric: tabular-nums;
+}
+.rate-list li {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--muted-border);
+}
+.rate-list li:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+.rate-label {
+    font-size: 14px;
+    color: var(--text-deep);
+}
+.rate-value {
+    font-weight: 700;
+    color: var(--text-deep);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    /* "£0.00003 / GB / hour" must not break across lines — a rate split over
+       two lines reads as two different rates. */
+    white-space: nowrap;
+}
+.rate-unit {
+    font-weight: 400;
+    color: var(--muted);
+}
+.price-foot {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.55;
+    margin: 0 0 22px;
+}
+/* Push the CTA to the bottom so both cards' buttons sit on one line
+   regardless of how much copy each carries. */
+.price-card > a {
+    margin-top: auto;
+    align-self: flex-start;
+}
+
+/* ===========================================================================
+   Marketing responsive
+   The marketing page shipped with breakpoints for the hero grid and the
+   dashboard tile only — every other multi-column grid (nav, pillars,
+   integrations, demo, footer) held its desktop column count all the way down,
+   so below ~900px the nav ran off-screen and the 60px hero headline broke to
+   four lines. These rules are the missing half.
+   =========================================================================== */
+
+@media (max-width: 1024px) {
+    .hero h1 {
+        font-size: clamp(38px, 5.4vw, 60px);
+    }
+    .section-head h2,
+    .demo-copy h2 {
+        font-size: clamp(28px, 3.6vw, 40px);
+    }
+    .cta-strip h2 {
+        font-size: clamp(30px, 4vw, 42px);
+    }
+}
+
+@media (max-width: 960px) {
+    .pillars {
+        grid-template-columns: 1fr;
+    }
+    .pillar-art svg {
+        max-height: 110px;
+    }
+    .hero-visual {
+        min-height: 0;
+    }
+    .hero-art {
+        margin: 0 auto;
+    }
+}
+
+@media (max-width: 900px) {
+    .nav-inner {
+        height: auto;
+        flex-wrap: wrap;
+        gap: 12px 20px;
+        padding-top: 12px;
+        padding-bottom: 12px;
+    }
+    .nav-links {
+        order: 3;
+        width: 100%;
+        gap: 18px;
+        overflow-x: auto;
+        /* the row scrolls rather than wrapping into a two-line tangle */
+        white-space: nowrap;
+        scrollbar-width: none;
+        /* The scrollbar is hidden, so the last item fades out instead of
+           being sliced mid-letter — that fade is the only cue the row moves. */
+        -webkit-mask-image: linear-gradient(
+            90deg,
+            black calc(100% - 28px),
+            transparent
+        );
+        mask-image: linear-gradient(
+            90deg,
+            black calc(100% - 28px),
+            transparent
+        );
+    }
+    .nav-links::-webkit-scrollbar {
+        display: none;
+    }
+    .nav-cta {
+        margin-left: auto;
+    }
+
+    .demo,
+    .demo-reverse {
+        grid-template-columns: 1fr;
+        gap: 32px;
+    }
+    /* Prose leads on a single column, whichever order the markup uses. */
+    .demo-reverse .demo-copy {
+        order: 1;
+    }
+    .demo-reverse .demo-stack {
+        order: 2;
+    }
+
+    .integrations-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    .pricing-grid {
+        grid-template-columns: 1fr;
+    }
+    .foot-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 28px;
+    }
+    .foot-brand {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 720px) {
+    .wrap {
+        padding: 0 20px;
+    }
+    section.block {
+        padding: 52px 0;
+    }
+    .hero {
+        padding: 48px 0 40px;
+    }
+    .hero p.lede {
+        font-size: 17px;
+    }
+    .hero-meta {
+        gap: 12px 20px;
+    }
+    .cta-strip {
+        padding: 56px 0;
+    }
+    .cta-strip .buttons,
+    .hero-cta {
+        flex-wrap: wrap;
+    }
+    .price-card {
+        padding: 24px 22px 22px;
+    }
+    .code-window pre {
+        padding: 16px;
+        font-size: 12px;
+    }
+}
+
+@media (max-width: 480px) {
+    /* Two CTAs plus a wordmark do not fit; sign-in also lives at the foot of
+       every page and inside /login.html, so the primary action is the one
+       that stays. */
+    .nav-cta .btn-secondary {
+        display: none;
+    }
+    .integrations-grid {
+        grid-template-columns: 1fr;
+    }
+    .integration {
+        min-height: 0;
+    }
+    .foot-grid {
+        grid-template-columns: 1fr;
+    }
+    .hero-cta > a,
+    .cta-strip .buttons > a,
+    .price-card > a {
+        width: 100%;
+        justify-content: center;
+    }
+    /* The longest rate no longer fits beside its label on one line. */
+    .rate-list li {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 2px;
+    }
+    .rate-value {
+        text-align: left;
+    }
+}
+
+
+/* Legal pages (privacy.html, terms.html) ---------------------------------- */
+.legal {
+    max-width: 720px;
+    padding-top: 64px;
+    padding-bottom: 80px;
+}
+.legal h1 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 40px;
+    line-height: 1.12;
+    letter-spacing: -0.01em;
+    color: var(--text-deep);
+    margin: 0 0 8px;
+}
+.legal-meta {
+    color: var(--muted);
+    font-size: 14px;
+    margin: 0 0 32px;
+}
+.legal h2 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 20px;
+    color: var(--text-deep);
+    margin: 36px 0 10px;
+}
+.legal p,
+.legal li {
+    font-size: 16px;
+    line-height: 1.65;
+    color: var(--text);
+}
+.legal p {
+    margin: 0 0 14px;
+}
+.legal ul {
+    margin: 0 0 14px;
+    padding-left: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.legal a {
+    color: var(--opteryx-teal);
+}
+@media (max-width: 720px) {
+    .legal {
+        padding-top: 40px;
+    }
+    .legal h1 {
+        font-size: 30px;
+    }
+}
+
+.foot-legal a {
+    color: inherit;
+}
+.foot-legal a:hover {
+    color: var(--text-deep);
+}
+
+
+/* Rebuilt Studio views (landing, #studio) ---------------------------------
+   HTML copies of img/studio-*.png: one large frame under a row of view tabs.
+   The section's data-view attribute (set by the tab script in index.html)
+   picks the caption and the frame's own tab underline. */
+.studio {
+    margin-top: 8px;
+}
+.studio-tabs {
+    display: flex;
+    width: fit-content;
+    max-width: 100%;
+    margin: 0 auto;
+    gap: 4px;
+    padding: 4px;
+    background: var(--panel);
+    border: 1px solid var(--muted-border);
+    border-radius: var(--r-pill);
+}
+.studio-tabs button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 18px;
+    border: 0;
+    border-radius: var(--r-pill);
+    background: transparent;
+    color: var(--muted);
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: 14px;
+    cursor: pointer;
+}
+.studio-tabs button:hover {
+    color: var(--text-deep);
+}
+.studio-tabs button[aria-selected="true"] {
+    background: var(--bg);
+    color: var(--text-deep);
+    box-shadow: var(--shadow-s);
+}
+.studio-tabs button:focus-visible {
+    outline: 2px solid var(--opteryx-teal);
+    outline-offset: 2px;
+}
+.studio-tabs .ico {
+    width: 16px;
+    height: 16px;
+    background: currentColor;
+    -webkit-mask: var(--ico) center / contain no-repeat;
+    mask: var(--ico) center / contain no-repeat;
+}
+.studio-notes {
+    max-width: 640px;
+    min-height: 3.2em;
+    margin: 16px auto 24px;
+    text-align: center;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--muted);
+}
+.studio-notes p {
+    display: none;
+    margin: 0;
+}
+.studio[data-view="results"] .studio-notes [data-for="results"],
+.studio[data-view="explain"] .studio-notes [data-for="explain"],
+.studio[data-view="chart"] .studio-notes [data-for="chart"] {
+    display: block;
+}
+
+.studio-frame {
+    background: var(--bg);
+    border: 1px solid var(--muted-border);
+    border-radius: var(--r-2xl);
+    box-shadow: var(--shadow-l);
+    overflow: hidden;
+}
+.studio-chrome {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 14px;
+    background: var(--muted-surface);
+    border-bottom: 1px solid var(--muted-border);
+}
+.studio-chrome .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 999px;
+    background: var(--border);
+}
+.studio-url {
+    margin-left: 8px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.st-app {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    grid-template-rows: 42px minmax(0, 1fr);
+    height: 700px;
+    font-family: var(--font-display);
+    font-size: 13px;
+    color: var(--text-deep);
+}
+.st-top {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 14px;
+    border-bottom: 1px solid var(--border);
+    font-weight: 500;
+}
+/* The shared Opteryx wordmark, as the real Studio header draws it. */
+.st-name {
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+}
+.st-name-sub {
+    font-family: var(--font-body);
+    font-weight: 400;
+    color: var(--muted);
+    letter-spacing: 0;
+}
+.st-avatar {
+    margin-left: auto;
+    width: 24px;
+    height: 24px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    background: var(--opteryx-teal);
+    color: var(--on-accent);
+    font-size: 9.5px;
+    font-weight: 600;
+}
+
+.st-side {
+    display: flex;
+    flex-direction: column;
+    padding: 12px 0 0;
+    background: var(--panel);
+    border-right: 1px solid var(--border);
+    overflow: hidden;
+}
+.st-side-head,
+.st-group {
+    font-size: 10.5px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+.st-side-head {
+    padding: 0 14px 8px;
+}
+.st-group {
+    padding: 10px 22px 4px;
+}
+.st-search {
+    margin: 0 12px 4px;
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--r-m);
+    background: var(--bg);
+    font-size: 12px;
+    color: var(--muted-2);
+}
+.st-node,
+.st-leaf {
+    position: relative;
+    padding: 4px 14px 4px 28px;
+    white-space: nowrap;
+}
+/* Tree chevrons: right-pointing when closed, down when open. */
+.st-node::before {
+    content: "";
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    width: 4px;
+    height: 4px;
+    border-right: 1.5px solid var(--muted-2);
+    border-bottom: 1.5px solid var(--muted-2);
+    transform: translateY(-50%) rotate(-45deg);
+}
+.st-node.st-open::before {
+    transform: translateY(-75%) rotate(45deg);
+}
+.st-leaf {
+    padding-left: 46px;
+}
+.st-leaf::before {
+    content: "";
+    position: absolute;
+    left: 26px;
+    top: 50%;
+    width: 13px;
+    height: 13px;
+    transform: translateY(-50%);
+    background: var(--muted);
+    -webkit-mask: url(/icons/object-table.svg) center / contain no-repeat;
+    mask: url(/icons/object-table.svg) center / contain no-repeat;
+}
+.st-current {
+    background: var(--accent-soft);
+}
+.st-dim {
+    font-size: 11px;
+    color: var(--muted);
+}
+.st-details {
+    margin-top: auto;
+    padding: 10px 14px 12px;
+    border-top: 1px solid var(--border);
+}
+.st-details .st-side-head {
+    padding: 0 0 8px;
+}
+.st-dname {
+    font-family: var(--font-mono);
+    font-weight: 600;
+    font-size: 12px;
+}
+.st-chips {
+    display: flex;
+    gap: 6px;
+    margin: 6px 0 0;
+}
+.st-chips span {
+    padding: 1px 8px;
+    border-radius: var(--r-pill);
+    border: 1px solid var(--accent-soft-3);
+    background: var(--pale-accent);
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    text-transform: uppercase;
+    color: var(--opteryx-teal);
+}
+.st-details p {
+    margin: 8px 0;
+    font-size: 11.5px;
+    line-height: 1.45;
+    color: var(--muted);
+}
+.st-kv {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    margin-top: 6px;
+}
+.st-kv span {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 9.5px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+.st-main {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+}
+.st-toolbar {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 16px;
+    padding: 7px 14px;
+    border-bottom: 1px solid var(--border);
+}
+.st-limit {
+    font-size: 12px;
+    color: var(--muted);
+}
+.st-run {
+    padding: 5px 20px;
+    border-radius: var(--r-m);
+    background: var(--opteryx-orange);
+    color: var(--on-accent);
+    font-weight: 600;
+    font-size: 12.5px;
+}
+.st-editor {
+    margin: 0;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1.75;
+    color: var(--text-deep);
+    white-space: pre;
+    overflow: hidden;
+}
+.st-editor .ln {
+    display: inline-block;
+    width: 44px;
+    padding-right: 16px;
+    text-align: right;
+    color: var(--muted-2);
+}
+.st-editor .k {
+    color: var(--sql-kw);
+    font-weight: 600;
+}
+.st-editor .f {
+    color: var(--sql-fn);
+}
+.st-editor .o {
+    color: var(--sql-op);
+}
+.st-editor .n {
+    color: var(--sql-num);
+}
+.st-editor .p {
+    color: var(--muted-2);
+}
+.st-editor .c {
+    color: var(--muted-2);
+    font-style: italic;
+}
+.st-rtabs {
+    display: flex;
+    gap: 24px;
+    padding: 0 18px;
+    border-bottom: 1px solid var(--border);
+    background: var(--muted-surface);
+    color: var(--muted);
+}
+.st-rtabs span {
+    position: relative;
+    padding: 10px 0;
+}
+.studio[data-view="results"] .st-rtabs [data-v="results"],
+.studio[data-view="explain"] .st-rtabs [data-v="explain"],
+.studio[data-view="chart"] .st-rtabs [data-v="chart"] {
+    color: var(--text-deep);
+}
+.studio[data-view="results"] .st-rtabs [data-v="results"]::after,
+.studio[data-view="explain"] .st-rtabs [data-v="explain"]::after,
+.studio[data-view="chart"] .st-rtabs [data-v="chart"]::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--opteryx-orange);
+}
+.st-panels {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+}
+.st-panels > [role="tabpanel"] {
+    height: 100%;
+}
+.st-panels > [hidden] {
+    display: none;
+}
+.st-grid {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--font-mono);
+    font-size: 12px;
+}
+.st-grid th {
+    padding: 7px 18px;
+    text-align: right;
+    font-family: var(--font-display);
+    font-weight: 600;
+    background: var(--pale-accent);
+    border-bottom: 1px solid var(--border);
+}
+.st-grid td {
+    padding: 4px 18px;
+    text-align: right;
+    border-bottom: 1px solid var(--muted-border);
+}
+.st-grid td:first-child {
+    width: 40px;
+    text-align: left;
+    color: var(--muted-2);
+}
+
+.st-plan {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 16px 20px;
+}
+.st-op {
+    width: min(100%, 380px);
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--r-l);
+    background: var(--bg);
+}
+.st-op-2 {
+    margin-left: 28px;
+}
+.st-op-3 {
+    margin-left: 56px;
+}
+.st-op-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+}
+.st-op-head b {
+    font-weight: 600;
+    font-size: 12.5px;
+}
+.st-op-head span,
+.st-op-io {
+    font-family: var(--font-mono);
+    font-size: 11px;
+}
+.st-op-head span {
+    color: var(--muted);
+}
+.st-op-note {
+    margin-top: 3px;
+    font-size: 11.5px;
+    color: var(--muted);
+}
+.st-slowest {
+    display: inline-block;
+    margin-top: 6px;
+    padding: 2px 7px;
+    border-radius: 4px;
+    background: var(--opteryx-orange);
+    color: var(--on-accent);
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    text-transform: uppercase;
+}
+.st-op-bar {
+    height: 3px;
+    margin: 8px 0 6px;
+    border-radius: 3px;
+    background: var(--panel);
+    overflow: hidden;
+}
+.st-op-bar i {
+    display: block;
+    height: 100%;
+    min-width: 6px;
+    border-radius: 3px;
+    background: var(--opteryx-teal);
+}
+.st-op-bar-hot i {
+    background: var(--danger);
+}
+.st-op-io {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.st-chart {
+    display: grid;
+    grid-template-columns: 150px minmax(0, 1fr);
+    gap: 16px;
+    height: 100%;
+    padding: 14px 16px;
+    box-sizing: border-box;
+}
+.st-chart-types {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    align-content: start;
+}
+.st-chart-types span {
+    padding: 6px 0;
+    border: 1px solid var(--border);
+    border-radius: var(--r-m);
+    text-align: center;
+    font-size: 12px;
+}
+.st-chart-types .on {
+    background: var(--opteryx-teal);
+    border-color: var(--opteryx-teal);
+    color: var(--on-accent);
+}
+.st-chart-fig {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    margin: 0;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--r-l);
+}
+.st-chart-fig figcaption {
+    text-align: center;
+    font-weight: 600;
+    font-size: 13px;
+}
+.st-chart-fig svg {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+}
+.st-axis line {
+    stroke: var(--muted-border);
+}
+.st-ticks text,
+.st-years text {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    fill: var(--muted);
+}
+.st-ticks text {
+    text-anchor: end;
+}
+.st-years text {
+    text-anchor: middle;
+}
+.st-vals text {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    fill: var(--muted);
+}
+.st-bars rect {
+    fill: var(--chart-1);
+}
+.st-status {
+    padding: 6px 14px;
+    border-top: 1px solid var(--border);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    text-align: right;
+    color: var(--muted);
+}
+
+.studio-features {
+    list-style: none;
+    margin: 36px 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px 32px;
+}
+.studio-features li {
+    position: relative;
+    padding-left: 24px;
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--text);
+}
+.studio-features li::before {
+    content: "";
+    position: absolute;
+    left: 3px;
+    top: 5px;
+    width: 5px;
+    height: 10px;
+    border-right: 2px solid var(--opteryx-teal);
+    border-bottom: 2px solid var(--opteryx-teal);
+    transform: rotate(45deg);
+}
+.studio-note {
+    margin: 20px 0 0;
+    font-size: 13px;
+    color: var(--muted);
+}
+
+@media (max-width: 900px) {
+    .studio-features {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+/* On a phone the catalog goes and the editor scrolls sideways; the frame
+   keeps Studio's proportions rather than shrinking into illegibility. */
+@media (max-width: 720px) {
+    .st-app {
+        grid-template-columns: minmax(0, 1fr);
+        height: 560px;
+    }
+    .st-side {
+        display: none;
+    }
+    .st-editor {
+        font-size: 11.5px;
+        overflow-x: auto;
+    }
+    .st-editor .ln {
+        width: 30px;
+        padding-right: 10px;
+    }
+    .st-grid th,
+    .st-grid td {
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+    .st-chart {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .st-chart-types {
+        display: none;
+    }
+    .st-op-2 {
+        margin-left: 14px;
+    }
+    .st-op-3 {
+        margin-left: 28px;
+    }
+    .st-op-io {
+        font-size: 10px;
+    }
+    .studio-tabs button {
+        padding: 8px 12px;
+    }
+    .studio-features {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

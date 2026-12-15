@@ -1,0 +1,4 @@
+<!--!Tabler Icons v3 - MIT License - https://tabler.io/icons-->
+<!-- Tabler's connection, for Traverse. fill="none" on every path: the menu
+     styles fill paths, and without it the circles render as solid dots. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path fill="none" d="M15 6.5a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0"/><path fill="none" d="M4 17.5a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0"/><path fill="none" d="M8.5 15.5l7 -7"/></svg>

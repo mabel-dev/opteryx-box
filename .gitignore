@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+.venv/
+data/
+scratch/
+*.egg-info/
+.venv-verify/

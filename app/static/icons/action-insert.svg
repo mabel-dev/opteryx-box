@@ -1,0 +1,20 @@
+<!--!Tabler Icons v3 - MIT License - https://tabler.io/icons-->
+<!-- arrow-bar-to-right: "push this into the editor". Deliberately not a
+     down-arrow — that reads as download, and arrow-down-outline is already
+     the sort indicator in the dataset details list. -->
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path fill="none" d="M14 12l-10 0" />
+  <path fill="none" d="M14 12l-4 4" />
+  <path fill="none" d="M14 12l-4 -4" />
+  <path fill="none" d="M20 4l0 16" />
+</svg>

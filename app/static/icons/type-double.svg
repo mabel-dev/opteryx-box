@@ -1,0 +1,19 @@
+<!-- π — float/double. Drawn to match the Tabler type-* set it sits beside
+     (24px box, 2px round strokes) rather than dropped in as a typographic
+     glyph: both legs curve, the way the reference symbol does, so it reads
+     as lowercase pi and not a capital Π at 14px. -->
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path fill="none" d="M5 7h14" />
+  <path fill="none" d="M9.5 7c0 4 -.5 8 -1.5 11" />
+  <path fill="none" d="M14.5 7v8.5a2.5 2.5 0 0 0 3.5 2" />
+</svg>

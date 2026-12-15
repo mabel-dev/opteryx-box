@@ -1,0 +1,946 @@
+/* ==========================================================================
+   Native "Upload dataset" drawer — styles for /js/upload-drawer.js.
+   Everything is scoped under #drawer-upload so the small utility classes the
+   ported markup relies on (flex, gap-*, text-slate-*, …) can't leak into the
+   rest of the studio. Colours map to the studio theme vars so the drawer
+   works in both light and dark mode.
+   ========================================================================== */
+
+.upload-body {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 12px 14px 16px;
+    overflow-y: auto;
+    min-height: 0;
+}
+
+/* ---- Drop zone -------------------------------------------------------- */
+#drawer-upload .upload-drop {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 18px 12px;
+    border: 1.5px dashed var(--ide-border);
+    border-radius: var(--r-s);
+    text-align: center;
+    background: var(--ide-surface-2);
+    transition:
+        border-color 0.15s,
+        background 0.15s;
+}
+#drawer-upload .upload-drop.ring-2 {
+    border-color: var(--opteryx-teal);
+    background: var(--accent-soft);
+}
+#drawer-upload .upload-headline {
+    font-size: 12px;
+    color: var(--ide-text);
+    font-weight: 500;
+}
+#drawer-upload .upload-browse-btn {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--on-accent);
+    background: var(--opteryx-teal);
+    border: none;
+    border-radius: 6px;
+    padding: 5px 14px;
+    cursor: pointer;
+}
+#drawer-upload .upload-browse-btn:hover {
+    filter: brightness(1.05);
+}
+#drawer-upload .upload-meta {
+    font-size: 10px;
+    color: var(--ide-text-faint);
+    line-height: 1.4;
+}
+
+/* ---- Cards ------------------------------------------------------------ */
+#drawer-upload .upload-card {
+    border: 1px solid var(--ide-border);
+    border-radius: var(--r-s);
+    padding: 10px 12px;
+    background: var(--ide-surface);
+}
+#drawer-upload .upload-card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+#drawer-upload .upload-card-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ide-text);
+}
+#drawer-upload .upload-card-sub {
+    font-size: 10.5px;
+    color: var(--ide-text-muted);
+    line-height: 1.4;
+    margin-top: 2px;
+}
+
+/* ---- Files list + schema preview ------------------------------------- */
+#drawer-upload .upload-files-list,
+#drawer-upload .upload-schema-preview {
+    margin-top: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+#drawer-upload .upload-empty {
+    font-size: 11px;
+    color: var(--ide-text-faint);
+    padding: 4px 0;
+}
+#drawer-upload .upload-file-row {
+    background: var(--ide-surface-2);
+    border: 1px solid var(--ide-border);
+    border-radius: var(--r-s);
+    padding: 8px;
+}
+#drawer-upload .upload-file-row-error {
+    border-color: var(--danger);
+    background: color-mix(in srgb, var(--danger) 6%, transparent);
+}
+#drawer-upload .progress-track {
+    position: relative;
+    overflow: hidden;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--ide-border);
+}
+#drawer-upload .progress-bar {
+    height: 100%;
+    background: var(--opteryx-teal);
+    border-radius: 999px;
+    width: 0;
+    transition: width 0.2s;
+}
+/* Shown between "file picked" and the first progress event — the upload
+   session round-trip happens in that gap and used to look like nothing. */
+#drawer-upload .progress-bar.indeterminate {
+    width: 40%;
+    transition: none;
+    animation: upload-indeterminate 1.1s ease-in-out infinite;
+}
+@keyframes upload-indeterminate {
+    0% {
+        transform: translateX(-110%);
+    }
+    100% {
+        transform: translateX(260%);
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    #drawer-upload .progress-bar.indeterminate {
+        width: 100%;
+        opacity: 0.35;
+        animation: none;
+    }
+}
+#drawer-upload .file-status {
+    font-size: 10.5px;
+    color: var(--ide-text-muted);
+    line-height: 1.4;
+}
+#drawer-upload .file-status-error {
+    color: var(--danger);
+    font-weight: 500;
+}
+#drawer-upload .uploaded-size {
+    font-size: 10.5px;
+    color: var(--ide-text-muted);
+}
+#drawer-upload .cancel,
+#drawer-upload .remove,
+#drawer-upload .server-remove {
+    border: none;
+    background: none;
+    color: var(--ide-text-muted);
+    cursor: pointer;
+    padding: 2px;
+    border-radius: 4px;
+    display: inline-flex;
+    align-items: center;
+}
+#drawer-upload .cancel:hover,
+#drawer-upload .remove:hover,
+#drawer-upload .server-remove:hover {
+    color: var(--danger);
+    background: var(--ide-hover);
+}
+
+/* ---- Commit form ------------------------------------------------------ */
+#drawer-upload .upload-form {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin-top: 6px;
+}
+#drawer-upload .upload-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+#drawer-upload .upload-label {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--ide-text-muted);
+}
+#drawer-upload .upload-label-muted {
+    color: var(--ide-text-faint);
+    font-weight: 400;
+}
+#drawer-upload .upload-control {
+    width: 100%;
+    box-sizing: border-box;
+    font-size: 12px;
+    padding: 6px 8px;
+    border: 1px solid var(--ide-border);
+    border-radius: var(--r-s);
+    background: var(--ide-surface);
+    color: var(--ide-text);
+}
+#drawer-upload .upload-control:focus {
+    outline: none;
+    border-color: var(--opteryx-teal);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+}
+#drawer-upload .upload-radio-group {
+    display: flex;
+    gap: 14px;
+}
+#drawer-upload .upload-radio {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11.5px;
+    color: var(--ide-text);
+    cursor: pointer;
+}
+#drawer-upload .upload-form-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 2px;
+}
+#drawer-upload .upload-primary-btn,
+#drawer-upload .upload-ghost-btn,
+#drawer-upload .ghost-btn {
+    font-size: 11.5px;
+    font-weight: 600;
+    border-radius: 6px;
+    padding: 6px 12px;
+    cursor: pointer;
+    border: 1px solid transparent;
+}
+#drawer-upload .upload-primary-btn {
+    background: var(--opteryx-teal);
+    color: var(--on-accent);
+    border-color: var(--opteryx-teal);
+}
+#drawer-upload .upload-primary-btn:hover {
+    filter: brightness(1.05);
+}
+#drawer-upload .upload-primary-btn:disabled,
+#drawer-upload .upload-primary-btn.opacity-60 {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+#drawer-upload .upload-ghost-btn,
+#drawer-upload .ghost-btn {
+    background: var(--ide-surface);
+    color: var(--ide-text-muted);
+    border-color: var(--ide-border);
+}
+#drawer-upload .upload-ghost-btn:hover,
+#drawer-upload .ghost-btn:hover {
+    background: var(--ide-hover);
+    color: var(--ide-text);
+}
+#drawer-upload .upload-ghost-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+/* ---- Error banner ----------------------------------------------------- */
+/* The dataset-collision note. Not an error -- the upload has not failed and may
+   never fail -- so it reads as a quiet aside rather than a red banner. It only
+   says what will happen if the name is already taken, which this drawer cannot
+   resolve for you: creating is all it does. */
+#drawer-upload .upload-note {
+    font-size: 10.5px;
+    line-height: 1.45;
+    color: var(--ide-text-muted);
+    border-left: 2px solid var(--ide-border);
+    border-radius: 0;
+    padding-left: 8px;
+}
+#drawer-upload .upload-note:empty {
+    display: none;
+}
+
+#drawer-upload .upload-error-banner {
+    border: 1px solid var(--danger);
+    border-radius: var(--r-s);
+    padding: 8px 10px;
+    background: color-mix(in srgb, var(--danger) 8%, transparent);
+}
+#drawer-upload .upload-error-title {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--danger);
+    margin-bottom: 2px;
+}
+#drawer-upload .upload-error-content {
+    font-size: 11px;
+    color: var(--danger);
+    line-height: 1.45;
+}
+
+/* ---- Inspect issues --------------------------------------------------- */
+/* Same danger-tinted banner as above, but the body is a structured listing
+   rather than a paragraph: file, then one labelled row per issue, then the
+   offending column names as chips. The chips are what make this fit — a
+   16-column list wraps as a grid of short tokens instead of one long
+   comma-run pushed off the right edge of a ~300px drawer. See
+   upload-drawer.js renderIssueBody() for the parse. */
+#drawer-upload .upload-issues {
+    border: 1px solid color-mix(in srgb, var(--danger) 40%, transparent);
+    border-radius: var(--r-s);
+    padding: 9px 10px 10px;
+    background: color-mix(in srgb, var(--danger) 7%, transparent);
+    margin-bottom: 10px;
+}
+#drawer-upload .upload-issues-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 7px;
+}
+#drawer-upload .upload-issues-title {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--danger);
+}
+/* The count sits in the title row so "how bad is this?" is answered before
+   any of the detail is read. */
+#drawer-upload .upload-issues-count {
+    font-size: 9.5px;
+    font-weight: 600;
+    line-height: 1;
+    padding: 2px 6px;
+    border-radius: var(--r-pill);
+    color: var(--danger);
+    /* Kept light: at 9.5px this is small text, so it needs 4.5:1 against its
+       own fill, and the fill sits on top of the banner's own tint — the two
+       compound. 5% is what clears 4.5:1 in both themes while the pill still
+       reads as a pill. */
+    background: color-mix(in srgb, var(--danger) 5%, transparent);
+}
+/* Filenames are data, so they get the mono face — and they're the only
+   full-strength text in the block, which is what makes a multi-file result
+   scannable. */
+#drawer-upload .upload-issue-file {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ide-text);
+    margin-top: 8px;
+    margin-bottom: 4px;
+    word-break: break-all;
+}
+#drawer-upload .upload-issue-file:first-of-type {
+    margin-top: 0;
+}
+#drawer-upload .upload-issue + .upload-issue {
+    margin-top: 6px;
+}
+#drawer-upload .upload-issue-head {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+}
+#drawer-upload .upload-issue-label {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--danger);
+}
+#drawer-upload .upload-issue-n {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--ide-text-muted);
+}
+#drawer-upload .upload-issue-cols {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px;
+    margin-top: 4px;
+}
+#drawer-upload .upload-issue-col {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    line-height: 1.3;
+    padding: 2px 5px;
+    border-radius: var(--r-xs);
+    color: var(--ide-text);
+    background: color-mix(in srgb, var(--danger) 12%, transparent);
+    word-break: break-all;
+}
+#drawer-upload .upload-issue-col--more {
+    font-family: var(--font-display);
+    color: var(--ide-text-muted);
+    background: transparent;
+}
+#drawer-upload .upload-issue-detail {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 4px;
+    flex-wrap: wrap;
+}
+#drawer-upload .upload-issue-type {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--ide-text-muted);
+}
+#drawer-upload .upload-issue-arrow {
+    font-size: 10px;
+    color: var(--ide-text-faint);
+}
+/* Fallback for a message shape the parser doesn't recognise. */
+#drawer-upload .upload-issue-text {
+    font-size: 11px;
+    line-height: 1.45;
+    color: var(--danger);
+}
+
+/* --danger (#cb0101) is ~2.9:1 against the dark IDE surface — under the 4.5:1
+   text minimum, and every tint derived from it comes out a muddy near-black
+   red. Swap to the brighter dark-only variant, the same substitution
+   studio.css already makes for .var-btn-danger and the dark status pills.
+   The error banner above shares the problem and the fix. */
+[data-theme="dark"] #drawer-upload .upload-error-banner {
+    border-color: color-mix(in srgb, var(--status-danger-text) 45%, transparent);
+    background: color-mix(in srgb, var(--status-danger-text) 10%, transparent);
+}
+[data-theme="dark"] #drawer-upload .upload-error-title,
+[data-theme="dark"] #drawer-upload .upload-error-content {
+    color: var(--status-danger-text);
+}
+/* The tint percentages are lower than the light theme's: on dark, a tint
+   LIGHTENS the surface, so every muted foreground in the block loses contrast
+   as it climbs. 7%/12% keeps the faintest text (the "+N more" chip) above
+   4.5:1 while the banner still reads as tinted. */
+[data-theme="dark"] #drawer-upload .upload-issues {
+    border-color: color-mix(in srgb, var(--status-danger-text) 34%, transparent);
+    background: color-mix(in srgb, var(--status-danger-text) 7%, transparent);
+}
+[data-theme="dark"] #drawer-upload .upload-issues-title,
+[data-theme="dark"] #drawer-upload .upload-issue-label,
+[data-theme="dark"] #drawer-upload .upload-issue-text {
+    color: var(--status-danger-text);
+}
+[data-theme="dark"] #drawer-upload .upload-issues-count {
+    color: var(--status-danger-text);
+    background: color-mix(in srgb, var(--status-danger-text) 10%, transparent);
+}
+/* The chip carries a column name — it stays --ide-text so the data reads at
+   full strength; only the tint behind it moves to the brighter red. */
+[data-theme="dark"] #drawer-upload .upload-issue-col {
+    background: color-mix(in srgb, var(--status-danger-text) 15%, transparent);
+}
+
+/* ==========================================================================
+   Scoped utility shims — the ported markup (file rows, schema rows, inspect
+   issues) is generated with Tailwind-style class names. These reproduce just
+   the utilities that markup uses, scoped so they never touch the rest of the
+   app. Colours route through theme vars for dark-mode safety.
+   ========================================================================== */
+#drawer-upload .flex {
+    display: flex;
+}
+#drawer-upload .inline-flex {
+    display: inline-flex;
+}
+#drawer-upload .items-center {
+    align-items: center;
+}
+#drawer-upload .justify-between {
+    justify-content: space-between;
+}
+#drawer-upload .justify-center {
+    justify-content: center;
+}
+#drawer-upload .flex-1 {
+    flex: 1 1 0%;
+}
+#drawer-upload .flex-shrink-0 {
+    flex-shrink: 0;
+}
+#drawer-upload .min-w-0 {
+    min-width: 0;
+}
+#drawer-upload .w-full {
+    width: 100%;
+}
+#drawer-upload .w-0 {
+    width: 0;
+}
+#drawer-upload .w-4 {
+    width: 16px;
+}
+#drawer-upload .h-4 {
+    height: 16px;
+}
+#drawer-upload .w-3\.5 {
+    width: 14px;
+}
+#drawer-upload .h-3\.5 {
+    height: 14px;
+}
+#drawer-upload .h-1 {
+    height: 4px;
+}
+#drawer-upload .gap-1 {
+    gap: 4px;
+}
+#drawer-upload .gap-2 {
+    gap: 8px;
+}
+#drawer-upload .gap-3 {
+    gap: 12px;
+}
+#drawer-upload .ml-auto {
+    margin-left: auto;
+}
+#drawer-upload .ml-4 {
+    margin-left: 16px;
+}
+#drawer-upload .mr-3 {
+    margin-right: 12px;
+}
+#drawer-upload .mt-1 {
+    margin-top: 4px;
+}
+#drawer-upload .mt-2 {
+    margin-top: 8px;
+}
+#drawer-upload .mb-1 {
+    margin-bottom: 4px;
+}
+#drawer-upload .p-1 {
+    padding: 4px;
+}
+#drawer-upload .p-3 {
+    padding: 12px;
+}
+#drawer-upload .px-2 {
+    padding-left: 8px;
+    padding-right: 8px;
+}
+#drawer-upload .py-1 {
+    padding-top: 4px;
+    padding-bottom: 4px;
+}
+#drawer-upload .rounded {
+    border-radius: 4px;
+}
+#drawer-upload .rounded-lg {
+    border-radius: 8px;
+}
+#drawer-upload .overflow-hidden {
+    overflow: hidden;
+}
+#drawer-upload .overflow-y-auto {
+    overflow-y: auto;
+}
+#drawer-upload .max-h-48 {
+    max-height: 12rem;
+}
+#drawer-upload .truncate {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+#drawer-upload .break-words {
+    overflow-wrap: anywhere;
+}
+#drawer-upload .font-code {
+    font-family: var(--font-mono);
+}
+#drawer-upload .font-medium {
+    font-weight: 500;
+}
+#drawer-upload .font-semibold {
+    font-weight: 600;
+}
+#drawer-upload .text-xs {
+    font-size: 11px;
+}
+#drawer-upload .text-sm {
+    font-size: 12px;
+}
+#drawer-upload .text-slate-400 {
+    color: var(--ide-text-faint);
+}
+#drawer-upload .text-slate-500 {
+    color: var(--ide-text-muted);
+}
+#drawer-upload .text-slate-600 {
+    color: var(--ide-text-muted);
+}
+#drawer-upload .text-slate-700 {
+    color: var(--ide-text);
+}
+#drawer-upload .text-red-600,
+#drawer-upload .text-red-700,
+#drawer-upload .text-red-800 {
+    color: var(--danger);
+}
+#drawer-upload .text-emerald-700 {
+    color: var(--success);
+}
+#drawer-upload .hover\:text-emerald-800:hover {
+    color: var(--success);
+}
+#drawer-upload .bg-emerald-500 {
+    background: var(--success);
+}
+#drawer-upload .bg-slate-100 {
+    background: var(--ide-surface-2);
+}
+#drawer-upload .bg-red-50 {
+    background: color-mix(in srgb, var(--danger) 8%, transparent);
+}
+#drawer-upload .border {
+    border: 1px solid var(--ide-border);
+}
+#drawer-upload .border-red-200 {
+    border-color: color-mix(in srgb, var(--danger) 35%, transparent);
+}
+#drawer-upload .opacity-80 {
+    opacity: 0.8;
+}
+/* The list-disc / list-[circle] / space-y-* shims that used to sit here
+   existed only for the inspect-issues nested bullet list, which is now the
+   structured .upload-issues block above. No markup generates those class
+   names any more. */
+#drawer-upload .hidden {
+    display: none;
+}
+
+/* ==========================================================================
+   Contract uploader (/js/upload-drawer-v2.js)
+   --------------------------------------------------------------------------
+   The Fields card stopped being a read-only list and became the place a schema
+   is agreed, so it needs controls the old drawer never had: a mode chooser, a
+   per-column type control, and a sampled value under each name. Everything
+   below is scoped to #drawer-upload and built from the same --ide-* tokens as
+   the cards above, so light and dark both work without a second palette.
+   ========================================================================== */
+
+/* ---- Files ------------------------------------------------------------ */
+#drawer-upload .upload-file-head {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 6px;
+}
+#drawer-upload .upload-file-name {
+    flex: 1;
+    min-width: 0;
+    font-size: 11.5px;
+    color: var(--ide-text);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+#drawer-upload .upload-file-size {
+    font-size: 10.5px;
+    color: var(--ide-text-faint);
+    font-variant-numeric: tabular-nums;
+    flex: none;
+}
+#drawer-upload .upload-file-remove {
+    flex: none;
+    border: none;
+    background: none;
+    color: var(--ide-text-faint);
+    font-size: 14px;
+    line-height: 1;
+    padding: 0 2px;
+    cursor: pointer;
+    border-radius: 4px;
+}
+#drawer-upload .upload-file-remove:hover {
+    color: var(--danger);
+    background: var(--ide-hover);
+}
+
+/* ---- Where the column types come from --------------------------------- */
+#drawer-upload .upload-modes {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 8px 0;
+}
+/* Two answers to one question, so one bordered card with a rule between them
+   rather than two cards that read as two separate decisions. */
+#drawer-upload .upload-modes.is-grouped {
+    gap: 0;
+    border: 1px solid var(--ide-border);
+    border-radius: var(--r-s);
+    overflow: hidden;
+}
+#drawer-upload .upload-modes.is-grouped .upload-mode {
+    border: none;
+    border-radius: 0;
+    border-bottom: 1px solid var(--ide-border);
+}
+#drawer-upload .upload-modes.is-grouped .upload-mode:last-child {
+    border-bottom: none;
+}
+#drawer-upload .upload-mode {
+    display: grid;
+    grid-template-columns: 13px 1fr;
+    gap: 2px 8px;
+    align-items: start;
+    width: 100%;
+    text-align: left;
+    padding: 8px 10px;
+    border: 1px solid var(--ide-border);
+    border-radius: var(--r-s);
+    background: var(--ide-surface);
+    cursor: pointer;
+    font: inherit;
+    color: inherit;
+}
+#drawer-upload .upload-mode:hover {
+    background: var(--ide-surface-2);
+}
+#drawer-upload .upload-mode[aria-checked="true"] {
+    border-color: var(--opteryx-teal);
+    background: var(--accent-soft);
+}
+#drawer-upload .upload-mode-dot {
+    width: 12px;
+    height: 12px;
+    margin-top: 2px;
+    border: 1px solid var(--ide-border);
+    border-radius: 999px;
+    background: var(--ide-surface);
+    display: grid;
+    place-items: center;
+}
+#drawer-upload .upload-mode[aria-checked="true"] .upload-mode-dot {
+    border-color: var(--opteryx-teal);
+}
+#drawer-upload .upload-mode[aria-checked="true"] .upload-mode-dot::after {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--opteryx-teal);
+}
+#drawer-upload .upload-mode-title {
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--ide-text);
+}
+#drawer-upload .upload-mode-detail {
+    grid-column: 2;
+    font-size: 10.5px;
+    line-height: 1.4;
+    color: var(--ide-text-muted);
+}
+
+/* ---- The schema itself ------------------------------------------------- */
+#drawer-upload .upload-schema-table {
+    border: 1px solid var(--ide-border);
+    border-radius: var(--r-s);
+    overflow: hidden;
+}
+#drawer-upload .upload-schema-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+    align-items: center;
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--ide-border);
+}
+#drawer-upload .upload-schema-row:last-child {
+    border-bottom: none;
+}
+#drawer-upload .upload-schema-row.is-ignored {
+    background: var(--ide-surface-2);
+}
+#drawer-upload .upload-schema-row.is-ignored .upload-schema-name {
+    text-decoration: line-through;
+    color: var(--ide-text-faint);
+}
+#drawer-upload .upload-schema-name {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ide-text);
+    min-width: 0;
+    overflow: hidden;
+}
+/* The sampled value, under the name. This is the whole reason the card is
+   worth looking at: `published` next to 2026-08-01T04:22:07Z reads as wrong
+   in a way that `published: VARCHAR` never does. */
+#drawer-upload .upload-schema-sample {
+    display: block;
+    margin-top: 1px;
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-style: normal;
+    color: var(--ide-text-faint);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+/* Range, nulls and "was X": the facts under the values. Same line style,
+   one step quieter, so the values stay what the eye lands on. */
+#drawer-upload .upload-schema-stats {
+    display: block;
+    margin-top: 1px;
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-style: normal;
+    color: var(--ide-text-faint);
+    opacity: 0.85;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+/* Values the chosen type refuses. Counted with the write's own casts, so this
+   is the upload's failure said early, and it is styled as one. */
+#drawer-upload .upload-schema-bad {
+    display: block;
+    margin-top: 2px;
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-style: normal;
+    color: var(--danger);
+    /* Wraps, unlike the lines above: the offending values are the end of the
+       line and the part that says what to fix. */
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+#drawer-upload .upload-schema-row.is-refused {
+    background: color-mix(in srgb, var(--danger) 5%, transparent);
+}
+/* Where the numbers came from - a sample or the whole file - said once. */
+#drawer-upload .upload-schema-basis {
+    margin: 0 0 5px;
+    font-size: 10px;
+    color: var(--ide-text-muted);
+}
+#drawer-upload .upload-schema-type {
+    width: 120px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    padding: 3px 2px 3px 5px;
+    border: 1px solid var(--ide-border);
+    border-radius: 4px;
+    background: var(--ide-surface);
+    color: var(--ide-text);
+    cursor: pointer;
+}
+#drawer-upload .upload-schema-type:focus {
+    outline: none;
+    border-color: var(--opteryx-teal);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+}
+/* Edited by you, which is not a warning.
+   Orange sat next to a red blocking issue and read as one - a control turning
+   amber with no text says "there is a problem here" when the only thing that
+   happened is that somebody answered the question. Indigo is the studio's own
+   neutral (it is the IDE's header rule), so this marks the row as touched
+   without claiming anything is wrong. The subline says what it was. */
+#drawer-upload .upload-schema-type.is-changed {
+    border-color: var(--opteryx-indigo-line, #666699);
+    background: color-mix(in srgb, var(--opteryx-indigo-line, #666699) 8%, transparent);
+    color: var(--ide-text);
+}
+/* Existing-dataset mode: the types are the catalog's, so they are read-only
+   and each carries what will be done to get there. */
+#drawer-upload .upload-schema-declared {
+    display: grid;
+    justify-items: end;
+    gap: 2px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--ide-text);
+}
+#drawer-upload .upload-chip {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: var(--ide-surface-2);
+    color: var(--ide-text-muted);
+}
+#drawer-upload .upload-chip.is-cast {
+    background: var(--accent-soft);
+    color: var(--opteryx-teal);
+}
+#drawer-upload .upload-chip.is-widen,
+#drawer-upload .upload-chip.is-retag {
+    background: rgba(255, 165, 3, 0.14);
+    color: #8a5a00;
+}
+
+/* ---- Issues ------------------------------------------------------------ */
+#drawer-upload .upload-issue {
+    margin-top: 6px;
+    padding: 7px 9px;
+    border-radius: var(--r-s);
+    font-size: 10.5px;
+    line-height: 1.45;
+}
+#drawer-upload .upload-issue.is-blocking {
+    background: color-mix(in srgb, var(--danger) 8%, transparent);
+    color: var(--danger);
+}
+#drawer-upload .upload-issue.is-warning {
+    background: rgba(255, 165, 3, 0.12);
+    color: #7a5100;
+}
+#drawer-upload .upload-issue-action {
+    display: block;
+    margin-top: 5px;
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 4px;
+    border: 1px solid currentColor;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+}
+#drawer-upload .upload-issue-action:hover {
+    background: var(--ide-surface);
+}
+
+/* ---- Status ------------------------------------------------------------ */
+#drawer-upload .upload-status {
+    font-size: 11px;
+    line-height: 1.45;
+    color: var(--ide-text-muted);
+    margin-top: 6px;
+}
+#drawer-upload .upload-status.is-ok {
+    color: var(--success);
+    font-weight: 500;
+}
+#drawer-upload .upload-status.is-error {
+    color: var(--danger);
+}

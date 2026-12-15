@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sign in &middot; Opteryx</title>
+    <link rel="icon" type="image/svg+xml" href="/img/favicon.svg" />
+    <link rel="stylesheet" href="/css/style.css" />
+    <script src="/config.js"></script>
+    <style>
+      body { display: flex; align-items: center; justify-content: center;
+             min-height: 100vh; margin: 0; }
+      .signin { width: min(360px, 90vw); padding: 2rem; }
+      .signin h1 { font-size: 1.25rem; margin: 0 0 1.5rem; }
+      .signin label { display: block; font-size: .8rem; margin: 0 0 .25rem; }
+      .signin input { width: 100%; padding: .6rem; margin: 0 0 1rem;
+                      box-sizing: border-box; }
+      .signin button { width: 100%; padding: .6rem; cursor: pointer; }
+      .error { color: #b00020; font-size: .85rem; min-height: 1.2em;
+               margin: 0 0 .75rem; }
+    </style>
+  </head>
+  <body>
+    <form class="signin" id="signin">
+      <h1>Opteryx</h1>
+      <p class="error" id="error"></p>
+      <label for="username">Username</label>
+      <input id="username" name="username" autocomplete="username" required autofocus />
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password"
+             autocomplete="current-password" required />
+      <button type="submit" id="submit">Sign in</button>
+    </form>
+    <script>
+      document.getElementById("signin").addEventListener("submit", async function (event) {
+        event.preventDefault();
+        var error = document.getElementById("error");
+        var submit = document.getElementById("submit");
+        error.textContent = "";
+        submit.disabled = true;
+        submit.textContent = "Signing in\u2026";
+
+        var body = new URLSearchParams();
+        body.append("grant_type", "client_credentials");
+        body.append("client_id", document.getElementById("username").value);
+        body.append("client_secret", document.getElementById("password").value);
+
+        try {
+          var response = await fetch("/token", {
+            method: "POST",
+            headers: { "Content-Type": "application/x-www-form-urlencoded" },
+            body: body,
+          });
+          var data = await response.json();
+          if (!response.ok || !data.access_token) {
+            throw new Error(data.detail || "Sign-in failed");
+          }
+          // The key names the Studio's APIAdapter and TokenManager read.
+          localStorage.setItem("opteryx_auth_token", data.access_token);
+          localStorage.setItem("opteryx_refresh_token", data.refresh_token);
+          window.location.href = "/studio/index.html";
+        } catch (failure) {
+          error.textContent = failure.message || "Sign-in failed";
+          submit.disabled = false;
+          submit.textContent = "Sign in";
+        }
+      });
+    </script>
+  </body>
+</html>

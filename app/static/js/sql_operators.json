@@ -1,0 +1,326 @@
+{
+    "_generated_by": "scripts/generate_sql_operators.py from opteryx-core/reference",
+    "categories": [
+        {
+            "title": "Comparison Operators",
+            "items": [
+                {
+                    "symbol": "@>>",
+                    "name": "Array contains all",
+                    "description": "Array contains-all operator."
+                },
+                {
+                    "symbol": "@>",
+                    "name": "Array contains any",
+                    "description": "Array containment operator."
+                },
+                {
+                    "symbol": "ILIKE",
+                    "name": "Case-insensitive like",
+                    "description": "Case-insensitive pattern match comparison."
+                },
+                {
+                    "symbol": "=",
+                    "name": "Equals",
+                    "description": "Equality comparison."
+                },
+                {
+                    "symbol": ">",
+                    "name": "Greater than",
+                    "description": "Greater-than comparison."
+                },
+                {
+                    "symbol": ">=",
+                    "name": "Greater than or equal",
+                    "description": "Greater-than-or-equal comparison."
+                },
+                {
+                    "symbol": "<<=",
+                    "name": "IP contained by",
+                    "description": "IPv4 CIDR containment operator."
+                },
+                {
+                    "symbol": ">>=",
+                    "name": "IP contains",
+                    "description": "IPv4 CIDR containment operator, reversed."
+                },
+                {
+                    "symbol": "IN",
+                    "name": "In list",
+                    "description": "Membership comparison."
+                },
+                {
+                    "symbol": "@?",
+                    "name": "JSON path exists",
+                    "description": "JSON path existence operator."
+                },
+                {
+                    "symbol": "<",
+                    "name": "Less than",
+                    "description": "Less-than comparison."
+                },
+                {
+                    "symbol": "<=",
+                    "name": "Less than or equal",
+                    "description": "Less-than-or-equal comparison."
+                },
+                {
+                    "symbol": "LIKE",
+                    "name": "Like",
+                    "description": "Pattern match comparison."
+                },
+                {
+                    "symbol": "NOT ILIKE",
+                    "name": "Not case-insensitive like",
+                    "description": "Negated case-insensitive pattern match comparison."
+                },
+                {
+                    "symbol": "!=",
+                    "name": "Not equals",
+                    "description": "Inequality comparison.",
+                    "aliases": [
+                        "<>"
+                    ]
+                },
+                {
+                    "symbol": "NOT IN",
+                    "name": "Not in list",
+                    "description": "Negated membership comparison."
+                },
+                {
+                    "symbol": "NOT LIKE",
+                    "name": "Not like",
+                    "description": "Negated pattern match comparison."
+                },
+                {
+                    "symbol": "NOT RLIKE",
+                    "name": "Not regex like",
+                    "description": "Negated regular expression match comparison.",
+                    "aliases": [
+                        "!~",
+                        "NOT SIMILAR TO"
+                    ]
+                },
+                {
+                    "symbol": "RLIKE",
+                    "name": "Regex like",
+                    "description": "Regular expression match comparison.",
+                    "aliases": [
+                        "~",
+                        "SIMILAR TO"
+                    ]
+                }
+            ]
+        },
+        {
+            "title": "Logical Operators",
+            "items": [
+                {
+                    "symbol": "AND",
+                    "name": "Logical AND",
+                    "description": "Logical conjunction."
+                },
+                {
+                    "symbol": "OR",
+                    "name": "Logical OR",
+                    "description": "Logical disjunction."
+                },
+                {
+                    "symbol": "XOR",
+                    "name": "Logical XOR",
+                    "description": "Logical exclusive OR."
+                },
+                {
+                    "symbol": "NOT",
+                    "name": "Logical negation",
+                    "description": "Logical negation of a boolean expression."
+                }
+            ]
+        },
+        {
+            "title": "Predicate Operators",
+            "items": [
+                {
+                    "symbol": "BETWEEN",
+                    "name": "Between",
+                    "description": "Returns true when the value falls within an inclusive range (a BETWEEN x AND y)."
+                },
+                {
+                    "symbol": "IS FALSE",
+                    "name": "Boolean false test",
+                    "description": "Returns true when the input evaluates to false."
+                },
+                {
+                    "symbol": "IS NOT FALSE",
+                    "name": "Boolean is-not-false test",
+                    "description": "Returns true when the input is not false."
+                },
+                {
+                    "symbol": "IS NOT TRUE",
+                    "name": "Boolean is-not-true test",
+                    "description": "Returns true when the input is not true."
+                },
+                {
+                    "symbol": "IS TRUE",
+                    "name": "Boolean true test",
+                    "description": "Returns true when the input evaluates to true."
+                },
+                {
+                    "symbol": "IS JSON ARRAY",
+                    "name": "JSON array well-formedness test",
+                    "description": "Returns true when the input is JSON text parsing to a JSON array."
+                },
+                {
+                    "symbol": "IS JSON OBJECT",
+                    "name": "JSON object well-formedness test",
+                    "description": "Returns true when the input is JSON text parsing to a JSON object."
+                },
+                {
+                    "symbol": "IS JSON SCALAR",
+                    "name": "JSON scalar well-formedness test",
+                    "description": "Returns true when the input is JSON text parsing to a JSON scalar \u2014 a string, number, boolean or null."
+                },
+                {
+                    "symbol": "IS JSON",
+                    "name": "JSON value well-formedness test",
+                    "description": "Returns true when the input is JSON text parsing to any well-formed JSON document."
+                },
+                {
+                    "symbol": "IS NOT JSON ARRAY",
+                    "name": "Negated JSON array well-formedness test",
+                    "description": "Returns true when the input is NOT JSON text parsing to a JSON array. A malformed document, and a NULL, are both true."
+                },
+                {
+                    "symbol": "IS NOT JSON OBJECT",
+                    "name": "Negated JSON object well-formedness test",
+                    "description": "Returns true when the input is NOT JSON text parsing to a JSON object. A malformed document, and a NULL, are both true."
+                },
+                {
+                    "symbol": "IS NOT JSON SCALAR",
+                    "name": "Negated JSON scalar well-formedness test",
+                    "description": "Returns true when the input is NOT JSON text parsing to a JSON scalar \u2014 a string, number, boolean or null. A malformed document, and a NULL, are both true."
+                },
+                {
+                    "symbol": "IS NOT JSON",
+                    "name": "Negated JSON value well-formedness test",
+                    "description": "Returns true when the input is NOT JSON text parsing to any well-formed JSON document. A malformed document, and a NULL, are both true."
+                },
+                {
+                    "symbol": "NOT BETWEEN",
+                    "name": "Not between",
+                    "description": "Returns true when the value falls outside an inclusive range (a NOT BETWEEN x AND y)."
+                },
+                {
+                    "symbol": "IS NOT NULL",
+                    "name": "Null negation test",
+                    "description": "Returns true when the input is not null."
+                },
+                {
+                    "symbol": "IS NULL",
+                    "name": "Null test",
+                    "description": "Returns true when the input is null."
+                },
+                {
+                    "symbol": "+",
+                    "name": "Numeric identity",
+                    "description": "Returns a numeric expression unchanged."
+                },
+                {
+                    "symbol": "-",
+                    "name": "Numeric negation",
+                    "description": "Negates a numeric expression."
+                }
+            ]
+        },
+        {
+            "title": "Arithmetic Operators",
+            "items": [
+                {
+                    "symbol": "+",
+                    "name": "Addition",
+                    "description": "Addition operator."
+                },
+                {
+                    "symbol": "||",
+                    "name": "Concatenation",
+                    "description": "String concatenation operator."
+                },
+                {
+                    "symbol": "/",
+                    "name": "Division",
+                    "description": "Division operator."
+                },
+                {
+                    "symbol": "DIV",
+                    "name": "Integer division",
+                    "description": "Integer division operator."
+                },
+                {
+                    "symbol": "%",
+                    "name": "Modulo",
+                    "description": "Modulo operator."
+                },
+                {
+                    "symbol": "*",
+                    "name": "Multiplication",
+                    "description": "Multiplication operator."
+                },
+                {
+                    "symbol": "-",
+                    "name": "Subtraction",
+                    "description": "Subtraction operator."
+                }
+            ]
+        },
+        {
+            "title": "Bitwise Operators",
+            "items": [
+                {
+                    "symbol": "&",
+                    "name": "Bitwise AND",
+                    "description": "Bitwise AND operator."
+                },
+                {
+                    "symbol": "|",
+                    "name": "Bitwise OR",
+                    "description": "Bitwise OR operator."
+                },
+                {
+                    "symbol": "^",
+                    "name": "Bitwise XOR",
+                    "description": "Bitwise XOR operator."
+                },
+                {
+                    "symbol": "<<",
+                    "name": "Left shift",
+                    "description": "Left shift operator."
+                },
+                {
+                    "symbol": ">>",
+                    "name": "Right shift",
+                    "description": "Right shift operator."
+                }
+            ]
+        },
+        {
+            "title": "Extraction Operators",
+            "items": [
+                {
+                    "symbol": "->",
+                    "name": "JSON extract",
+                    "description": "JSON extraction operator."
+                },
+                {
+                    "symbol": "->>",
+                    "name": "JSON extract text",
+                    "description": "JSON text extraction operator."
+                },
+                {
+                    "symbol": "[]",
+                    "name": "Subscript access",
+                    "description": "Subscript access operator."
+                }
+            ]
+        }
+    ]
+}

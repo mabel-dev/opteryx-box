@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Page not found — Opteryx</title>
+    <meta name="description" content="That page does not exist on opteryx.app." />
+    <meta name="robots" content="noindex, follow" />
+    <link rel="icon" href="/img/opteryx-icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/css/style.css" />
+
+    <style>
+      .nf {
+        min-height: 60vh;
+        display: flex;
+        align-items: center;
+        padding: 5rem 0 6rem;
+      }
+
+      .nf-inner {
+        max-width: 620px;
+      }
+
+      .nf-code {
+        font-family: var(--font-display);
+        font-size: 0.8rem;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--opteryx-teal);
+        margin-bottom: 0.9rem;
+      }
+
+      .nf h1 {
+        margin-bottom: 1.1rem;
+      }
+
+      .nf-sql {
+        max-width: 100%;
+        overflow-wrap: anywhere;
+        padding: 0.55rem 0.8rem;
+        margin-bottom: 1.4rem;
+        border: 1px solid var(--muted-border);
+        border-radius: var(--radius);
+        background: var(--muted-surface);
+        font-size: 0.9rem;
+        line-height: 1.7;
+        color: var(--muted);
+      }
+
+      .nf-sql code {
+        color: var(--text-deep);
+      }
+
+      .nf .lede {
+        margin-bottom: 2rem;
+      }
+
+      .nf-cta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        margin-bottom: 2.25rem;
+      }
+
+      .nf-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem 1.5rem;
+        font-size: 0.9rem;
+      }
+
+      .nf-links a {
+        color: var(--muted);
+        text-decoration: none;
+      }
+
+      .nf-links a:hover {
+        color: var(--opteryx-teal);
+      }
+    </style>
+  </head>
+  <body>
+
+    <!-- Nav -->
+    <nav class="nav">
+      <div class="wrap nav-inner">
+        <a href="/" class="nav-logo">
+          <svg width="28" height="28" viewBox="300 310 1420 1420" aria-hidden="true">
+            <rect fill="var(--opteryx-teal)" x="300" y="310" width="1420" height="1420" rx="165" ry="165"/>
+            <g fill="var(--on-accent)">
+              <polygon points="718.6,837.06 651.19,666.76 392.74,628.06 555.18,887.01 555.56,887.61 776.33,1077.22 759.67,900.82"/>
+              <path d="M1403.02,1110.35l-359.82-96.07l194.34-111.64l276.03-220.13l0.54-0.43l77.43-112.13l-500.94,91.17l-1.67,0.31L891.97,900.04l25.22-196.91l-21.44-90.03l-128.98,83.28l-36.69,100.49l81.83-24.91L778.25,917l-0.17,0.74L795.03,1097L987,1208.71l-10.81-53.46l90.16,127.83l-4.67,106.63c-19.2,0.56-34.64,16.35-34.64,35.68v4.66h29.31l0,0.01h43.78l57.89-234.19l256.95-17.4l1.31-0.09l190.99-135.08L1403.02,1110.35z"/>
+              <path d="M899.89,1191.19l34.94,89.51l-59.53,108.99h-7.97c-19.68,0-35.7,16.01-35.7,35.7v4.66h65.6l105.18-152.6l-9.51-46.37L899.89,1191.19z"/>
+            </g>
+          </svg>
+          <span>Opteryx</span>
+        </a>
+        <div class="nav-links">
+          <a href="/#platform">Platform</a>
+          <a href="/#studio">Studio</a>
+          <a href="/#surfaces">Connect</a>
+          <a href="/#pricing">Pricing</a>
+          <a href="https://docs.opteryx.app/">Docs</a>
+          <a href="https://docs.opteryx.app/blog">Blog</a>
+        </div>
+        <div class="nav-cta">
+          <a href="/login.html" class="btn-secondary">Sign in</a>
+          <a href="/login.html" class="btn-navy">Start free</a>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Not found -->
+    <section class="nf">
+      <div class="wrap">
+        <div class="nf-inner">
+          <div class="nf-code">Error 404</div>
+          <h1>This page could not be found.</h1>
+          <p class="nf-sql">
+            <code class="mono" id="nf-sql">SELECT this_page FROM site</code>
+            returned no matches.
+          </p>
+          <p class="lede">
+            The link may be out of date, or the address may have a typo in it. Nothing
+            has gone wrong with your data or your queries.
+          </p>
+          <div class="nf-cta">
+            <a href="/" class="btn-navy">Back to home</a>
+            <a href="/studio/" class="btn-secondary">Open Studio</a>
+          </div>
+          <div class="nf-links">
+            <a href="https://docs.opteryx.app/">Documentation</a>
+            <a href="/sql-reference.html">SQL reference</a>
+            <a href="https://docs.opteryx.app/blog">Blog</a>
+            <a href="https://github.com/mabel-dev/opteryx/issues" target="_blank" rel="noopener noreferrer">Report a broken link</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="site">
+      <div class="wrap">
+        <div class="foot-grid">
+
+          <div class="foot-brand">
+            <div class="foot-brand-mark">
+              <svg width="28" height="28" viewBox="300 310 1420 1420" aria-hidden="true">
+                <rect fill="var(--opteryx-teal)" x="300" y="310" width="1420" height="1420" rx="165" ry="165"/>
+                <g fill="var(--on-accent)">
+                  <polygon points="718.6,837.06 651.19,666.76 392.74,628.06 555.18,887.01 555.56,887.61 776.33,1077.22 759.67,900.82"/>
+                  <path d="M1403.02,1110.35l-359.82-96.07l194.34-111.64l276.03-220.13l0.54-0.43l77.43-112.13l-500.94,91.17l-1.67,0.31L891.97,900.04l25.22-196.91l-21.44-90.03l-128.98,83.28l-36.69,100.49l81.83-24.91L778.25,917l-0.17,0.74L795.03,1097L987,1208.71l-10.81-53.46l90.16,127.83l-4.67,106.63c-19.2,0.56-34.64,16.35-34.64,35.68v4.66h29.31l0,0.01h43.78l57.89-234.19l256.95-17.4l1.31-0.09l190.99-135.08L1403.02,1110.35z"/>
+                  <path d="M899.89,1191.19l34.94,89.51l-59.53,108.99h-7.97c-19.68,0-35.7,16.01-35.7,35.7v4.66h65.6l105.18-152.6l-9.51-46.37L899.89,1191.19z"/>
+                </g>
+              </svg>
+              <span class="name">Opteryx</span>
+            </div>
+            <p>A SQL engine, and a hosted workspace built on it. Made by Mabel.</p>
+          </div>
+
+          <div class="foot-col">
+            <h5>Product</h5>
+            <a href="/studio/">Studio</a>
+            <a href="/#pricing">Pricing</a>
+            <a href="/sql-reference.html">SQL reference</a>
+            <a href="https://docs.opteryx.app/blog">Blog</a>
+          </div>
+
+          <div class="foot-col">
+            <h5>Developers</h5>
+            <a href="https://docs.opteryx.app/">Documentation</a>
+            <a href="https://docs.opteryx.app/docs/getting-started/quick-start">Quick start</a>
+            <a href="https://docs.opteryx.app/docs/reference/api/jobs-api">Query API</a>
+            <a href="https://docs.opteryx.app/docs/reference/api/odata-api">OData API</a>
+          </div>
+
+          <div class="foot-col">
+            <h5>Project</h5>
+            <a href="https://github.com/mabel-dev/opteryx" target="_blank" rel="noopener noreferrer">Source on GitHub</a>
+            <a href="https://github.com/mabel-dev/opteryx/issues" target="_blank" rel="noopener noreferrer">Issues</a>
+            <a href="https://docs.opteryx.app/docs/core-concepts/access-and-permissions">Access &amp; permissions</a>
+            <a href="https://opteryx.statuspage.io/" target="_blank" rel="noopener noreferrer">Status</a>
+          </div>
+
+        </div>
+        <div class="foot-legal">
+          <span>&copy; 2026 Mabel. All rights reserved.</span>
+          <span class="mono">Engine licensed Apache-2.0</span>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      // Name the address that was actually requested in the WHERE clause, so
+      // the joke doubles as the diagnostic. textContent only — the path is
+      // attacker-controllable and must never be parsed as markup.
+      (function () {
+        var el = document.getElementById("nf-sql");
+        var path = window.location.pathname + window.location.search;
+        if (!el || window.location.pathname === "/404.html") return;
+        if (path.length > 90) path = path.slice(0, 90) + "…";
+        el.textContent =
+          "SELECT this_page FROM site WHERE path = '" +
+          path.replace(/'/g, "''") + // literal quotes doubled, as SQL requires
+          "'";
+      })();
+    </script>
+
+  </body>
+</html>

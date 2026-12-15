@@ -1,0 +1,43 @@
+[project]
+name = "opteryx-box"
+version = "0.1.0"
+description = "Self-contained, single-container Opteryx: Studio, engine and OData over an Iceberg catalog, with no cloud dependencies"
+requires-python = ">=3.14"
+dependencies = [
+    "fastapi==0.141.1",
+    "uvicorn[standard]==0.38.0",
+    # >=0.9.77 is a HARD floor, not housekeeping: 0.9.76 and earlier assume
+    # ordinal manifest bounds unconditionally and silently return ZERO rows for
+    # any predicate over a FLOAT32/FLOAT64 column on an Iceberg-backed table.
+    # A wrong answer that looks like an empty result set is the worst failure
+    # this project can ship, so the floor is pinned rather than trusted to
+    # resolution order.
+    "opteryx-core>=0.9.99",
+    "opteryx-iceberg>=0.1.5",
+    "opteryx-catalog>=0.4.141",
+    # pyiceberg 0.12 is the first release with a cp314 wheel; 0.11.1 ships none,
+    # and this image has no C/Rust toolchain to fall back on.
+    "pyiceberg[pyarrow,sql-sqlite]==0.12.0rc1",
+    # Minting and verifying the box's own JWTs. The [cryptography] extra is what
+    # brings the RSA primitives app/identity_svc/keys.py generates the signing key
+    # with -- python-jose alone imports fine and then fails at first sign-in.
+    "python-jose[cryptography]==3.5.0",
+    # FastAPI parses the /token endpoint's form-encoded body with this. Without it
+    # the route raises at IMPORT, so the container never binds a port -- which is
+    # exactly how this was found, in a Cloud Run startup probe.
+    "python-multipart==0.0.32",
+]
+
+[project.optional-dependencies]
+# httpx is capped below 2: `--pre` is needed for the pyiceberg prerelease and it
+# applies to the WHOLE resolution, so an open bound drags in httpx 2.x beta, which
+# starlette's TestClient does not support (AttributeError on httpx.BaseTransport).
+test = ["pytest>=8", "httpx>=0.27,<1"]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["app*"]
+
+[tool.ruff]
+line-length = 100
+target-version = 'py314'

@@ -1,0 +1,5759 @@
+/* ===========================================================================
+   Opteryx Studio — IDE shell styles.
+   Base design tokens (brand palette, neutrals, semantic status, type,
+   spacing, radii, shadows, motion) come from static/css/style.css, which the
+   app now loads before this file (see app/index.html) — style.css is the
+   single source of truth for those, per DESIGN.md. This file only adds
+   IDE-specific tokens layered on top: the `--ide-*` theme tokens and
+   `[data-theme]` overrides just below, and app-shell component styles after.
+   =========================================================================== */
+
+/* Webfonts — self-hosted under /fonts/ ---------------------------------- */
+@font-face {
+    font-family: "Space Grotesk";
+    src: url("/fonts/space-grotesk-400.woff2") format("woff2");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "Space Grotesk";
+    src: url("/fonts/space-grotesk-600.woff2") format("woff2");
+    font-weight: 600;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "IBM Plex Sans";
+    src: url("/fonts/ibm-plex-sans-200.woff2") format("woff2");
+    font-weight: 200;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "IBM Plex Sans";
+    src: url("/fonts/ibm-plex-sans-400.woff2") format("woff2");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "IBM Plex Sans";
+    src: url("/fonts/ibm-plex-sans-500.woff2") format("woff2");
+    font-weight: 500;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "JetBrains Mono";
+    src: url("/fonts/jetbrains-mono-400.woff2") format("woff2");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "JetBrains Mono";
+    src: url("/fonts/jetbrains-mono-700.woff2") format("woff2");
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}
+
+/* Base tokens (brand palette, neutrals, semantic status, type, spacing,
+   radii, shadows, motion) removed from here — they were a byte-for-byte copy
+   of style.css's :root block, which the app now loads first. See the file
+   header above. */
+
+/* ===========================================================================
+   Semantic element styles
+   =========================================================================== */
+
+body {
+    font-family: var(--font-body);
+    color: var(--text);
+    background: var(--bg);
+    font-size: var(--fs-body);
+    line-height: var(--lh-body);
+    -webkit-font-smoothing: antialiased;
+}
+
+/* Display type — marketing hero uses Space Grotesk bold, navy */
+.display-xl,
+h1.display {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--fs-display-xl);
+    line-height: var(--lh-tight);
+    color: var(--text-deep);
+    letter-spacing: -0.01em;
+}
+
+h1 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--fs-h1);
+    line-height: var(--lh-heading);
+    color: var(--text-deep);
+}
+
+h2 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--fs-h2);
+    line-height: var(--lh-heading);
+    color: var(--text-deep);
+}
+
+h3 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--fs-h3);
+    line-height: var(--lh-heading);
+    color: var(--text-deep);
+}
+
+p {
+    font-family: var(--font-body);
+    font-weight: 400;
+    font-size: var(--fs-body-l);
+    line-height: var(--lh-body);
+    color: var(--text);
+}
+
+.text-muted {
+    color: var(--muted);
+}
+.text-micro {
+    font-size: var(--fs-micro);
+    color: var(--muted-2);
+}
+
+code,
+pre,
+.mono {
+    font-family: var(--font-mono);
+    font-size: var(--fs-body-s);
+}
+
+a {
+    color: var(--opteryx-orange);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 2px;
+}
+a:hover {
+    color: var(--opteryx-teal);
+}
+
+:focus-visible {
+    outline: 3px solid var(--accent-ring);
+    outline-offset: 2px;
+}
+
+/* ui_kits/studio/studio.css
+   Opteryx Studio — IDE shell.
+   Grid: header / optional system-warning / main (aside | center | aside) / status-bar.
+   Philosophy: flat, hairline rules, orange accent reserved for active states + primary CTA. */
+
+/* ---- Theme tokens ----------------------------------------------------- */
+:root,
+[data-theme="light"] {
+    --ide-bg: #ffffff;
+    --ide-surface: #ffffff;
+    --ide-surface-2: #fbfcfd;
+    /* The left/right panel headers and the editor toolbar are three strips
+       across the same horizontal band, so they share one height rather than
+       each sizing to its own content. */
+    --panel-head-h: 38px;
+    --ide-text: var(--text-deep);
+    --ide-text-muted: var(--muted);
+    --ide-text-faint: var(--muted-2);
+    --ide-border: var(--border);
+    --ide-border-soft: var(--muted-border);
+    --ide-hover: var(--accent-soft);
+    --ide-row-hover: rgba(7, 121, 124, 0.03);
+    --ide-table-head: var(--header-surface);
+    --ide-tab-bg: #fbfcfd;
+    --ide-modal-scrim: rgba(15, 23, 42, 0.4);
+    /* Leading icons in dropdown menus — brand navy, quiet enough that the
+       icon column reads as texture beside the label rather than competing
+       with it. Aliased to --ide-navy-lift so the dark theme's lightened
+       navy (#b5c2dd) comes along without a second hard-coded hex. */
+    --menu-icon: var(--ide-navy-lift);
+    /* SQL syntax palette — one set of hues shared by the Monaco editor
+       (mirrored as literal hex in sql_ide.js's defineTheme), the CSS-rendered
+       SQL blocks below, and the JSON/XML value viewer. Keywords indigo,
+       functions teal, types/casts orange, word-operators a lighter violet so
+       they read as related to keywords without competing with them. */
+    --ide-kw: #4438a8;
+    --ide-op: #6a62be;
+    --ide-fn: #0a9096;
+    --ide-type: #e07000;
+    --ide-str: #bf6a0b;
+    --ide-num: #2a3e8f;
+    --ide-punc: #a9b4c0;
+    --ide-cmt: var(--muted-2);
+    /* Chrome that borrows a syntax hue for readability rather than meaning
+       (see .btn-navy-outline / .btn-ghost:hover). Kept separate so retuning
+       the syntax palette cannot repaint buttons. */
+    --ide-teal-bright: var(--opteryx-teal);
+    --ide-navy-lift: var(--opteryx-navy);
+    --ide-orange-bright: var(--opteryx-orange);
+    /* --ide-star (a set favourite star) is defined once in style.css, which
+       every page loading this file also loads — the management page draws
+       stars too and does not load this one. */
+    /* Run button — vivid orange on light */
+    --btn-run-bg: var(--opteryx-orange);
+    --btn-run-fg: #fff;
+    /* System warning banner */
+    --sys-warn-bg: #fde9c7;
+    --sys-warn-border: rgba(184, 110, 0, 0.4);
+    --sys-warn-fg: #6b3d00;
+    --sys-warn-hover: rgba(184, 110, 0, 0.18);
+}
+
+[data-theme="dark"] {
+    --ide-bg: #0e1620;
+    --ide-surface: #131d2a;
+    --ide-surface-2: #0e1620;
+    --ide-text: #e6edf7;
+    --ide-text-muted: #93a2b5;
+    --ide-text-faint: #5f6e83;
+    --ide-border: #1f2c3d;
+    --ide-border-soft: rgba(255, 255, 255, 0.04);
+    --ide-hover: rgba(7, 121, 124, 0.18);
+    --ide-row-hover: rgba(7, 121, 124, 0.1);
+    --ide-table-head: #182636;
+    --ide-tab-bg: #0e1620;
+    --ide-modal-scrim: rgba(0, 0, 0, 0.55);
+    --menu-icon: var(--ide-navy-lift);
+    /* Same palette, lifted for the dark surface — the light hexes are 2:1 or
+       worse on #0e1620. Hue and role are unchanged; only lightness moves. */
+    --ide-kw: #9b8ff5;
+    --ide-op: #a79ff0;
+    --ide-fn: #35b3b9;
+    --ide-type: #ff9b45;
+    --ide-str: #e2913a;
+    --ide-num: #93a6e8;
+    --ide-punc: #7d8a99;
+    --ide-cmt: #7c8b9e;
+    --ide-teal-bright: #6fcbd4;
+    --ide-navy-lift: #b5c2dd;
+    --ide-orange-bright: #fe9f4a;
+    /* Run button — muted amber on dark, less retina-burn */
+    --btn-run-bg: #b85a0e;
+    --btn-run-fg: #fff1e0;
+    /* System warning banner — brighter, higher-contrast on dark */
+    --sys-warn-bg: #3a2a10;
+    --sys-warn-border: rgba(255, 178, 70, 0.55);
+    --sys-warn-fg: #ffd89a;
+    --sys-warn-hover: rgba(255, 178, 70, 0.18);
+    /* Status-pill text on dark — the light-theme rules use --success/--danger/
+       --opteryx-teal directly, but those are too dark for legible text on the
+       dark surface, hence brighter dark-only variants (used by
+       studio-app-patch.css's [data-theme="dark"] .status-* overrides). */
+    --status-success-text: #5dbb7d;
+    --status-danger-text: #ff7a7a;
+    --status-info-text: #6fcbd4;
+}
+
+* {
+    box-sizing: border-box;
+}
+html,
+body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    overflow: hidden;
+}
+body {
+    font-family: var(--font-display);
+    color: var(--ide-text);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+}
+button {
+    font-family: inherit;
+    cursor: pointer;
+    border: none;
+    background: none;
+    color: inherit;
+    padding: 0;
+}
+/* Icon-only buttons draw outline SVGs (fill="none"). Browsers only
+   hit-test the painted stroke of a fill:none shape, not its open interior —
+   so a click aimed at the visual center of an icon can silently miss the
+   button underneath it. Routing pointer-events through to the button fixes
+   that dead zone everywhere an icon sits inside a clickable control. */
+button svg,
+button img,
+.rail-btn svg,
+.icon-btn svg,
+.icon-btn img {
+    pointer-events: none;
+}
+input,
+select,
+textarea {
+    font-family: inherit;
+    color: inherit;
+}
+input:focus,
+textarea:focus {
+    outline: none;
+}
+
+/* ---- Primitives ------------------------------------------------------- */
+.icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 4px;
+    color: var(--ide-text-muted);
+    transition:
+        background var(--t-fast),
+        color var(--t-fast);
+}
+.icon-btn img {
+    width: 13px;
+    height: 13px;
+}
+.icon-btn:hover {
+    background: var(--ide-hover);
+    color: var(--opteryx-teal);
+}
+/* Labeled variant: a text label (e.g. "Save") with an icon + dropdown caret,
+   instead of the fixed-square icon-only button. */
+.icon-btn--labeled {
+    width: auto;
+    gap: 5px;
+    padding: 0 8px;
+    font-size: 12px;
+    font-weight: 500;
+}
+.icon-btn__caret {
+    opacity: 0.7;
+}
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 12px;
+    border-radius: var(--r-s);
+    padding: 5px 10px;
+    white-space: nowrap;
+    transition:
+        filter var(--t-fast),
+        background var(--t-fast),
+        color var(--t-fast);
+}
+.btn-primary {
+    background: var(--opteryx-teal);
+    color: var(--on-accent);
+}
+.btn-primary:hover {
+    filter: brightness(0.92);
+}
+.btn-orange {
+    background: var(--btn-run-bg);
+    color: var(--btn-run-fg);
+}
+/* The Run button is the toolbar's primary action and sits alone at the end
+   of the bar — the shared .btn padding reads as too small for that role, so
+   it gets extra horizontal breathing room here rather than widening every
+   .btn-orange use (e.g. the empty-state "Run example" button). */
+#run-query-btn {
+    padding: 5px 20px;
+    min-width: 76px;
+    justify-content: center;
+}
+.btn-orange:hover {
+    filter: brightness(0.94);
+}
+.btn-orange:disabled {
+    /* Genuinely dull, not just a slightly-faded orange — this fires both
+       while a submit is in flight and whenever the editor has no query to
+       run, so it needs to read clearly as "nothing will happen if you
+       click this" rather than a subtle tint change. */
+    background: var(--ide-surface-2);
+    color: var(--ide-text-faint);
+    box-shadow: none;
+    cursor: not-allowed;
+    opacity: 1;
+}
+.btn-orange:disabled .kbd {
+    opacity: 0.5;
+}
+.btn-orange-outline {
+    background: transparent;
+    color: var(--opteryx-orange);
+    border: 1px solid var(--opteryx-orange);
+}
+.btn-orange-outline:hover {
+    background: color-mix(in srgb, var(--opteryx-orange) 12%, transparent);
+}
+/* Navy stands in for "blue" in this palette (see the chart-download-btn
+   comment above) — reserved for navigation-only actions, as opposed to
+   orange (run a query), green (make a change) or red (destroy something). */
+.btn-navy-outline {
+    background: transparent;
+    color: var(--opteryx-navy);
+    border: 1px solid var(--opteryx-navy);
+}
+.btn-navy-outline:hover {
+    background: color-mix(in srgb, var(--opteryx-navy) 12%, transparent);
+}
+/* --opteryx-navy (#1f2e61) is ~1.3:1 against dark --ide-surface —
+   essentially invisible as outline text/border. --ide-navy-lift is the
+   lightened navy the dark theme uses wherever navy has to be legible. */
+[data-theme="dark"] .btn-navy-outline {
+    color: var(--ide-navy-lift);
+    border-color: var(--ide-navy-lift);
+}
+[data-theme="dark"] .btn-navy-outline:hover {
+    background: color-mix(in srgb, var(--ide-navy-lift) 12%, transparent);
+}
+.btn-ghost {
+    color: var(--ide-text-muted);
+    padding: 5px 10px;
+    font-weight: 500;
+}
+.btn-ghost:hover {
+    background: var(--ide-hover);
+    color: var(--opteryx-teal);
+}
+/* --opteryx-teal (#07797c) is ~2:1 against the dark surface and darker than
+   the muted resting colour, so hovering a ghost button made its label *harder*
+   to read. Lift to the same lightened teal --ide-op uses, matching the
+   navy -> --ide-num swap .btn-navy-outline already makes. Same fix for the
+   icon-only and panel-header ghosts, which share the hover treatment.
+   --ide-teal-bright is that lifted teal. */
+[data-theme="dark"] .btn-ghost:hover,
+[data-theme="dark"] .icon-btn:hover,
+[data-theme="dark"] .panel-header-btn:hover {
+    color: var(--ide-teal-bright);
+}
+/* Solid navy — same "navigate/dismiss" role as .btn-navy-outline, filled
+   for spots (like a modal's primary Close) that want a clear default
+   action rather than an outline sitting level with a ghost button. */
+.btn-navy {
+    background: var(--opteryx-navy);
+    color: var(--on-accent);
+}
+.btn-navy:hover {
+    filter: brightness(1.15);
+}
+/* --opteryx-navy is near-black on the dark surface — swap to --ide-navy-lift,
+   the same lightened navy .btn-navy-outline / .segmented-toggle-btn.active use
+   in dark mode, with dark text for contrast against it. */
+[data-theme="dark"] .btn-navy {
+    background: var(--ide-navy-lift);
+    color: var(--opteryx-navy);
+}
+[data-theme="dark"] .btn-navy:hover {
+    filter: brightness(0.92);
+}
+
+/* The traced-outline busy state (.btn[aria-busy="true"]) that Describe and
+   friends use now lives in style.css, which every page loads — see the
+   "Busy state: traced outline" block there. */
+
+/* Applied briefly to a toolbar button (Format/Describe) when its keyboard
+   shortcut fires, since there's no click to give visual confirmation
+   otherwise. Two quick pulses through the button's own hover look. */
+.btn-kbd-flash {
+    animation: btn-kbd-flash 0.55s ease-in-out;
+}
+@keyframes btn-kbd-flash {
+    0%,
+    100% {
+        background: transparent;
+        color: var(--ide-text-muted);
+    }
+    25%,
+    75% {
+        background: var(--ide-hover);
+        color: var(--opteryx-teal);
+    }
+    50% {
+        background: transparent;
+        color: var(--ide-text-muted);
+    }
+}
+
+/* Key cap inside a .btn. Sits on both the solid orange Run button and the
+   ghost Format button, so the chip is tinted from currentColor rather than a
+   fixed colour — it reads on either fill without a per-button override.
+   Display font, not mono: at 11px the mono glyphs for ⌘ and ↵ are drawn to
+   different optical weights and sit unevenly on the baseline. */
+.kbd {
+    display: inline-flex;
+    align-items: center;
+    margin-left: 6px;
+    padding: 2px 5px;
+    border-radius: 4px;
+    background: color-mix(in srgb, currentColor 16%, transparent);
+    font-family: var(--font-display);
+    font-size: 10.5px;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: 0.06em;
+}
+.kbd:empty {
+    display: none;
+}
+
+/* ---- IDE shell -------------------------------------------------------- */
+.ide {
+    display: grid;
+    /* Only 3 rows now — the status bar is position:fixed (see .status-bar)
+       so it's no longer part of grid flow. padding-bottom reserves the same
+       36px at the bottom of this box so the last row's own content can't
+       render underneath the fixed footer. This also means the footer's
+       visibility no longer depends on the grid correctly stretching a row
+       to fill remaining space — position:fixed is anchored to the viewport
+       directly and can't be affected by content height or row-sizing at all. */
+    grid-template-rows: 40px auto minmax(0, 1fr);
+    padding-bottom: 36px;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+    background: var(--ide-surface);
+    color: var(--ide-text);
+    font-family: var(--font-display);
+    font-size: 13px;
+}
+
+/* ---- Header ----------------------------------------------------------- */
+.ide-header {
+    grid-row: 1;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 12px;
+    background: var(--ide-surface);
+    border-bottom: 1px solid var(--ide-border);
+}
+/* Session-token indicator in the header: a small grey dot that pulses green
+   while a token refresh is in flight (see TokenManager refresh-started /
+   refresh-ended events, wired in app.js). */
+.token-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    margin: 0 4px;
+    background: var(--ide-text-faint);
+    transition: background 0.2s;
+}
+.token-dot.is-refreshing {
+    background: var(--success);
+    animation: token-dot-pulse 1s ease-in-out infinite;
+}
+@keyframes token-dot-pulse {
+    0%,
+    100% {
+        box-shadow: 0 0 0 0 color-mix(in srgb, var(--success) 55%, transparent);
+        opacity: 1;
+    }
+    50% {
+        box-shadow: 0 0 0 4px color-mix(in srgb, var(--success) 0%, transparent);
+        opacity: 0.55;
+    }
+}
+.ide-logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+/* The shared Opteryx wordmark: "Opteryx" in Space Grotesk 600, then the
+   product lowercase in IBM Plex Sans 400 muted. Fieldnotes and docs use the
+   same form at a larger size for their 60px top bars. */
+.ide-logo .name {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--ide-text);
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+}
+.ide-logo .name-sub {
+    font-family: var(--font-body);
+    font-weight: 400;
+    color: var(--ide-text-muted);
+    letter-spacing: 0;
+}
+/* Running-queries indicator, relocated from the header to the footer
+   status bar. It now sits at the RIGHT end of the bar, beside the rail,
+   rather than next to the error/warning badge (#query-status): the two
+   answer different questions — is the platform healthy vs. is your own work
+   still moving — and side by side they read as one compound indicator.
+   Same chip look, re-scoped to .status-bar. */
+.status-bar .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--ide-text-muted);
+    padding: 2px 8px;
+    border-radius: var(--r-pill);
+    background: var(--ide-surface-2);
+    border: 1px solid var(--ide-border);
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+.status-bar .chip--running {
+    background: var(--accent-soft);
+    border-color: var(--accent-soft-3);
+    color: var(--opteryx-teal);
+}
+/* It's a button now (it opens the list of running execution ids), so it needs
+   the type reset a <span> didn't, and an affordance saying it can be pressed.
+   Deliberately still chip-shaped: it is the same indicator it always was, and
+   promoting it to something button-looking would give a background process
+   more visual weight than the work in the pane. */
+.status-bar button.chip--running {
+    font-family: inherit;
+    line-height: inherit;
+    cursor: pointer;
+    /* Boxy, not pill: it is a control that stays put and gets clicked, and
+       the pill radius reads as a passive status token like the chips it sits
+       among. --r-s is the same radius .btn uses in the IDE. */
+    border-radius: var(--r-s);
+    transition:
+        background var(--t-fast),
+        border-color var(--t-fast),
+        color var(--t-fast);
+}
+.status-bar button.chip--running:hover,
+.status-bar button.chip--running[aria-expanded="true"] {
+    background: var(--accent-soft-2);
+    border-color: var(--opteryx-teal);
+}
+/* Nothing running. The button stays — a control that vanishes shuffles its
+   neighbours and can't be found when you go looking for it — but drops the
+   accent so an idle count reads as chrome, not as something happening. */
+.status-bar button.chip--running-idle {
+    background: var(--ide-surface-2);
+    border-color: var(--ide-border);
+    color: var(--ide-text-muted);
+}
+.status-bar button.chip--running-idle:hover,
+.status-bar button.chip--running-idle[aria-expanded="true"] {
+    background: var(--ide-hover);
+    border-color: var(--border-2);
+    color: var(--ide-text);
+}
+/* Nothing running: drop the arc and what is left is Tabler `circle` — an
+   empty ring. A spinner turning next to a zero would say work is happening
+   when none is. */
+.status-bar .chip--running-idle .run-icon__arc {
+    display: none;
+}
+/* Theme toggle (small switch in header) */
+.theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    margin-right: 4px;
+    background: transparent;
+}
+.theme-track {
+    position: relative;
+    width: 38px;
+    height: 20px;
+    border-radius: 999px;
+    background: var(--ide-surface-2);
+    border: 1px solid var(--ide-border);
+    transition:
+        background var(--t-base),
+        border-color var(--t-base);
+}
+.theme-track.dark {
+    background: rgba(7, 121, 124, 0.18);
+    border-color: rgba(7, 121, 124, 0.4);
+}
+.theme-knob {
+    position: absolute;
+    top: 1px;
+    left: 1px;
+    width: 16px;
+    height: 16px;
+    border-radius: 999px;
+    background: var(--on-accent);
+    color: var(--opteryx-orange);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+    transition:
+        transform var(--t-base),
+        color var(--t-base);
+}
+.theme-track.dark .theme-knob {
+    transform: translateX(18px);
+    background: var(--opteryx-teal);
+    color: var(--on-accent);
+}
+
+.user-chip {
+    display: inline-flex;
+    align-items: center;
+}
+.user-chip .avatar {
+    width: 22px;
+    height: 22px;
+    border-radius: 999px;
+    background: var(--opteryx-teal);
+    color: var(--on-accent);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+}
+
+/* ---- System warning banner (below header, full width) ----------------- */
+.sys-warning {
+    /* Explicit row, not auto-placement: this element is display:none when
+       .hidden (its default state, absent an actual warning), which removes
+       it from the grid flow entirely. Auto-placement would then shift
+       .ide-main into this row's small "auto" track instead of the intended
+       minmax(0, 1fr) row, leaving the real content area collapsed to
+       whatever height its own content happens to need. */
+    grid-row: 2;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    background: var(--sys-warn-bg);
+    border-bottom: 1px solid var(--sys-warn-border);
+    color: var(--sys-warn-fg);
+    font-size: 12px;
+    font-weight: 500;
+    position: relative;
+    z-index: 3;
+}
+.sys-warning svg {
+    color: var(--sys-warn-fg);
+    flex-shrink: 0;
+}
+.sys-warning-text {
+    flex: 1;
+}
+.sys-warning-dismiss {
+    width: 20px;
+    height: 20px;
+    border-radius: 4px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--sys-warn-fg);
+    opacity: 0.75;
+}
+.sys-warning-dismiss:hover {
+    background: var(--sys-warn-hover);
+    opacity: 1;
+}
+
+/* ---- Main three-column grid ------------------------------------------ */
+.ide-main {
+    grid-row: 3;
+    display: grid;
+    grid-template-columns: 310px 1fr 400px;
+    min-height: 0;
+    background: var(--ide-surface);
+}
+
+.sidebar {
+    border-right: 1px solid var(--ide-border);
+    background: var(--ide-surface);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+.drawer {
+    border-left: 1px solid var(--ide-border);
+    background: var(--ide-surface);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+/* ---- Panel header (title strip at top of each open panel) ------------ */
+.panel-header {
+    display: flex;
+    align-items: center;
+    height: var(--panel-head-h);
+    padding: 0 8px 0 12px;
+    background: var(--ide-surface-2);
+    border-bottom: 1px solid var(--ide-border);
+    font-family: var(--font-display);
+    /* Matches the toolbar's .btn type size. Uppercase caps at 11px sat
+       noticeably below the "Format"/"Limit" labels sharing the same band;
+       the muted colour and letter-spacing keep this reading as a label
+       rather than competing with them. */
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ide-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    flex-shrink: 0;
+}
+.panel-header > span:first-child,
+/* A header that leads with a mark pushes the title to second place; without
+   this the actions stop being pushed to the right edge. */
+.panel-header > .panel-header-mark + span {
+    flex: 1;
+}
+.panel-header-mark {
+    width: 14px;
+    height: 14px;
+    margin-right: 7px;
+    flex-shrink: 0;
+    /* --ide-teal-bright, not --opteryx-teal: the brand teal is ~2:1 on the
+       dark surface, as elsewhere in this file. */
+    color: var(--ide-teal-bright);
+}
+.panel-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+}
+.panel-header-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border: none;
+    background: transparent;
+    border-radius: 4px;
+    color: var(--ide-text-muted);
+    cursor: pointer;
+}
+/* Overrides the 12px width/height attributes on the inline SVGs so the glyphs
+   grow with the now-taller header instead of floating in a large hit area. */
+.panel-header-btn svg {
+    width: 14px;
+    height: 14px;
+}
+.panel-header-btn:hover {
+    background: var(--ide-hover);
+    color: var(--opteryx-teal);
+}
+.panel-header-btn .spin {
+    animation: ds-spin 0.7s linear;
+    display: inline-flex;
+}
+@keyframes ds-spin {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* ---- Panel body shared ------------------------------------------------ */
+.panel-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+}
+.panel-body.right {
+    background: var(--ide-surface-2);
+}
+
+/* Search box + the management-statements toggle on one line. The row owns
+   the outer margin so .panel-search keeps its own everywhere it appears
+   without a wrapper. */
+.panel-search-row {
+    display: flex;
+    align-items: stretch;
+    gap: 6px;
+    margin: 8px 10px;
+    flex-shrink: 0;
+}
+.panel-search-row .panel-search {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+}
+.panel-search {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 8px 10px;
+    padding: 5px 8px;
+    background: var(--ide-surface);
+    border: 1px solid var(--ide-border);
+    border-radius: var(--r-s);
+    color: var(--ide-text-faint);
+    flex-shrink: 0;
+}
+/* Category filter button + menu (category-filter.js; #recent-filter-btn and
+   #catalog-filter-btn in index.html).
+   Quiet chrome at Default; the footer chip's teal once the selection
+   differs from Default, so a changed filter is visible with the menu shut. */
+.category-filter-btn {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 7px;
+    background: var(--ide-surface);
+    border: 1px solid var(--ide-border);
+    border-radius: var(--r-s);
+    color: var(--ide-text-muted);
+    cursor: pointer;
+    transition:
+        background var(--t-fast),
+        border-color var(--t-fast),
+        color var(--t-fast);
+}
+.category-filter-btn svg {
+    width: 14px;
+    height: 14px;
+}
+.category-filter-btn:hover,
+.category-filter-btn[aria-expanded="true"] {
+    border-color: var(--opteryx-teal);
+    color: var(--opteryx-teal);
+}
+.category-filter-btn--active {
+    background: var(--accent-soft);
+    border-color: var(--accent-soft-3);
+    color: var(--opteryx-teal);
+}
+/* Same lift the footer chip's teal takes on dark — --opteryx-teal is ~2:1
+   against the dark surface. */
+[data-theme="dark"] .category-filter-btn:hover,
+[data-theme="dark"] .category-filter-btn[aria-expanded="true"],
+[data-theme="dark"] .category-filter-btn--active {
+    color: var(--ide-teal-bright);
+}
+
+.category-filter-menu {
+    width: 264px;
+    padding: 0;
+}
+.category-filter-menu__head {
+    padding: 10px 10px 8px;
+    border-bottom: 1px solid var(--ide-border-soft);
+}
+.category-filter-menu .category-filter-presets {
+    display: flex;
+}
+.category-filter-menu .category-filter-presets .segmented-toggle-btn {
+    flex: 1;
+    justify-content: center;
+    padding: 5px 8px;
+    font-size: 12px;
+}
+.category-filter-menu__rows {
+    padding: 4px 0;
+}
+/* One row per category: label over its keywords on the left, a compact
+   cut of the app's .switch (manage.css) on the right — outlined track,
+   neutral off, teal on. The whole row is the switch, so it's one big
+   target rather than a 28px one. */
+.category-filter-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 7px 12px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    text-align: left;
+    transition: background var(--t-fast);
+}
+.category-filter-row:hover {
+    background: var(--ide-hover);
+}
+.category-filter-row:focus-visible {
+    outline: 2px solid var(--opteryx-teal);
+    outline-offset: -2px;
+}
+.category-filter-row__text {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+}
+.category-filter-row__label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ide-text-muted);
+}
+.category-filter-row[aria-checked="true"] .category-filter-row__label {
+    color: var(--ide-text);
+}
+.category-filter-row__hint {
+    font-family: var(--font-mono), monospace;
+    font-size: 10.5px;
+    color: var(--ide-text-faint);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.category-filter-row__track {
+    position: relative;
+    box-sizing: border-box;
+    flex-shrink: 0;
+    width: 28px;
+    height: 16px;
+    border-radius: 999px;
+    border: 1.5px solid var(--switch-accent, var(--ide-border));
+    background: color-mix(in srgb, var(--switch-accent, var(--ide-border)) 16%, transparent);
+    transition:
+        background var(--t-fast),
+        border-color var(--t-fast);
+}
+.category-filter-row__track::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 2px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--switch-accent, var(--ide-text-faint));
+    transform: translateY(-50%);
+    transition: transform var(--t-fast);
+}
+.category-filter-row[aria-checked="true"] {
+    --switch-accent: var(--opteryx-teal);
+}
+.category-filter-row[aria-checked="true"] .category-filter-row__track::after {
+    transform: translate(12px, -50%);
+}
+[data-theme="dark"] .category-filter-row[aria-checked="true"] {
+    --switch-accent: var(--ide-teal-bright);
+}
+.panel-search:focus-within {
+    border-color: var(--opteryx-teal);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.panel-search input {
+    flex: 1;
+    border: none;
+    background: transparent;
+    font-size: 12px;
+    color: var(--ide-text);
+}
+.panel-search input::placeholder {
+    color: var(--ide-text-faint);
+}
+.panel-search-clear {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border: none;
+    background: transparent;
+    padding: 0;
+    color: var(--ide-text-faint);
+    cursor: pointer;
+    border-radius: var(--r-s);
+}
+.panel-search-clear:hover {
+    color: var(--ide-text);
+}
+.panel-search-clear.hidden {
+    display: none;
+}
+
+/* ---- Datasets tree ---------------------------------------------------- */
+.tree {
+    padding: 2px 6px 8px;
+    list-style: none;
+    margin: 0;
+}
+.tree-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    color: var(--ide-text);
+    cursor: pointer;
+}
+.tree-row.root {
+    font-weight: 600;
+    padding-left: 8px;
+    margin-top: 6px;
+    color: var(--ide-text-muted);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+.tree-row.root:first-child {
+    margin-top: 0;
+}
+/* Workspace rows drawn from the JWT's policy claim before the OData listing
+   answers (app.js renderWorkspacePlaceholders). Dimmed and un-clickable so
+   they read as "still loading", not as a workspace that turned out to be
+   empty — they have no chevron and nothing to expand. */
+.tree-row--pending {
+    opacity: 0.45;
+    cursor: default;
+    pointer-events: none;
+}
+.tree-row.leaf {
+    padding-left: 16px;
+    color: var(--ide-text);
+    font-weight: 400;
+}
+.tree-row.leaf:hover {
+    background: var(--ide-hover);
+    color: var(--opteryx-teal);
+}
+.tree-row.leaf.active {
+    background: var(--ide-hover);
+    color: var(--opteryx-teal);
+    font-weight: 500;
+}
+/* .icon.chev, not just .chev: the chevron span carries both classes
+   (class="icon chev"), and .tree-row .icon (studio-app-patch.css, loaded
+   after this file) sets width/height at equal specificity to a bare
+   .tree-row .chev — the later-loaded rule would win the tie and render this
+   at 14px instead of 9px. The extra .icon here breaks that tie unambiguously
+   regardless of load order. */
+.tree-row .icon.chev {
+    width: 9px;
+    height: 9px;
+    opacity: 0.5;
+    transition: transform var(--t-fast);
+}
+
+/* ---- Recent queries list --------------------------------------------- */
+.recent-list {
+    list-style: none;
+    margin: 0;
+    padding: 4px 6px 8px;
+}
+.recent-bucket {
+    margin-top: 6px;
+}
+.recent-bucket:first-child {
+    margin-top: 0;
+}
+.recent-bucket-head {
+    padding: 6px 10px 4px;
+    font-family: var(--font-display);
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--ide-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+.recent-row {
+    position: relative;
+    padding: 6px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    outline: none;
+}
+.recent-row:hover,
+.recent-row:focus-visible {
+    background: var(--ide-hover);
+}
+/* The row whose stored results/details/plan are currently loaded in the main
+   pane. A soft teal fill plus an inset left accent bar (inset shadow, so it
+   doesn't shift the row's layout) marks it without competing with the status
+   dot's colour. Kept above :hover in specificity via the extra class so an
+   active row stays marked while hovered. */
+.recent-row.is-active,
+.recent-row.is-active:hover,
+.recent-row.is-active:focus-visible {
+    background: var(--accent-soft-2);
+    box-shadow: inset 2px 0 0 0 var(--accent);
+}
+.recent-row.is-active .recent-row-title {
+    color: var(--accent);
+}
+.recent-row .sql {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ide-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* The list scrolls on its own (flex:1 + its own overflow) so the retention
+   note below can stay pinned at the panel's bottom edge instead of getting
+   lost at the end of a long, scrolled list. Overrides .panel-body's own
+   overflow:auto (studio.css:830), which would otherwise scroll the note
+   away with everything else — #pane-recent only, other panels using
+   .panel-body are unaffected. */
+#pane-recent .panel-body {
+    overflow: hidden;
+}
+.recent-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+}
+/* Answers "will this still be here next week?" up front — 10 days is
+   jobs.opteryx's JOB_TTL_DAYS, the point past which a job record (and this
+   row) is purged outright. Kept short and out of the way since it's a
+   fact, not a call to action. */
+.recent-retention-note {
+    flex-shrink: 0;
+    padding: 7px 16px;
+    border-top: 1px solid var(--ide-border);
+    font-size: 10.5px;
+    color: var(--ide-text-faint);
+    text-align: center;
+    /* The note is two lines with fixed roles — what you're looking at, then
+       the boundary that bounds it (see updateRecentRetentionNote). The break
+       between them is a \n in textContent rather than a <br>, so the string
+       stays plain text and a search term echoed into it can never be markup;
+       pre-line is what renders that \n while still collapsing the ordinary
+       wrapping whitespace within each line. */
+    white-space: pre-line;
+}
+/* Trailing row appended while a server-side search is still in flight but
+   the local cache already has matches to show — without it the list just
+   silently grows once the response lands, with nothing telling the user
+   more results might still be coming. Pairs with .empty-panel-row in the
+   markup (same icon+text layout the "Searching recent queries…" empty
+   state already uses) and only tweaks spacing to match a list row; the
+   compound selector beats .empty-panel-row's own rules regardless of which
+   stylesheet loads last, so align-items/padding/gap here reliably win. Icon
+   sizing is left to .empty-panel-icon rather than redeclared here.
+   (That class used to be described as "already accounting for" setIcon()
+   stamping an inline 16px on the SVG it injects. It did not — an inline
+   style beats a stylesheet rule, so its declared 15px box held a 16px glyph,
+   and rotating the box pivoted the glyph about a point half a pixel off its
+   own centre. That is what made this row's spinner wobble. Both ends are
+   fixed now: the box declares 16 to match, and .icon.animate-spin rotates
+   the glyph rather than the box so the pivot can't drift again.) */
+.recent-searching-more.empty-panel-row {
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    font-size: 11px;
+    color: var(--ide-text-faint);
+}
+
+/* ---- Recent queries: floating popover preview (portal-rendered) ----- */
+.recent-popover {
+    position: fixed;
+    z-index: 1000;
+    padding: 10px 12px;
+    background: var(--ide-surface);
+    border: 1px solid var(--ide-border);
+    border-radius: 6px;
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.18);
+    pointer-events: none;
+    animation: recent-pop-in 110ms ease-out;
+}
+@keyframes recent-pop-in {
+    from {
+        opacity: 0;
+        transform: translateY(-50%) translateX(-4px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(-50%) translateX(0);
+    }
+}
+.recent-popover-sql {
+    margin: 0 0 8px;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--ide-text);
+    white-space: pre-wrap;
+    word-break: break-word;
+    max-height: 9em;
+    overflow: hidden;
+    line-height: 1.5;
+}
+.recent-popover-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 12px;
+    padding-top: 8px;
+    border-top: 1px solid var(--ide-border-soft);
+    font-family: var(--font-display);
+    font-size: 11px;
+    color: var(--ide-text);
+}
+.recent-popover-meta > span {
+    white-space: nowrap;
+}
+.recent-popover-meta b {
+    font-weight: 600;
+}
+.recent-popover-meta .muted {
+    color: var(--ide-text-muted);
+    margin-left: auto;
+}
+
+/* hover preview — expands inline, no escape-clip issues */
+.recent-tooltip {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 140ms ease;
+    margin-top: 0;
+}
+.recent-tooltip > * {
+    overflow: hidden;
+    min-height: 0;
+}
+.recent-row:hover .recent-tooltip,
+.recent-row:focus-visible .recent-tooltip {
+    grid-template-rows: 1fr;
+}
+.recent-tooltip-inner {
+    padding-top: 6px;
+}
+.recent-tooltip-sql {
+    margin: 0 0 6px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ide-text-muted);
+    white-space: pre-wrap;
+    word-break: break-word;
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+.recent-tooltip-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 12px;
+    font-family: var(--font-display);
+    font-size: 10.5px;
+    color: var(--ide-text);
+}
+.recent-tooltip-meta b {
+    font-weight: 600;
+}
+.recent-tooltip-meta .muted {
+    color: var(--ide-text-muted);
+    margin-left: auto;
+}
+
+.empty-panel {
+    padding: 18px 16px;
+    color: var(--ide-text-muted);
+    font-size: 12px;
+    line-height: 1.55;
+}
+
+/* ---- Variables panel --------------------------------------------------
+   In-memory only — nothing here is written to the backend or localStorage,
+   so the list is empty again on every reload. Values are sent to the job
+   submission API as query parameters (see runSql in sql_ide.js), matched
+   against `:name` placeholders in the SQL text. There's no "secret" type:
+   this panel, the page, and the request it's sent in are all plainly
+   visible, so it isn't a place credentials can actually be kept safe. Each
+   row is a single line (glyph, name, value) with its actions revealed on
+   hover; both the add form and the per-row edit form mirror #drawer-upload's
+   .upload-form field pattern (upload-drawer.css). */
+
+.var-panel-error {
+    margin: 8px 10px 0;
+    font-size: 11.5px;
+    line-height: 1.5;
+    color: var(--danger);
+}
+.var-panel-error.hidden {
+    display: none;
+}
+
+.var-add-form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 8px 10px;
+    padding: 10px;
+    background: var(--ide-surface-2);
+    border: 1px solid var(--ide-border);
+    border-radius: var(--r-s);
+}
+.var-field {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+.var-label {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--ide-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+.var-control {
+    width: 100%;
+    box-sizing: border-box;
+    font-size: 12px;
+    font-family: var(--font-mono);
+    padding: 5px 7px;
+    border: 1px solid var(--ide-border);
+    border-radius: var(--r-s);
+    background: var(--ide-surface);
+    color: var(--ide-text);
+}
+select.var-control {
+    font-family: var(--font-display);
+}
+.var-control:focus {
+    outline: none;
+    border-color: var(--opteryx-teal);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.var-control.hidden {
+    display: none;
+}
+.var-form-btns {
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+    margin-top: 2px;
+}
+.var-btn-primary,
+.var-btn-ghost,
+.var-btn-danger {
+    font-size: 11.5px;
+    font-weight: 600;
+    border-radius: 6px;
+    padding: 5px 12px;
+    cursor: pointer;
+    border: 1px solid transparent;
+}
+.var-btn-primary {
+    background: var(--opteryx-teal);
+    color: var(--on-accent);
+    border-color: var(--opteryx-teal);
+}
+.var-btn-primary:hover {
+    filter: brightness(1.05);
+}
+.var-btn-ghost {
+    background: var(--ide-surface);
+    color: var(--ide-text-muted);
+    border-color: var(--ide-border);
+}
+.var-btn-ghost:hover {
+    background: var(--ide-hover);
+    color: var(--ide-text);
+}
+/* Pushed to the opposite end of the button row so Delete can't be hit while
+   reaching for Save. Outlined rather than solid — the same lower-alarm danger
+   treatment permissions.html's Revoke button uses. */
+.var-btn-danger {
+    margin-right: auto;
+    border-color: var(--danger);
+    background: transparent;
+    color: var(--danger);
+}
+.var-btn-danger:hover {
+    background: var(--danger-soft);
+}
+/* --danger (#cb0101) is ~2.9:1 against dark --ide-bg, under the 4.5:1 text
+   minimum — same brighter swap already used for dark-mode status text. */
+[data-theme="dark"] .var-btn-danger {
+    border-color: var(--status-danger-text);
+    color: var(--status-danger-text);
+}
+[data-theme="dark"] .var-btn-danger:hover {
+    background: rgba(255, 122, 122, 0.14);
+}
+
+.var-list {
+    list-style: none;
+    margin: 0;
+    padding: 4px 6px 8px;
+}
+.var-row {
+    position: relative;
+    border-radius: 4px;
+}
+.var-row:hover,
+.var-row:focus-within {
+    background: var(--ide-hover);
+}
+/* One line: glyph, name, value, actions. The name keeps its intrinsic width
+   so it never truncates; the value takes the slack and ellipsises instead.
+   The line itself is the edit affordance — clicking it (or Enter/Space
+   while focused) expands/collapses the row's inline editor; there's no
+   separate Edit button. */
+.var-row-line {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    min-height: 30px;
+    cursor: pointer;
+}
+.var-row-line:focus-visible {
+    outline: 1px solid var(--opteryx-teal);
+    outline-offset: -1px;
+    border-radius: 4px;
+}
+.var-row-name {
+    flex-shrink: 0;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ide-text);
+    white-space: nowrap;
+}
+.var-row-name::before {
+    content: ":";
+    color: var(--ide-text-faint);
+}
+/* Type indicator: a glyph instead of a text pill. Tooltip carries the type
+   name for anyone who can't tell the glyphs apart. Sits before the name,
+   like a type annotation reads left-to-right. */
+.var-row-type {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    color: var(--ide-text-faint);
+}
+.var-row-type svg {
+    width: 13px;
+    height: 13px;
+}
+/* Takes the slack left by the name and truncates, so a long value can't
+   push the action buttons out of the row. Title attribute carries the full
+   text when it does truncate. */
+.var-row-value {
+    flex: 1;
+    min-width: 0;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ide-text-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+/* Hidden until the row is hovered, holds focus, or has its editor open —
+   like the recent list's hover-revealed affordances. Opacity (not display)
+   so the value doesn't reflow when they appear, and focus-within keeps them
+   reachable by keyboard. */
+.var-row-actions {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    flex-shrink: 0;
+    margin-left: auto;
+    opacity: 0;
+    transition: opacity var(--t-fast);
+}
+.var-row:hover .var-row-actions,
+.var-row:focus-within .var-row-actions,
+.var-row.is-editing .var-row-actions {
+    opacity: 1;
+}
+/* No hover on touch devices — keep the actions visible there. */
+@media (hover: none) {
+    .var-row-actions {
+        opacity: 1;
+    }
+}
+/* The plain .icon-btn primitive — Load reuses the same action-query glyph as
+   the dataset list's "Load query into editor", so one icon means "put this
+   into the editor" everywhere in the studio. Resting colour is dialled back
+   from .icon-btn's muted to faint so the pair sits quietly in the row. */
+.var-row-btn {
+    color: var(--ide-text-faint);
+}
+.var-row-btn:focus-visible {
+    color: var(--opteryx-teal);
+}
+/* #07797c is near-invisible against the dark surface — same brighter-teal
+   swap the other dark-mode ghost affordances use. */
+[data-theme="dark"] .var-row-btn:hover,
+[data-theme="dark"] .var-row-btn:focus-visible {
+    color: var(--ide-teal-bright);
+}
+/* The open editor is a panel hanging off its row rather than a floating card:
+   inset from the row's left edge so it reads as belonging to it, and tinted
+   a step darker than the row so the boundary is visible without a border. */
+.var-edit-form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    /* No bottom margin: it would sit INSIDE the row, leaving a strip of row
+       highlight hanging below the card. The breathing room is the open row's
+       own margin (below), so the highlight ends flush with the card. */
+    margin: 0 10px;
+    padding: 10px;
+    background: var(--ide-surface-2);
+    border: 1px solid var(--ide-border);
+    border-radius: var(--r-s);
+}
+/* Only while open — a resting row stays tight against its neighbours. */
+.var-row.is-editing {
+    margin-bottom: 10px;
+}
+.var-edit-form.hidden {
+    display: none;
+}
+
+/* ---- Datasets split: tree on top, details below ---------------------- */
+.panel-body.split {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+.split-top {
+    flex: 1 1 60%;
+    min-height: 0;
+    overflow: auto;
+    display: flex;
+    flex-direction: column;
+}
+.split-bottom {
+    flex: 0 0 38%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid var(--ide-border);
+    background: var(--ide-surface-2);
+}
+.split-bottom-head {
+    padding: 6px 12px;
+    font-family: var(--font-display);
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--ide-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border-bottom: 1px solid var(--ide-border-soft);
+}
+.ds-details {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    padding: 10px 12px 14px;
+}
+.ds-details.empty {
+    color: var(--ide-text-muted);
+    font-size: 11.5px;
+    line-height: 1.55;
+}
+.ds-details-head {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 4px;
+}
+.ds-details-name {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ide-text);
+    word-break: break-all;
+}
+/* Owner-only "manage dataset" icon — pushed to the far right of the head
+   row (same line as the name) via margin-left:auto on the flex row. */
+.ds-details-manage-btn {
+    margin-left: auto;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--ide-text-muted);
+    cursor: pointer;
+    border-radius: 4px;
+}
+.ds-details-manage-btn:hover {
+    color: var(--ide-text);
+    background: var(--ide-surface-2);
+}
+.ds-details-badges {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+    margin: 7px 0 11px;
+}
+.ds-details-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-family: var(--font-display);
+    font-size: 9px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    /* Brand palette has no green — teal stands in for "healthy"/status,
+       same convention as .qtree-bar--success above. */
+    color: var(--opteryx-teal);
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-soft-3);
+    border-radius: 999px;
+    padding: 2px 8px;
+}
+/* On dark, --opteryx-teal is too dark to read on the dark surface; use the
+   brighter dark-only variant and a translucent tint instead of the light
+   fill. */
+[data-theme="dark"] .ds-details-badge {
+    color: var(--status-info-text);
+    background: color-mix(in srgb, var(--status-info-text) 12%, transparent);
+    border-color: color-mix(in srgb, var(--status-info-text) 30%, transparent);
+}
+/* A materialized view whose last refresh failed. The badge row is where the
+   panel says what this object IS, and a view serving stale rows because its
+   last rebuild failed is a different thing to use than one that is current —
+   so it belongs beside the type and role rather than as a note further down,
+   where the numbers above it (rows, size, updated) have already been read and
+   believed. Only the failure has a badge: "it worked" is the assumption the
+   rest of the panel already makes. */
+.ds-details-badge--error {
+    color: var(--danger);
+    background: var(--danger-soft);
+    border-color: color-mix(in srgb, var(--danger) 30%, transparent);
+}
+/* --danger (#cb0101) is ~2.9:1 on the dark surface, under the 4.5:1 text
+   minimum — same lightened swap the rest of this file's dark rules use. */
+[data-theme="dark"] .ds-details-badge--error {
+    color: var(--status-danger-text);
+    background: color-mix(in srgb, var(--status-danger-text) 12%, transparent);
+    border-color: color-mix(in srgb, var(--status-danger-text) 30%, transparent);
+}
+.ds-details-desc {
+    font-size: 11.5px;
+    line-height: 1.5;
+    color: var(--ide-text-muted);
+    margin-bottom: 10px;
+}
+.ds-details-desc strong,
+.ds-details-grid dd.ds-details-commit-msg strong {
+    font-weight: 600;
+    color: var(--ide-text);
+}
+.ds-details-desc em,
+.ds-details-grid dd.ds-details-commit-msg em {
+    font-style: italic;
+}
+.ds-details-desc a,
+.ds-details-grid dd.ds-details-commit-msg a {
+    color: var(--opteryx-teal);
+    text-decoration: none;
+}
+.ds-details-desc a:hover,
+.ds-details-grid dd.ds-details-commit-msg a:hover {
+    text-decoration: underline;
+}
+[data-theme="dark"] .ds-details-desc a,
+[data-theme="dark"] .ds-details-grid dd.ds-details-commit-msg a {
+    color: var(--status-info-text);
+}
+.ds-details-desc code,
+.ds-details-grid dd.ds-details-commit-msg code {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    background: color-mix(in srgb, var(--opteryx-teal) 16%, transparent);
+    color: var(--ide-text);
+    padding: 1px 5px;
+    border-radius: 4px;
+}
+[data-theme="dark"] .ds-details-desc code,
+[data-theme="dark"] .ds-details-grid dd.ds-details-commit-msg code {
+    background: color-mix(in srgb, var(--status-info-text) 16%, transparent);
+    color: var(--status-info-text);
+}
+.ds-details-grid dd.ds-details-commit-msg {
+    font-family: var(--font-body);
+    font-size: 11px;
+    font-weight: 400;
+    line-height: 1.45;
+    color: var(--ide-text-muted);
+    margin-top: 2px;
+    text-transform: none;
+    letter-spacing: normal;
+}
+.ds-details-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 18px;
+    margin: 0;
+}
+.ds-details-grid > div {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+}
+.ds-details-grid .ds-details-row {
+    grid-column: 1 / -1;
+}
+.ds-details-grid dt {
+    font-family: var(--font-display);
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--ide-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+.ds-details-grid dd {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--ide-text);
+}
+/* A failed refresh status rendered inline in a value: it inherits the mono
+   value type and only shifts colour. The DETAILS panel no longer prints the
+   status at all (see .ds-details-badge--error above — failure is a badge now,
+   and success is not stated), so this is left for the SQL IDE's Information
+   panel, which still shows a labelled Status field. --danger is too dark to
+   read on the dark surface (see the --status-*-text note in the token block),
+   hence the override. */
+.ds-details-refresh-failed {
+    color: var(--danger);
+}
+[data-theme="dark"] .ds-details-refresh-failed {
+    color: var(--status-danger-text);
+}
+/* Suspended is NOT a failure - it is what ALTER TRIGGER ... SUSPEND stamps,
+   a state an operator chose - so it does not get --danger, which was sending
+   readers to debug something nobody had broken. The colour is the same one
+   tasks-and-triggers.html paints a suspended step with: --warning, which is a
+   fill at 2.0:1 on white, so light takes it darkened to 5.1:1 and dark takes
+   it straight at 9.3:1. */
+.ds-details-suspended {
+    color: #9a6207;
+}
+[data-theme="dark"] .ds-details-suspended {
+    color: var(--warning);
+}
+/* "Derived from": the MV's source datasets. Same eyebrow-and-list shape the
+   Definition heading and the column list already use, so the panel reads as
+   one stack rather than three unrelated blocks. */
+.ds-details-subhead {
+    margin-top: 8px;
+    font-family: var(--font-display);
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--ide-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+.ds-details-sources {
+    list-style: none;
+    margin: 4px 0 0;
+    padding: 0;
+}
+.ds-details-sources li {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 3px 0;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--ide-text);
+    min-width: 0;
+}
+/* `display: flex` above outranks the UA stylesheet's `[hidden] {display:none}`,
+   which is a low-specificity rule on the bare attribute — so a row the tag
+   toggle marks hidden stays on screen and the control silently does nothing.
+   Any list whose items carry a display of their own needs this. */
+.ds-details-sources li[hidden] {
+    display: none;
+}
+.ds-details-sources li > span:last-child {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+/* Tag rows carry an action, so the name (not the row's last span) is the part
+   that ellipsises, and it takes the slack the button leaves. */
+.ds-details-sources li .ds-details-tag-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+/* Smaller than the 24px primitive: a details row is 3px-padded and 20px tall,
+   and a full-size button would set the row height instead of sitting in it —
+   leaving tag rows taller than the "Derived from" rows above them. */
+.ds-details-tag-query {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    margin-left: auto;
+    color: var(--ide-text-faint);
+}
+.ds-details-tag-query:hover {
+    color: var(--opteryx-teal);
+}
+/* The glyph inside the button is an action, not the row's object icon, so it
+   doesn't take the faint resting colour the rule below sets — it inherits the
+   button's, which brightens on hover. */
+.ds-details-sources li .ds-details-tag-query .icon {
+    color: inherit;
+}
+.ds-details-sources li .icon {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--ide-text-faint);
+}
+/* The view's SQL block in DETAILS (app.js showTableDetailsPanel). The surface
+   colours live here, not in that element's inline style, so the copy flash
+   below has resting values to animate back to. */
+.ds-details-def-sql {
+    background: var(--ide-surface-2);
+    border: 1px solid var(--ide-border);
+    line-height: 1.55;
+    position: relative;
+}
+/* Five lines at the block's own line-height, plus its padding — so it stays
+   five lines if the type scale moves. */
+.ds-details-def-sql.is-clamped {
+    max-height: calc(5 * 1.55em + 12px);
+    overflow: hidden;
+}
+/* Fades the cut edge so it reads as "there is more" rather than as a line
+   that happens to end oddly. Applied to the block itself via a mask, since
+   this is a <pre> with no wrapper to hang a gradient overlay on. */
+.ds-details-def-sql.is-clamped {
+    -webkit-mask-image: linear-gradient(
+        to bottom,
+        #000 calc(100% - 22px),
+        transparent 100%
+    );
+    mask-image: linear-gradient(
+        to bottom,
+        #000 calc(100% - 22px),
+        transparent 100%
+    );
+}
+.ds-details-def-toggle {
+    margin-top: 4px;
+    padding: 0;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-family: var(--font-body);
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--opteryx-teal);
+}
+.ds-details-def-toggle:hover {
+    text-decoration: underline;
+}
+[data-theme="dark"] .ds-details-def-toggle {
+    color: var(--ide-kw);
+}
+/* Copy feedback: the Copy button sits above this block, so beating the block
+   itself orange is what says *this text* is now on the clipboard. Two quick
+   pulses, same shape as .btn-kbd-flash. */
+.ds-details-def-sql--copied {
+    animation: ds-def-copy-beat 0.55s ease-in-out;
+}
+@keyframes ds-def-copy-beat {
+    0%,
+    50%,
+    100% {
+        background-color: var(--ide-surface-2);
+        border-color: var(--ide-border);
+    }
+    25%,
+    75% {
+        background-color: color-mix(
+            in srgb,
+            var(--opteryx-orange) 16%,
+            var(--ide-surface-2)
+        );
+        border-color: var(--opteryx-orange);
+    }
+}
+/* Reduced motion still needs the "that block is what you copied" signal — it
+   just gets one held tint that fades, rather than a pulse. */
+@media (prefers-reduced-motion: reduce) {
+    .ds-details-def-sql--copied {
+        animation-name: ds-def-copy-hold;
+        animation-duration: 1s;
+        animation-timing-function: ease-out;
+    }
+}
+@keyframes ds-def-copy-hold {
+    0%,
+    55% {
+        background-color: color-mix(
+            in srgb,
+            var(--opteryx-orange) 16%,
+            var(--ide-surface-2)
+        );
+        border-color: var(--opteryx-orange);
+    }
+    100% {
+        background-color: var(--ide-surface-2);
+        border-color: var(--ide-border);
+    }
+}
+.ds-col-row + .ds-col-row {
+    border-top: 1px solid var(--ide-border-soft);
+}
+.ds-col-row {
+    transition: background-color var(--t-fast);
+}
+.ds-col-row:hover {
+    background: var(--ide-hover);
+}
+
+/* ---- Right panel: Help ------------------------------------------------ */
+.help-section {
+    padding: 12px 14px;
+}
+.help-section h4 {
+    margin: 0 0 8px;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 12px;
+    color: var(--ide-text);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+.help-group {
+    margin-top: 10px;
+}
+.help-group:first-of-type {
+    margin-top: 2px;
+}
+.help-group h5 {
+    margin: 0 0 4px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ide-text);
+    text-transform: none;
+    letter-spacing: 0;
+}
+.help-line {
+    margin: 0 0 4px;
+    font-size: 12px;
+    color: var(--ide-text-muted);
+    line-height: 1.5;
+}
+.help-divider {
+    height: 1px;
+    background: var(--border);
+    margin: 0 14px;
+}
+
+.fn-list {
+    margin-top: 8px;
+}
+.fn-item {
+    padding: 8px 14px;
+    margin: 0 -14px;
+    border-top: 1px solid var(--ide-border);
+    border-radius: var(--r-s);
+    cursor: pointer;
+}
+.fn-item:first-child {
+    border-top: none;
+    padding-top: 4px;
+}
+.fn-item:hover {
+    background: var(--ide-hover);
+}
+.fn-item:hover .fn-item-head .kw {
+    color: var(--opteryx-teal);
+}
+.fn-item-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.fn-item-head .kw {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ide-text);
+}
+.fn-expand {
+    color: var(--ide-text-faint);
+    font-size: 14px;
+    line-height: 1;
+}
+.fn-desc {
+    font-size: 11.5px;
+    color: var(--ide-text-muted);
+    margin-top: 2px;
+    line-height: 1.5;
+}
+.fn-detail {
+    margin-top: 8px;
+    padding: 8px 10px;
+    background: var(--ide-surface-2);
+    border: 1px solid var(--ide-border-soft);
+    border-radius: var(--r-s);
+}
+.fn-signature {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ide-text);
+    margin-bottom: 6px;
+    word-break: break-word;
+}
+.fn-params {
+    margin: 0 0 6px;
+}
+.fn-params dt {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ide-text);
+    margin-top: 4px;
+}
+.fn-params dd {
+    margin: 1px 0 0;
+    font-size: 11px;
+    color: var(--ide-text-muted);
+    line-height: 1.45;
+}
+.fn-ptype {
+    color: var(--ide-text-faint);
+}
+.fn-returns {
+    font-size: 11px;
+    color: var(--ide-text-muted);
+}
+.fn-item.hidden {
+    display: none;
+}
+
+/* ---- Right panel: Upload --------------------------------------------- */
+.upload-drop {
+    margin: 12px 14px;
+    padding: 24px 14px;
+    background: var(--ide-surface);
+    border: 1px dashed var(--border-2);
+    border-radius: var(--r-s);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    color: var(--ide-text-muted);
+}
+.upload-headline {
+    font-size: 12px;
+    color: var(--ide-text);
+    font-weight: 500;
+}
+.upload-sub {
+    font-size: 11px;
+    color: var(--ide-text-muted);
+}
+.link-ish {
+    color: var(--opteryx-teal);
+    text-decoration: underline;
+    cursor: pointer;
+}
+.upload-note {
+    margin: 0 14px 12px;
+    font-size: 11px;
+    color: var(--ide-text-muted);
+    line-height: 1.55;
+}
+
+/* ---- Right panel: Assistant ------------------------------------------ */
+/* Chat layout: a scrolling thread that grows to fill the drawer with the
+   composer pinned at the bottom. */
+/* One type scale for the whole panel. Two sizes only — body for anything
+   the user reads as content (answers, their own messages, the composer),
+   meta for chrome around it (timestamps, action buttons, step rows, table
+   cells, pills). Mono text sits at the meta size because it renders
+   optically larger than the display face at the same px. */
+/* ---- Assistant: what it may do to your data -------------------------
+   A standing statement under the header, not a tooltip: the assistant reads
+   and never writes, and it reads a sample rather than the table. The cap is
+   the agent service's, so this is a fact about the system rather than a
+   promise about the model. */
+.assistant-limits {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+    padding: 6px 12px;
+    background: var(--ide-surface-2);
+    border-bottom: 1px solid var(--ide-border);
+    font-size: 11px;
+    line-height: 1.4;
+    color: var(--ide-text-muted);
+}
+.assistant-limits-badge {
+    flex-shrink: 0;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: var(--ide-hover);
+    color: var(--ide-text);
+    font-weight: 600;
+}
+.assistant-limits-text {
+    min-width: 0;
+}
+
+.assistant-body {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    padding: 0;
+    --asst-fs-body: 12px;
+    --asst-fs-meta: 11px;
+    --asst-lh-body: 1.5;
+    --asst-lh-meta: 1.4;
+}
+.assistant-thread {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 12px 14px 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.assistant-msg {
+    display: flex;
+    flex-direction: column;
+    max-width: 100%;
+}
+/* The question is a prompt line, not a chat bubble: "›" then the text,
+   bold, left-aligned with the answer that follows. */
+.assistant-msg-user-row {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    max-width: 100%;
+    align-self: flex-start;
+}
+.assistant-msg-user .assistant-bubble {
+    color: var(--ide-text);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: var(--asst-lh-body);
+    min-width: 0;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+.assistant-msg-user .assistant-bubble::before {
+    content: "\203A";
+    margin-right: 6px;
+    color: var(--ide-text-muted);
+    font-size: 15px;
+    font-weight: 400;
+}
+.assistant-msg-user {
+    align-items: flex-start;
+}
+.assistant-msg-ai .assistant-bubble {
+    font-size: var(--asst-fs-body);
+    line-height: var(--asst-lh-body);
+    color: var(--ide-text);
+    overflow-wrap: anywhere;
+}
+
+/* ---- Per-message actions (copy / resume / retry) ------------------------
+   Kept out of the way until the message is hovered or a button inside it
+   takes focus — the thread stays quiet while reading, and keyboard users
+   still reach them by tabbing. Always shown on the mobile overlay, where
+   there is no hover to reveal them with. */
+.assistant-msg-actions {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    margin-top: 3px;
+    opacity: 0;
+    transition: opacity 0.12s ease;
+}
+.assistant-msg-time {
+    font-size: var(--asst-fs-meta);
+    line-height: 1;
+    color: var(--ide-text-muted);
+    opacity: 0.75;
+    white-space: nowrap;
+    /* Sits flush with the button labels, which carry their own 5px padding. */
+    margin-right: 4px;
+}
+.assistant-msg-user .assistant-msg-actions {
+    justify-content: flex-end;
+    /* Clears the 20px avatar + its 6px gap so the row lines up with the
+       right edge of the bubble rather than the panel. */
+    padding-right: 26px;
+}
+.assistant-msg:hover .assistant-msg-actions,
+.assistant-msg:focus-within .assistant-msg-actions {
+    opacity: 1;
+}
+.assistant-msg-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    border: none;
+    background: transparent;
+    color: var(--ide-text-muted);
+    font-family: inherit;
+    font-size: var(--asst-fs-meta);
+    line-height: 1;
+    padding: 3px 5px;
+    border-radius: var(--r-s);
+    cursor: pointer;
+}
+.assistant-msg-action:hover {
+    background: var(--ide-hover);
+    color: var(--ide-text);
+}
+.assistant-msg-action:focus-visible {
+    outline: 1px solid var(--opteryx-teal);
+    outline-offset: 1px;
+}
+.assistant-msg-action-icon {
+    display: inline-flex;
+    width: 12px;
+    height: 12px;
+}
+.assistant-msg-action-icon svg {
+    width: 12px;
+    height: 12px;
+}
+@media (max-width: 900px) {
+    .assistant-msg-actions {
+        opacity: 1;
+    }
+}
+
+/* The parenthetical on an action button (which model answered, on Retry).
+   Collapsed to nothing at rest so the row keeps its compact shape, sliding
+   open on hover or keyboard focus. */
+.assistant-msg-action-note {
+    display: inline-block;
+    max-width: 0;
+    overflow: hidden;
+    opacity: 0;
+    white-space: nowrap;
+    transition:
+        max-width 0.16s ease,
+        opacity 0.12s ease;
+}
+.assistant-msg-action:hover .assistant-msg-action-note,
+.assistant-msg-action:focus-visible .assistant-msg-action-note {
+    max-width: 240px;
+    opacity: 0.75;
+}
+@media (prefers-reduced-motion: reduce) {
+    .assistant-msg-action-note {
+        transition: none;
+    }
+}
+
+/* The global `p { font-size: var(--fs-body-l) }` (16px) beats inheritance
+   from the bubble, so answer paragraphs rendered a third larger than the
+   headings, lists and tables around them. Pin every paragraph in the panel
+   to the panel's own scale. */
+.assistant-body p {
+    font-size: var(--asst-fs-body);
+    line-height: var(--asst-lh-body);
+}
+
+/* ---- Markdown rendering ------------------------------------------------ */
+.assistant-answer-md {
+    margin: 0 0 6px;
+}
+/* The closing answer sits in a pale teal card, set a size up from the
+   panel's body text so it reads as the point of the exchange. */
+.assistant-answer-md.is-answer {
+    margin-top: 6px;
+    padding: 10px 12px;
+    border-radius: var(--r-s);
+    background: var(--accent-soft);
+    font-size: 13px;
+}
+.assistant-answer-md.is-answer p {
+    color: var(--ide-text);
+    font-size: 13px;
+    line-height: 1.55;
+}
+.assistant-answer-md p {
+    margin: 0 0 6px;
+}
+.assistant-answer-md p:last-child {
+    margin-bottom: 0;
+}
+.assistant-answer-md .md-heading {
+    font-weight: 600;
+    margin: 10px 0 4px;
+    color: var(--ide-text);
+}
+.assistant-answer-md .md-heading:first-child {
+    margin-top: 0;
+}
+.assistant-answer-md code {
+    font-family: var(--font-mono);
+    font-size: var(--asst-fs-meta);
+    background: var(--ide-surface-2);
+    border: 1px solid var(--ide-border);
+    border-radius: 3px;
+    padding: 1px 4px;
+}
+.assistant-answer-md .md-list {
+    margin: 0 0 6px;
+    padding-left: 18px;
+}
+.assistant-answer-md .md-list li {
+    margin: 2px 0;
+}
+.assistant-answer-md .md-table-wrap {
+    margin: 4px 0 8px;
+    overflow-x: auto;
+    border: 1px solid var(--ide-border);
+    border-radius: var(--r-s);
+}
+.assistant-answer-md .md-table {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: var(--asst-fs-meta);
+}
+.assistant-answer-md .md-table th,
+.assistant-answer-md .md-table td {
+    padding: 4px 8px;
+    text-align: left;
+    border-bottom: 1px solid var(--ide-border);
+    white-space: nowrap;
+}
+.assistant-answer-md .md-table th {
+    background: var(--ide-surface-2);
+    color: var(--ide-text-muted);
+    font-weight: 600;
+}
+.assistant-answer-md .md-table tr:last-child td {
+    border-bottom: none;
+}
+
+.assistant-datasets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin: 8px 0 2px;
+}
+.assistant-pill {
+    font-size: var(--asst-fs-meta);
+    font-family: var(--font-mono);
+    padding: 2px 7px;
+    border-radius: var(--r-pill);
+    background: var(--ide-surface-2);
+    border: 1px solid var(--ide-border);
+    color: var(--ide-text-muted);
+}
+.assistant-sql {
+    margin: 8px 0 8px;
+    border: 1px solid var(--ide-border);
+    border-radius: var(--r-s);
+    overflow: hidden;
+}
+.assistant-sql pre {
+    margin: 0;
+    padding: 8px 10px;
+    font-family: var(--font-mono);
+    font-size: var(--asst-fs-meta);
+    line-height: var(--asst-lh-body);
+    color: var(--ide-text);
+    background: var(--ide-surface-2);
+    overflow-x: auto;
+    white-space: pre;
+}
+/* Footer strip on a SQL block: Copy and Load in editor sit left, Run is
+   pushed to the right edge. Colours follow the app's button language — teal
+   for the one that navigates you somewhere, orange for the one that runs,
+   plain muted for the one that only touches the clipboard. Ghost buttons
+   throughout: a filled slab is too much weight for a chat bubble, and the
+   drawer's fixed 400px leaves room for all three labels. */
+.assistant-sql-actions {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    border-top: 1px solid var(--ide-border);
+    background: var(--ide-surface);
+    padding: 3px 4px;
+}
+.assistant-sql-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border: none;
+    background: transparent;
+    color: var(--ide-text-muted);
+    font-family: inherit;
+    font-size: var(--asst-fs-meta);
+    line-height: 1;
+    white-space: nowrap;
+    padding: 5px 7px;
+    border-radius: var(--r-s);
+    cursor: pointer;
+}
+.assistant-sql-action:hover {
+    background: var(--ide-hover);
+    color: var(--ide-text);
+}
+.assistant-sql-action:focus-visible {
+    outline: 1px solid var(--opteryx-teal);
+    outline-offset: 1px;
+}
+.assistant-sql-action-icon {
+    display: inline-flex;
+    flex: none;
+    width: 13px;
+    height: 13px;
+}
+.assistant-sql-action-icon svg {
+    width: 13px;
+    height: 13px;
+}
+.assistant-sql-action--editor {
+    color: var(--opteryx-teal);
+}
+.assistant-sql-action--editor:hover {
+    color: var(--opteryx-teal);
+}
+.assistant-sql-action--run {
+    margin-left: auto;
+    color: var(--opteryx-orange);
+}
+.assistant-sql-action--run:hover {
+    color: var(--opteryx-orange);
+    background: color-mix(in srgb, var(--opteryx-orange) 10%, transparent);
+}
+/* On dark, --opteryx-teal and --opteryx-orange are both too dark to read as
+   ink on the panel surface — same problem .ds-details-badge solves above.
+   Use the brighter dark-mode variants the chrome tokens establish. */
+[data-theme="dark"] .assistant-sql-action--editor,
+[data-theme="dark"] .assistant-sql-action--editor:hover {
+    color: var(--status-info-text);
+}
+[data-theme="dark"] .assistant-sql-action--run,
+[data-theme="dark"] .assistant-sql-action--run:hover {
+    color: var(--ide-orange-bright);
+}
+[data-theme="dark"] .assistant-sql-action--run:hover {
+    background: color-mix(in srgb, var(--ide-orange-bright) 12%, transparent);
+}
+.assistant-details {
+    margin: 6px 0 0;
+    font-size: var(--asst-fs-meta);
+}
+.assistant-details > summary {
+    cursor: pointer;
+    color: var(--ide-text-muted);
+    list-style: revert;
+}
+.assistant-details .md-table-wrap {
+    margin-top: 6px;
+}
+
+/* A chart the service suggested, drawn from the rows of its last query. Sits
+   between the answer and the data table; flat like the table, no coloured
+   border. The canvas needs an explicit height (ECharts sizes to its box). */
+.assistant-chart {
+    margin: 8px 0 0;
+}
+.assistant-chart-canvas {
+    width: 100%;
+    height: 240px;
+}
+.assistant-chart-notice {
+    margin-top: 4px;
+    font-size: var(--asst-fs-meta);
+    color: var(--ide-text-muted);
+}
+
+/* ---- Live tool-call steps ----------------------------------------------
+   A dash list: the action in teal, its argument muted in parentheses. The
+   step in flight is lifted onto a pale band and set bold, so the eye lands
+   on what the assistant is doing right now. */
+.assistant-steps {
+    margin: 0 0 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+.assistant-step-row {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    padding: 3px 6px;
+    margin: 0 -6px;
+    border-radius: var(--r-s);
+    font-size: var(--asst-fs-body);
+    color: var(--ide-text-muted);
+    line-height: var(--asst-lh-body);
+}
+.assistant-step-row.running {
+    background: var(--accent-soft);
+    font-weight: 600;
+}
+.assistant-step-icon {
+    flex: none;
+    align-self: center;
+    width: 8px;
+    height: 2px;
+    border-radius: 1px;
+    background: var(--opteryx-teal);
+}
+.assistant-step-row.running .assistant-step-icon {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 2px solid var(--ide-border);
+    border-top-color: var(--opteryx-teal);
+    background: none;
+    box-sizing: border-box;
+    animation: assistant-spin 0.7s linear infinite;
+}
+.assistant-step-row.failed .assistant-step-icon {
+    background: var(--danger);
+}
+.assistant-step-label {
+    flex: none;
+    color: var(--opteryx-teal);
+}
+.assistant-step-arg {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.assistant-step-detail {
+    color: var(--ide-text-faint);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.assistant-step-row.failed .assistant-step-detail {
+    color: var(--danger);
+}
+
+.assistant-error {
+    font-size: var(--asst-fs-body);
+    color: var(--danger);
+    line-height: var(--asst-lh-body);
+    margin: 2px 0;
+}
+.assistant-loading {
+    display: inline-flex;
+    gap: 3px;
+    align-items: center;
+    color: var(--ide-text-faint);
+    font-size: var(--asst-fs-body);
+}
+.assistant-loading::after {
+    content: "";
+    width: 10px;
+    height: 10px;
+    border: 2px solid var(--ide-border);
+    border-top-color: var(--opteryx-teal);
+    border-radius: 50%;
+    animation: assistant-spin 0.7s linear infinite;
+}
+@keyframes assistant-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* ---- Starter suggestions ------------------------------------------------ */
+.assistant-suggestions {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 12px 14px 0;
+}
+.assistant-suggestion {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-align: left;
+    font-size: var(--asst-fs-body);
+    color: var(--ide-text);
+    background: var(--ide-surface);
+    border: 1px solid var(--ide-border);
+    border-radius: var(--r-s);
+    padding: 7px 10px;
+    cursor: pointer;
+}
+.assistant-suggestion-text {
+    flex: 1 1 auto;
+}
+/* Same glyph as the composer's send button, muted until the chip is hovered. */
+.assistant-suggestion-send {
+    flex: none;
+    width: 11px;
+    height: 11px;
+    color: var(--ide-text-faint);
+}
+.assistant-suggestion:hover {
+    background: var(--ide-hover);
+    border-color: var(--opteryx-teal);
+}
+.assistant-suggestion:hover .assistant-suggestion-send {
+    color: var(--opteryx-teal);
+}
+
+/* Follow-up suggestions under an answer. Same chip as the starter
+   suggestions above — it means the same thing and should look the same — but
+   indented to hang off the answer it belongs to rather than the panel, and
+   held to the bubble's width so a long question wraps inside the chip. */
+.assistant-followups {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+    margin-top: 8px;
+}
+.assistant-followups .assistant-suggestion {
+    font-size: var(--asst-fs-meta);
+    padding: 5px 9px;
+}
+
+/* Slash-command suggestion — sits directly above the input, same horizontal
+   margins as .ask-bar-inline so its edges line up with the textarea below it. */
+.assistant-slash-suggestion {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    width: calc(100% - 28px);
+    margin: 0 14px 6px;
+    text-align: left;
+    background: var(--ide-surface);
+    border: 1px solid var(--ide-border);
+    border-radius: var(--r-s);
+    padding: 7px 10px;
+    cursor: pointer;
+}
+.assistant-slash-suggestion:hover {
+    background: var(--ide-hover);
+    border-color: var(--opteryx-teal);
+}
+.assistant-slash-name {
+    font-family: var(--font-mono);
+    font-size: var(--asst-fs-meta);
+    font-weight: 600;
+    color: var(--opteryx-teal);
+    flex-shrink: 0;
+}
+.assistant-slash-desc {
+    font-size: var(--asst-fs-meta);
+    color: var(--ide-text-muted);
+}
+
+/* ---- Ask bar (textarea, auto-growing) ----------------------------------- */
+.ask-bar-inline {
+    margin: 8px 14px 4px;
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    background: var(--ide-surface);
+    border: 1px solid var(--ide-border);
+    border-radius: var(--r-s);
+    padding: 5px 8px;
+}
+.ask-bar-inline:focus-within {
+    border-color: var(--opteryx-teal);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.ask-bar-inline textarea {
+    flex: 1;
+    border: none;
+    background: transparent;
+    font-family: inherit;
+    font-size: var(--asst-fs-body);
+    color: var(--ide-text);
+    resize: none;
+    max-height: 120px;
+    line-height: 1.4;
+    padding: 3px 0;
+}
+.ask-bar-inline textarea::placeholder {
+    color: var(--ide-text-faint);
+    font-style: italic;
+}
+.ask-bar-inline .send {
+    flex: none;
+    width: 22px;
+    height: 22px;
+    border-radius: 4px;
+    background: var(--ide-hover);
+    color: var(--opteryx-teal);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.ask-bar-inline .send:hover {
+    background: var(--opteryx-teal);
+    color: var(--on-accent);
+}
+.ask-bar-inline .send .stop-icon {
+    display: none;
+}
+.ask-bar-inline .send.busy .send-icon {
+    display: none;
+}
+.ask-bar-inline .send.busy .stop-icon {
+    display: block;
+}
+.ask-bar-inline .send.busy {
+    background: var(--danger);
+    color: var(--on-accent);
+}
+.assistant-hint {
+    margin: 0 14px;
+    font-size: var(--asst-fs-body);
+    color: var(--ide-text-muted);
+    line-height: var(--asst-lh-body);
+}
+
+/* ---- Center: editor --------------------------------------------------- */
+.center {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    background: var(--ide-surface);
+}
+
+/* Tabs */
+.tabs {
+    display: flex;
+    align-items: stretch;
+    height: 32px;
+    padding: 0 6px;
+    border-bottom: 1px solid var(--ide-border);
+    background: var(--ide-surface-2);
+    position: relative;
+    z-index: 2;
+}
+.tab {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 10px;
+    font-size: 12px;
+    color: var(--ide-text-muted);
+    font-weight: 500;
+    cursor: pointer;
+    border-right: 1px solid var(--ide-border);
+    background: transparent;
+}
+.tab:first-child {
+    border-left: 1px solid var(--ide-border);
+}
+.tab svg {
+    opacity: 0.7;
+}
+.tab .tab-close {
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
+    color: var(--ide-text-faint);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: 2px;
+}
+.tab .tab-close:hover {
+    background: rgba(0, 0, 0, 0.06);
+    color: var(--ide-text);
+}
+.tab.active {
+    color: var(--ide-text);
+    background: var(--ide-surface);
+}
+.tab.active svg {
+    opacity: 1;
+}
+.tab.active::after {
+    content: "";
+    position: absolute;
+    bottom: -1px;
+    left: 10px;
+    right: 10px;
+    height: 2px;
+    background: var(--opteryx-orange);
+    border-radius: 999px;
+}
+.tab-add {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    color: var(--ide-text-muted);
+    border-right: 1px solid var(--ide-border);
+}
+.tab-add:hover {
+    color: var(--opteryx-teal);
+    background: var(--ide-hover);
+}
+
+/* Toolbar */
+.toolbar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: var(--panel-head-h);
+    padding: 0 10px;
+    border-bottom: 1px solid var(--ide-border);
+    background: var(--ide-surface);
+    position: relative;
+    /* Above .results-tabs (sticky, z-index 20): the Save menu lives in this bar
+       and drops down over the results pane, so at the old z-index 2 the tab bar
+       painted across its lower items. Nothing else needs to sit between them. */
+    z-index: 21;
+}
+.toolbar .spacer {
+    flex: 1;
+}
+.toolbar .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--ide-text-muted);
+    padding: 2px 8px;
+    border-radius: var(--r-pill);
+    background: var(--ide-surface-2);
+    border: 1px solid var(--ide-border);
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+.toolbar .chip svg {
+    color: var(--ide-text-faint);
+}
+.chip--running-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: currentColor;
+    flex-shrink: 0;
+    animation: running-pulse 1.4s ease-in-out infinite;
+}
+@keyframes running-pulse {
+    0%,
+    100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.35;
+    }
+}
+.tool-sep {
+    width: 1px;
+    height: 18px;
+    background: var(--border);
+    margin: 0 4px;
+}
+
+/* Editor */
+.editor {
+    padding: 12px 14px;
+    background: var(--ide-surface);
+    border-bottom: 1px solid var(--ide-border);
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    line-height: 1.55;
+    min-height: 160px;
+    max-height: 240px;
+    overflow: auto;
+    counter-reset: line;
+}
+.editor .ln {
+    display: grid;
+    grid-template-columns: 28px 1fr;
+    color: var(--ide-text);
+}
+.editor .ln::before {
+    counter-increment: line;
+    content: counter(line);
+    color: var(--ide-text-faint);
+    text-align: right;
+    padding-right: 12px;
+    user-select: none;
+}
+.kw {
+    color: var(--ide-kw);
+    font-weight: 700;
+}
+.op {
+    color: var(--ide-op);
+}
+.str {
+    color: var(--ide-str);
+}
+.num {
+    color: var(--ide-num);
+}
+.fn {
+    color: var(--ide-fn);
+    font-weight: 700;
+}
+.cmt {
+    color: var(--ide-cmt);
+    font-style: italic;
+}
+
+/* ---- Results ---------------------------------------------------------- */
+.results {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    background: var(--ide-surface);
+    position: relative;
+}
+.results-tabs {
+    display: flex;
+    align-items: center;
+    height: 40px;
+    padding: 0 12px;
+    border-bottom: 1px solid var(--ide-border);
+    background: var(--ide-surface-2);
+    position: sticky;
+    top: 0;
+    /* Must clearly outrank the sticky <thead th> (z-index:3) below it. Both
+       are sticky-positioned stacking contexts; at equal z-index the later
+       one in DOM order (the table, which comes after this toolbar) would
+       win the tie and paint over the download/save-results dropdown menu
+       nested in this toolbar. */
+    z-index: 20;
+}
+.results-tabs .spacer {
+    flex: 1;
+}
+.result-tab {
+    position: relative;
+    height: 40px;
+    padding: 0 12px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ide-text-muted);
+    cursor: pointer;
+    white-space: nowrap;
+}
+.result-tab:hover {
+    color: var(--ide-text);
+}
+.result-tab.active {
+    color: var(--ide-text);
+}
+.result-tab.active::after {
+    content: "";
+    position: absolute;
+    bottom: -1px;
+    left: 12px;
+    right: 12px;
+    height: 3px;
+    background: var(--opteryx-orange);
+    border-radius: 999px 999px 0 0;
+}
+
+/* Data table — tight density */
+.table-wrap {
+    /* Rows are swapped in and out as this scrolls (virtual rows in
+       sql_ide.js); the browser's scroll anchoring would chase them. */
+    overflow-anchor: none;
+    /* #results-table (.results-pane) also has overflow:auto. If both this
+       and the outer pane can scroll independently, the outer one ends up
+       doing the actual scrolling (since this wrap just grows to fit its
+       content) while the sticky <th> "top:0" resolves against THIS element
+       — which never moves — so the header scrolls away instead of sticking.
+       Filling the parent exactly makes this the one real scroll container,
+       matching the sticky th's reference frame. */
+    height: 100%;
+    overflow: auto;
+    background: var(--ide-surface);
+    min-width: 0;
+}
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+}
+.data-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    background: var(--ide-table-head);
+    color: var(--ide-text);
+    text-align: left;
+    font-weight: 600;
+    font-size: 12px;
+    padding: 7px 16px;
+    border-bottom: 1px solid var(--ide-border);
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+}
+.data-table thead th.row-num-head {
+    width: 40px;
+    text-align: right;
+    color: var(--ide-text-muted);
+}
+.data-table thead th.num-head {
+    text-align: right;
+}
+/* Sorted column (sortResultsBy in sql_ide.js): an arrow after the name, drawn
+   here so the th's textContent stays the bare name. */
+.data-table thead th[aria-sort]::after {
+    margin-left: 6px;
+    color: var(--ide-teal-bright);
+}
+.data-table thead th[aria-sort="ascending"]::after {
+    content: "\2191";
+}
+.data-table thead th[aria-sort="descending"]::after {
+    content: "\2193";
+}
+.data-table thead th .th-inner {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+/* Copy-column-name button: an empty button drawn with a mask (so the th's
+   textContent stays the bare name), in a widened side padding — right for
+   left-aligned headers, left for right-aligned numeric ones (the text side
+   keeps the 16px that lines it up with its cells) — inset 6px from the cell
+   edge, and shown only while the header is hovered or the button focused. */
+.data-table thead th:has(> .th-copy) {
+    padding-right: 28px;
+}
+.data-table thead th.num-head:has(> .th-copy) {
+    padding-right: 16px;
+    padding-left: 28px;
+}
+.data-table thead th .th-copy {
+    position: absolute;
+    top: 50%;
+    right: 6px;
+    width: 16px;
+    height: 16px;
+    margin-top: -8px;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity var(--t-fast), background var(--t-fast);
+}
+.data-table thead th.num-head .th-copy {
+    right: auto;
+    left: 6px;
+}
+.data-table thead th:hover .th-copy,
+.data-table thead th .th-copy:focus-visible,
+.data-table thead th .th-copy.is-copied {
+    opacity: 1;
+}
+.data-table thead th .th-copy:hover {
+    background-color: var(--ide-hover);
+}
+.data-table thead th .th-copy::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--ide-text-muted);
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 9.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667l0 -8.666'/%3E%3Cpath d='M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1'/%3E%3C/svg%3E") center / 12px no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 9.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667l0 -8.666'/%3E%3Cpath d='M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1'/%3E%3C/svg%3E") center / 12px no-repeat;
+}
+.data-table thead th .th-copy:hover::after {
+    background: var(--opteryx-teal);
+}
+.data-table thead th .th-copy.is-copied::after {
+    background: var(--opteryx-teal);
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M12.736 3.97a.733.733 0 0 1 1.047 0c.286.289.29.756.01 1.05L7.88 12.01a.733.733 0 0 1-1.065.02L3.217 8.384a.757.757 0 0 1 0-1.06.733.733 0 0 1 1.047 0l3.052 3.093 5.4-6.425z'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M12.736 3.97a.733.733 0 0 1 1.047 0c.286.289.29.756.01 1.05L7.88 12.01a.733.733 0 0 1-1.065.02L3.217 8.384a.757.757 0 0 1 0-1.06.733.733 0 0 1 1.047 0l3.052 3.093 5.4-6.425z'/%3E%3C/svg%3E");
+}
+[data-theme="dark"] .data-table thead th .th-copy:hover::after,
+[data-theme="dark"] .data-table thead th .th-copy.is-copied::after {
+    background: var(--ide-teal-bright);
+}
+.data-table thead th img {
+    width: 11px;
+    height: 11px;
+    opacity: 0.7;
+}
+
+.data-table tbody td {
+    padding: 6px 16px;
+    font-family: var(--font-body);
+    font-size: 12px;
+    line-height: 1.45;
+    vertical-align: middle;
+    color: var(--ide-text);
+    border-bottom: 1px solid var(--ide-border-soft);
+    white-space: nowrap;
+}
+.data-table tbody tr:hover {
+    background: rgba(7, 121, 124, 0.03);
+}
+/* Virtual rows (sql_ide.js): the stand-ins for the rows above and below the
+   drawn window. Invisible: no padding, border or hover tint. */
+.data-table tbody tr.grid-spacer,
+.data-table tbody tr.grid-spacer:hover {
+    background: none;
+}
+.data-table tbody tr.grid-spacer > td {
+    padding: 0;
+    border: 0;
+}
+/* The open-in-inspector icon at the very right of a row (Tabler
+   layout-sidebar-right-expand: the panel opens on the right). A cell of its own, sticky to the right
+   edge so it stays put when a wide result scrolls sideways, and drawn with a
+   CSS mask (no per-row element — a result can be 10,000 rows) so it takes
+   the theme's colours. It appears on row hover and stays while its menu is
+   open; the sticky cell needs an opaque background, so the row's hover tint
+   is laid over it as a gradient rather than relying on the row's own. */
+.data-table thead th.row-end-head,
+.data-table tbody td.row-end {
+    position: sticky;
+    right: 0;
+    width: 36px;
+    min-width: 36px;
+    padding: 0;
+    text-align: center;
+}
+.data-table thead th.row-end-head {
+    z-index: 4;
+}
+.data-table tbody td.row-end {
+    z-index: 1;
+    background: var(--ide-surface);
+    cursor: pointer;
+}
+.data-table tbody tr:hover td.row-end {
+    background-image: linear-gradient(rgba(7, 121, 124, 0.03), rgba(7, 121, 124, 0.03));
+}
+/* Drawn like the catalog's and the editor toolbar's icon buttons: a 24px
+   .icon-btn (4px radius, --ide-hover on hover) around a 16px glyph. Two pseudo-elements stand in for the
+   button and its icon — ::before the hover square, ::after the glyph, as a
+   mask so it takes the colour — because a real button per row is 10,000
+   elements on a full result. */
+.data-table tbody td.row-end::before,
+.data-table tbody td.row-end::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 24px;
+    height: 24px;
+    margin: -12px 0 0 -12px;
+    border-radius: 4px;
+}
+/* Always shown — it is the only way into the inspector, so it can't hide
+   until hover — but faint at rest, so a column of 10,000 icons stays quiet
+   next to the data. The row you're on lights it teal (the app's colour for
+   things you can click); the icon itself adds the hover square. */
+.data-table tbody td.row-end::after {
+    background: var(--ide-text-faint);
+    opacity: 0.5;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2z'/%3E%3Cpath d='M15 4v16'/%3E%3Cpath d='M10 10l-2 2l2 2'/%3E%3C/svg%3E") center / 16px no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2z'/%3E%3Cpath d='M15 4v16'/%3E%3Cpath d='M10 10l-2 2l2 2'/%3E%3C/svg%3E") center / 16px no-repeat;
+    transition: background var(--t-fast);
+}
+.data-table tbody tr:hover td.row-end::after,
+.data-table tbody tr.insp-row td.row-end::after {
+    background: var(--opteryx-teal);
+    opacity: 1;
+}
+/* --opteryx-teal is ~2:1 on the dark surface; the lifted teal the dark
+   theme uses for links and icons instead. */
+[data-theme="dark"] .data-table tbody tr:hover td.row-end::after,
+[data-theme="dark"] .data-table tbody tr.insp-row td.row-end::after {
+    background: var(--ide-teal-bright);
+}
+.data-table tbody td.row-end::before {
+    background: transparent;
+    transition: background var(--t-fast);
+}
+.data-table tbody td.row-end:hover::before {
+    background: var(--ide-hover);
+}
+.data-table .num-cell {
+    font-family: var(--font-mono);
+    text-align: right;
+}
+.data-table .bin-cell {
+    font-family: var(--font-mono);
+}
+/* DATE/TIME/TIMESTAMP cells (appendTemporalText in sql_ide.js): only the
+   separators go faint; everything else stays at full strength. This is the
+   temporal signature — not bold, underline or italic. */
+.data-table .tsep {
+    color: var(--ide-text-faint);
+}
+.data-table .bin-cell .truncated-cell-text {
+    white-space: pre;
+}
+.data-table .row-num {
+    color: var(--ide-text-faint);
+    text-align: right;
+    width: 40px;
+    font-family: var(--font-mono);
+}
+.data-table .null {
+    color: var(--ide-text-faint);
+    font-style: italic;
+}
+/* The td MUST stay display:table-cell. Setting display:flex on it takes it
+   out of the table's cell model, and CSS table fixup then wraps every run of
+   consecutive non-cell siblings into ONE anonymous cell — so adjacent text
+   columns silently merge into a single column and stack vertically. The flex
+   row lives on an inner wrapper instead. */
+.data-table .truncated-cell {
+    max-width: 300px;
+}
+.truncated-cell-inner {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+.truncated-cell-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+    flex: 1;
+}
+/* A severity value's mark (severityRank in sql_ide.js): Explore's
+   severity scale -- plum, crimson, orange, mustard, grey -- never red for
+   critical, so it doesn't read as an error. */
+.sev-mark {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    margin-right: 2px;
+    border-radius: 2px;
+    background: #94a3b8;
+}
+.sev-mark.r5 {
+    background: #4a1747;
+}
+.sev-mark.r4 {
+    background: #a51d2b;
+}
+.sev-mark.r3 {
+    background: #d2571a;
+}
+.sev-mark.r2 {
+    background: #cfa31f;
+}
+[data-theme="dark"] .sev-mark {
+    background: #7d8ea6;
+}
+[data-theme="dark"] .sev-mark.r5 {
+    background: #a35a9c;
+}
+[data-theme="dark"] .sev-mark.r4 {
+    background: #d9475a;
+}
+[data-theme="dark"] .sev-mark.r3 {
+    background: #e8743a;
+}
+[data-theme="dark"] .sev-mark.r2 {
+    background: #d8b13a;
+}
+
+/* A value that is wholly a URL renders as a link (see linkifyWholeValue in
+   sql_ide.js). Underlined only on hover: a references column can be every
+   row of the table, and permanent underlines turn the grid into a mess of
+   rules. Teal is the app's interactive colour; --opteryx-orange is spoken
+   for by Run and the active tab. */
+.data-table a.cell-link,
+.value-card a.cell-link {
+    color: var(--opteryx-teal);
+    text-decoration: none;
+}
+.data-table a.cell-link:hover,
+.value-card a.cell-link:hover,
+.data-table a.cell-link:focus-visible,
+.value-card a.cell-link:focus-visible {
+    text-decoration: underline;
+}
+/* --opteryx-teal is ~2:1 on the near-black surface; --ide-teal-bright is the
+   lifted teal the dark theme already uses for exactly this problem (see the
+   .btn-ghost:hover note above). */
+[data-theme="dark"] .data-table a.cell-link,
+[data-theme="dark"] .value-card a.cell-link {
+    color: var(--ide-teal-bright);
+}
+/* Execution plan — collapsible operator outline (DuckDB-EXPLAIN style: an
+   indented tree you scroll vertically, not a spread-out box diagram).
+   Root (final output) at the top; each row's inputs are indented children
+   below it, hideable via the row's own toggle. Rendered as plain DOM (see
+   renderExecutionPlan in sql_ide.js), not a diagram library. */
+.qplan-empty {
+    padding: 32px;
+    text-align: center;
+    color: var(--ide-text-muted);
+    font-size: 12.5px;
+}
+/* The runnable statement inside an empty state (the Trace tab's SET hint):
+   a real code block with the error banner's copy chip beside it, so the fix
+   is one click rather than a retype. inline-flex + centered parent keeps it
+   a snug pill rather than a full-width bar. */
+.qplan-empty__code {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 10px;
+    padding: 5px 6px 5px 10px;
+    background: var(--ide-surface-2);
+    border: 1px solid var(--ide-border);
+    border-radius: var(--r-s);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--ide-text);
+}
+
+/* Replay tab — the execution trace as a transit map (static/js/query-replay.js).
+   The map itself is a canvas; this is only the transport bar around it. */
+.replay {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+    padding: 4px 4px 12px;
+    box-sizing: border-box;
+    outline: none;
+}
+.replay-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-bottom: 10px;
+}
+.replay-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: var(--r-s);
+    border: 1px solid var(--ide-border);
+    background: var(--opteryx-orange);
+    color: #fff;
+    font-size: 12px;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+.replay-btn--ghost {
+    background: transparent;
+    color: var(--ide-text-muted);
+}
+.replay-btn--ghost:hover {
+    color: var(--ide-text);
+    background: var(--ide-hover);
+}
+.replay-scrub {
+    flex: 1 1 auto;
+    min-width: 80px;
+    accent-color: var(--opteryx-teal);
+}
+.replay-time {
+    font: 11.5px ui-monospace, monospace;
+    color: var(--ide-text-muted);
+    white-space: nowrap;
+}
+.replay-speed {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+    color: var(--ide-text-muted);
+}
+.replay-speed select {
+    font-size: 12px;
+    padding: 2px 4px;
+    border: 1px solid var(--ide-border);
+    border-radius: var(--r-s);
+    background: var(--ide-surface);
+    color: var(--ide-text);
+}
+.replay-stage {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 160px;
+    overflow: auto;
+    border: 1px solid var(--ide-border);
+    border-radius: var(--r-s);
+    background: var(--ide-surface);
+}
+.replay-canvas {
+    display: block;
+}
+.replay-tip {
+    position: absolute;
+    z-index: 2;
+    max-width: 250px;
+    padding: 6px 8px;
+    border-radius: var(--r-s);
+    border: 1px solid var(--ide-border);
+    background: var(--ide-surface);
+    color: var(--ide-text);
+    font-size: 11.5px;
+    line-height: 1.4;
+    white-space: pre-line;
+    pointer-events: none;
+}
+.replay-tip.hidden {
+    display: none;
+}
+.replay-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    margin-top: 10px;
+    font-size: 11.5px;
+    color: var(--ide-text-muted);
+}
+.replay-note {
+    margin: 8px 0 0;
+    font-size: 11px;
+    line-height: 1.45;
+    color: var(--ide-text-faint);
+}
+
+/* Trace tab — native waterfall, plain positioned DOM (same "not a diagram
+   library" approach as the Execution Plan tree above), built from
+   opteryx.tracing.TraceTimelines's grouped views (see renderTracePanel in
+   sql_ide.js). Bar segments are positioned by percentage of the trace's own
+   duration, so the chart reflows without any JS on resize. */
+.trace-host {
+    padding: 4px 4px 20px;
+    overflow: auto;
+    height: 100%;
+    box-sizing: border-box;
+}
+.trace-stats-table {
+    margin-bottom: 16px;
+}
+.trace-truncated-banner {
+    margin-bottom: 12px;
+    padding: 8px 12px;
+    border-radius: var(--r-s);
+    background: var(--warning-soft);
+    color: var(--warning);
+    border: 1px solid var(--warning-soft);
+    font-size: 12px;
+    line-height: 1.45;
+}
+.trace-throughput-cell {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.trace-sparkline {
+    display: block;
+    flex-shrink: 0;
+}
+.trace-timeshare-bar {
+    display: flex;
+    height: 22px;
+    border-radius: 4px;
+    overflow: hidden;
+    border: 1px solid var(--ide-border);
+    margin-bottom: 4px;
+}
+.trace-timeshare-seg {
+    height: 100%;
+    min-width: 2px;
+}
+.trace-legend {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 12px;
+    font-size: 11.5px;
+    color: var(--ide-text-muted);
+}
+.trace-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+.trace-legend-swatch {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+}
+.trace-section-title {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--ide-text-muted);
+    margin: 18px 0 8px;
+}
+/* The IO waterfall has one row per row group, so it's collapsed by default
+   — a big scan otherwise pushes everything below it off screen. */
+.trace-collapsible > summary.trace-section-title {
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    user-select: none;
+}
+.trace-collapsible > summary::-webkit-details-marker {
+    display: none;
+}
+.trace-collapsible > summary::before {
+    content: "";
+    width: 0;
+    height: 0;
+    border-left: 4px solid currentColor;
+    border-top: 4px solid transparent;
+    border-bottom: 4px solid transparent;
+    transition: transform 0.12s ease;
+}
+.trace-collapsible[open] > summary::before {
+    transform: rotate(90deg);
+}
+.trace-collapsible > summary:hover {
+    color: var(--ide-text);
+}
+.trace-section-count {
+    font-weight: 400;
+    text-transform: none;
+    letter-spacing: 0;
+}
+.trace-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+.trace-row {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    align-items: center;
+    gap: 10px;
+    font-size: 11.5px;
+}
+.trace-row-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--ide-text-muted);
+}
+.trace-row-bar {
+    position: relative;
+    height: 14px;
+    background: var(--ide-surface-2);
+    border-radius: 3px;
+    border: 1px solid var(--ide-border);
+}
+.trace-row-bar--lane {
+    /* Operator-waterfall lanes are a canvas raster rather than positioned
+       children (see rasteriseLane in sql_ide.js); a canvas can't inherit the
+       bar's rounded corners, so clip it to them here. */
+    overflow: hidden;
+}
+.trace-lane-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+.trace-seg {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    border-radius: 2px;
+    min-width: 1px;
+    /* color/opacity per segment are set inline at render time from the
+       Chart tab's CHART_PALETTE_LIGHT/DARK (see renderTracePanel in
+       sql_ide.js) — one series-colour system across the app, not a
+       separate hardcoded set here. */
+}
+.qplan-host {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    background: var(--ide-surface);
+}
+.qtree-wrap {
+    flex: 1;
+    overflow: auto;
+    padding: 20px 16px;
+    background: var(--ide-surface-2);
+}
+.qtree-item {
+    position: relative;
+}
+.qtree-row {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    width: 352px;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    border-radius: var(--r-s);
+    background: var(--ide-surface);
+    border: 1px solid var(--ide-border);
+    box-shadow: var(--shadow-xs);
+    cursor: pointer;
+}
+.qtree-row:hover {
+    background: var(--ide-hover);
+}
+/* A node with nothing to expand to (LIMIT — see buildPlanTreeItem) carries
+   no click handler, so it must not offer the affordance either. */
+.qtree-row--static {
+    cursor: default;
+}
+.qtree-row--static:hover {
+    background: var(--ide-surface);
+}
+.qtree-row.plan-node-selected {
+    background: var(--accent-soft-2);
+    margin-bottom: 0;
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+}
+.qtree-row-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+}
+/* Source mark on a scan card (e.g. the PostgreSQL icon on a remote scan).
+   Sized to the title's cap height so it reads as part of the label rather
+   than as a button, and faint so the title still leads.
+
+   `align-self: center` is load-bearing: the header is `align-items: baseline`,
+   and an empty inline-flex box has no text to baseline on, so it aligns on its
+   bottom margin edge and hangs below the title. Centring it against the line
+   opts out of that. Spacing is the header's own `gap` — a margin here would
+   stack on top of it. */
+.qtree-source-icon {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-self: center;
+    align-items: center;
+    justify-content: center;
+    width: 13px;
+    height: 13px;
+    color: var(--ide-text-faint);
+}
+.qtree-source-icon svg,
+.qtree-source-icon img {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+.qtree-title {
+    /* Takes the slack so the duration stays hard right — the header is
+       space-between, which would otherwise spread title and duration. */
+    margin-right: auto;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ide-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+/* Expand affordance, left of the operator name on cards that open. Cards
+   with nothing to open (LIMIT, UNION — see buildPlanTreeItem) get no
+   chevron and no reserved space: the absence is the signal. */
+.qtree-chevron {
+    flex-shrink: 0;
+    /* The header is baseline-aligned for its text; an icon has no baseline
+       worth aligning, so it centres against the row instead. */
+    align-self: center;
+    color: var(--ide-text-faint);
+    transition: transform 120ms ease;
+}
+.qtree-chevron svg {
+    display: block;
+}
+.qtree-row.plan-node-selected .qtree-chevron {
+    transform: rotate(90deg);
+    /* --ide-teal-bright, not --opteryx-teal: the brand teal is ~2:1 on the
+       dark surface (see the dark-theme token block above). */
+    color: var(--ide-teal-bright);
+}
+@media (prefers-reduced-motion: reduce) {
+    .qtree-chevron {
+        transition: none;
+    }
+}
+/* Which side of a join this input feeds. In the card, not on the connector —
+   a chip beside the rail would shift the card and every descendant under it
+   out of alignment with its siblings. */
+.qtree-leg {
+    flex-shrink: 0;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 0.05em;
+    padding: 1px 5px;
+    border-radius: 3px;
+    background: var(--accent-soft-2);
+    color: var(--ide-teal-bright);
+}
+.qtree-duration {
+    flex-shrink: 0;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--ide-text-muted);
+}
+.qtree-desc {
+    font-size: 11px;
+    color: var(--ide-text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.qtree-badge {
+    align-self: flex-start;
+    background: var(--opteryx-orange);
+    color: var(--on-accent);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    padding: 2px 7px;
+    border-radius: var(--r-s);
+}
+.qtree-bar {
+    height: 4px;
+    border-radius: 2px;
+    background: var(--ide-surface-2);
+    overflow: hidden;
+    margin-top: 2px;
+}
+.qtree-bar-fill {
+    height: 100%;
+    border-radius: 2px;
+    background: var(--opteryx-orange);
+}
+/* Severity tiers — the single slowest node, anything else still taking a
+   meaningful share of the total, and everything comfortably cheap. */
+.qtree-bar--danger .qtree-bar-fill {
+    background: var(--danger);
+}
+.qtree-bar--warning .qtree-bar-fill {
+    background: var(--warning); /* #ffa503 */
+}
+.qtree-bar--success .qtree-bar-fill {
+    background: var(--opteryx-teal);
+}
+.qtree-flow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 10.5px;
+    font-family: var(--font-mono);
+    color: var(--ide-text);
+}
+.qtree-flow-side {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    white-space: nowrap;
+}
+/* Both sides always render (empty span when a direction is absent — e.g. a
+   leaf with only "records_out") so space-between keeps the single arrow
+   mid-line and the out side flush right; no :only-child balancing needed. */
+.qtree-flow-arrow {
+    display: inline-flex;
+    flex-shrink: 0;
+    color: var(--ide-text-faint);
+}
+.qtree-flow-arrow svg {
+    display: block;
+}
+/* File-tree branch connectors — a vertical rail per sibling group with a
+   horizontal stub into each card, matching a classic ASCII tree's
+   "├── " / "└── " look rather than a bare indent.
+   Two independent pieces, on two different elements:
+     1. The horizontal stub (::before on .qtree-row) is anchored to a FIXED
+        offset near the header's own vertical center (QTREE_HEADER_ANCHOR)
+        rather than 50% of the card — card height varies a lot (an optional
+        description line, "slowest" badge, and duration bar/records line
+        all stack below the header), so a percentage would point the stub
+        at an arbitrary spot instead of the operator name.
+     2. The vertical rail (::after on .qtree-item, NOT .qtree-row) spans
+        this item's FULL box for non-last siblings — which, critically,
+        includes any nested .qtree-children subtree of its own. A branch
+        can have children (e.g. FILTER feeding a PARQUET READ) sitting
+        between it and its next sibling; sizing the rail off the row alone
+        left a gap the height of that whole nested subtree. Item height is
+        dynamic (auto, driven by its descendants), so height:auto + bottom
+        offset stays correct at any subtree depth without hardcoding it.
+        The last sibling's rail only needs to reach its OWN branch point
+        (QTREE_HEADER_ANCHOR from its top), not any further. */
+.qtree-children {
+    position: relative;
+    /* Indent step: aligns each level's rows just past the vertical rail's
+       stub. Connectors below are positioned relative to THIS margin, so
+       they cascade correctly at any nesting depth. */
+    margin-left: 24px;
+}
+.qtree-children > .qtree-item > .qtree-row::before {
+    content: "";
+    position: absolute;
+    top: 19px; /* QTREE_HEADER_ANCHOR */
+    left: -12px;
+    width: 12px;
+    height: 1px;
+    background: var(--ide-border);
+}
+.qtree-children > .qtree-item:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: -8px; /* bridges the margin-bottom gap down to the next sibling */
+    left: -12px;
+    width: 1px;
+    background: var(--ide-border);
+}
+.qtree-children > .qtree-item:last-child::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -12px;
+    width: 1px;
+    height: 19px; /* QTREE_HEADER_ANCHOR */
+    background: var(--ide-border);
+}
+/* Inline node details — expands in place below the clicked plan card
+   (PEV-style), no separate side panel. */
+.qtree-details {
+    width: 352px;
+    box-sizing: border-box;
+    margin: 0 0 8px;
+    padding: 10px 12px;
+    background: var(--ide-surface-2);
+    border: 1px solid var(--ide-border);
+    border-top: none;
+    border-radius: 0 0 var(--r-s) var(--r-s);
+}
+.qtree-details-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 11.5px;
+    line-height: 1.6;
+}
+/* A filter's predicate — its own, or the terms pushed down into a scan.
+   The key/value row right-aligns its value, which turns a wrapped predicate
+   into a ragged-left block; this gives it the full width with every line
+   starting at the same column (see buildPredicateBlockEl). */
+.qtree-details-filter {
+    margin: 0 0 6px;
+}
+.qtree-details-filter-list {
+    display: grid;
+    /* AND column sized to its own text so the expressions share one left
+       edge; 1fr lets a long term wrap within the remaining width rather
+       than widening the grid. */
+    grid-template-columns: max-content minmax(0, 1fr);
+    column-gap: 6px;
+    margin-top: 2px;
+    /* A predicate can be arbitrarily large (a wide IN list). Cap it so it
+       can't push Limit and Columns read out of view, and scroll instead. */
+    max-height: 132px;
+    overflow-y: auto;
+}
+.qtree-details-filter-op {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: 1.6;
+    color: var(--ide-text-faint);
+    text-align: right;
+}
+.qtree-details-filter-expr {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: 1.6;
+    color: var(--ide-text);
+    /* Only breaks mid-token when a single term is wider than the panel —
+       an unbroken string literal has nowhere else to break. */
+    overflow-wrap: anywhere;
+}
+
+/* PROJECT's column list, pinned to the top of the details panel — one
+   column per line instead of a wall of comma-separated text (see
+   buildProjectColumnsEl). */
+.qtree-details-columns {
+    margin-bottom: 8px;
+    padding-bottom: 8px;
+    border-bottom: 1px dashed var(--ide-border);
+}
+/* On a PROJECT the column list is the entire panel (no curated rows, no
+   metrics toggle — see buildPlanNodeDetailsEl), so the separator would be
+   a rule with nothing under it. */
+.qtree-details-columns:last-child {
+    margin-bottom: 0;
+    padding-bottom: 0;
+    border-bottom: none;
+}
+/* The first binding row under a remote statement: a little air so the
+   parameter list reads as an annotation ON the SQL rather than as another
+   line OF it. Set on both grid children of that row — the grid has no row
+   wrapper to hang it on — and only on the first, so the bindings themselves
+   stay tightly stacked. */
+.qtree-details-param-first {
+    margin-top: 7px;
+}
+.qtree-details-columns-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--ide-text-muted);
+    margin-bottom: 6px;
+}
+.qtree-details-columns-list {
+    display: flex;
+    flex-direction: column;
+}
+.qtree-details-columns-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--ide-text);
+    line-height: 1.6;
+}
+/* The type glyph shares the results grid's vocabulary (typeIconName), so it
+   stays a quiet marker beside the name rather than competing with it.
+   Sized 16px to match what the icon loader stamps as an inline style on the
+   SVG it injects (setIcon in app.js) — a smaller box here would be overruled
+   by that inline width/height, leaving the glyph overflowing its own slot and
+   sitting low against the text. */
+.qtree-details-columns-icon {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    color: var(--ide-text-faint);
+}
+.qtree-details-columns-icon svg,
+.qtree-details-columns-icon img {
+    display: block;
+}
+.qtree-details-columns-name {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+/* Details */
+.details-wrap {
+    padding: 12px 18px;
+    flex: 1;
+    overflow: auto;
+    background: var(--ide-surface);
+}
+.details-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+.details-table tr {
+    border-bottom: 1px solid var(--ide-border-soft);
+}
+/* Column styling (.details-label/.details-value, the classes the markup
+   actually emits — see sql_ide.js) lives in studio-app-patch.css. An earlier
+   td.k/td.v ruleset here never matched any markup and was removed. */
+
+.empty-tab {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--ide-text-muted);
+    font-size: 12px;
+    background: var(--ide-surface);
+}
+
+/* ---- Status bar ------------------------------------------------------- */
+/* position:fixed to the viewport — not a grid row. This used to rely on
+   the .ide grid stretching a 36px row to fill it, which failed silently in
+   at least one real browser session (the row measured 36px but the flex
+   box itself computed to 0 height). Fixed positioning can't be affected by
+   grid/flex stretch behavior, content height, or row sizing at all — it's
+   always pinned to the bottom of the viewport regardless of how much (or
+   how little) content is above it. .ide reserves the matching 36px via
+   padding-bottom so this doesn't overlap page content. */
+.status-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 100;
+    box-sizing: border-box;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 4px;
+    background: var(--ide-surface);
+    border-top: 1px solid var(--ide-border);
+    font-family: var(--font-display);
+    font-size: 12px;
+    color: var(--ide-text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+}
+.status-bar > * {
+    flex-shrink: 0;
+}
+.status-bar .spacer {
+    flex: 1 1 auto;
+}
+/* The metrics read as one sentence, so they get one voice: a single family,
+   size and colour across the row count, the separators and the timings.
+   The separator elements are spaced to match the literal " · " that
+   sql_ide.js joins the timing fragments with, so every dot sits in the
+   same rhythm regardless of which side of the DOM it came from. */
+.status-bar .sep,
+.status-bar .mono,
+.status-bar .status-metrics {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--ide-text-muted);
+}
+.status-bar .sep {
+    margin: 0 6px;
+}
+
+/* Panel-toggle rails — proper-sized individual buttons, grouped but not squished.
+   Each button is a real affordance: 28×28, rounded, spaced. */
+.status-bar .rail {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0 6px;
+}
+.status-bar .rail.left {
+    border-right: 1px solid var(--ide-border);
+    padding-right: 10px;
+}
+.status-bar .rail.right {
+    border-left: 1px solid var(--ide-border);
+    padding-left: 10px;
+}
+/* Matches the .rail.left/.rail.right dividers — a plain vertical rule,
+   since .status-provider-btn is a standalone button rather than a .rail
+   group and can't borrow their border-left without fighting its own hover
+   border. */
+.status-bar-divider {
+    width: 1px;
+    height: 16px;
+    background: var(--ide-border);
+}
+/* Current AI agent/provider indicator — same footprint/hover as a .rail-btn
+   but not a panel toggle (no .active state), sitting just left of the
+   rail-right divider. Opens Settings' AI Providers tab when clicked. */
+.status-provider-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: var(--r-s);
+    color: var(--ide-text-muted);
+    background: transparent;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition:
+        color var(--t-fast),
+        background var(--t-fast),
+        border-color var(--t-fast);
+}
+.status-provider-btn:hover {
+    color: var(--ide-text);
+    background: var(--ide-surface);
+    border-color: var(--border);
+}
+.status-provider-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.status-provider-icon svg {
+    width: 15px;
+    height: 15px;
+}
+.rail-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: var(--r-s);
+    color: var(--ide-text-muted);
+    background: transparent;
+    border: 1px solid transparent;
+    transition:
+        color var(--t-fast),
+        background var(--t-fast),
+        border-color var(--t-fast);
+}
+.rail-btn:hover {
+    color: var(--ide-text);
+    background: var(--ide-surface);
+    border-color: var(--border);
+}
+/* The rail is the only signpost for which panel is open, so the active button
+   is drawn as a fully outlined teal chip — a solid ring at full brand strength
+   plus a tinted fill and a heavier icon. A hairline or an edge bar is too
+   quiet against the footer's own top border to catch the eye. */
+.rail-btn.active {
+    color: var(--opteryx-teal);
+    background: var(--accent-soft-2);
+    border-color: var(--opteryx-teal);
+    box-shadow: 0 0 0 1px var(--accent-soft-3);
+}
+.rail-btn.active svg {
+    stroke-width: 2.5;
+}
+.status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 1px 7px;
+    border-radius: var(--r-pill);
+    font-size: 10.5px;
+    font-weight: 500;
+}
+.status-pill.ok {
+    background: var(--success-soft);
+    color: var(--success);
+}
+.status-pill .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: currentColor;
+}
+
+/* ---- AI response overlay --------------------------------------------- */
+.overlay {
+    position: fixed;
+    inset: 0;
+    background: var(--ide-modal-scrim);
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: 90px;
+    z-index: 50;
+    animation: fadeIn 200ms ease-out;
+}
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+.ai-card {
+    width: 560px;
+    max-width: calc(100vw - 40px);
+    background: var(--ide-surface);
+    border-radius: var(--r-m);
+    box-shadow: var(--shadow-modal);
+    overflow: hidden;
+    animation: slideUp 300ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes slideUp {
+    from {
+        transform: translateY(12px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+.ai-card-head {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--ide-border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.ai-card-head img {
+    width: 16px;
+    height: 16px;
+}
+/* Display font, matching every other dialog heading in the app (the
+   management pages' .modal-box h3 in manage.css) — this inherited the body
+   font, which made the app's one modal shell the only titled surface not in
+   the heading family. Size stays 14px: this is the IDE, and the dialog is
+   denser than a management page's. */
+.ai-card-head h4 {
+    font-family: var(--font-display), sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    margin: 0;
+    color: var(--ide-text);
+}
+.ai-card-body {
+    padding: 16px 18px;
+}
+.ai-card-body p {
+    font-family: var(--font-body);
+    font-size: 14px;
+    color: var(--ide-text);
+    margin: 0 0 10px;
+    line-height: 1.55;
+}
+.ai-card-body pre {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.6;
+    background: var(--ide-surface-2);
+    border: 1px solid var(--ide-border);
+    border-radius: var(--r-s);
+    padding: 10px 12px;
+    margin: 0;
+    color: var(--ide-text);
+    overflow: auto;
+}
+.ai-card-foot {
+    padding: 10px 18px;
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+    border-top: 1px solid var(--ide-border);
+    background: var(--ide-surface-2);
+}
+
+/* ---- Loading overlay -------------------------------------------------- */
+#app-loading {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    background: var(--ide-surface);
+    font-family: var(--font-display);
+    font-size: 13px;
+    color: var(--ide-text-muted);
+}
+#app-loading p {
+    margin: 0;
+}
+.hidden {
+    display: none !important;
+}
+
+/* Value + record views, shared by the Results inspector (.insp in
+   studio-app-patch.css): the Field | Value | ⋮ table, clipped long values,
+   the row stepper and the JSON path line. */
+.sv-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--font-mono);
+    font-size: 12px;
+}
+.sv-table th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: 8px 12px;
+    text-align: left;
+    font-family: var(--font-display);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ide-text-muted);
+    background: var(--ide-surface-2);
+    border-bottom: 1px solid var(--ide-border);
+}
+.sv-table td {
+    padding: 6px 12px;
+    vertical-align: top;
+    border-bottom: 1px solid var(--ide-border);
+    transition: background var(--t-fast);
+}
+.sv-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+.sv-table-field {
+    width: 30%;
+    word-break: break-word;
+}
+.sv-table-value {
+    word-break: break-word;
+    white-space: pre-wrap;
+}
+.sv-table-actions {
+    width: 32px;
+    padding: 3px 6px;
+    text-align: right;
+}
+/* The ⋮ shows on the row you're on, like the catalog's, and stays while its
+   own menu is open. */
+.sv-table-kebab {
+    border: 0;
+    padding: 0;
+    background: none;
+    cursor: pointer;
+    visibility: hidden;
+    /* The 24px button overhangs its cell's 19.2px text line (12px × 1.6)
+       by 2.4px each way, so the row is sized by the text and the button
+       centres on the first line, instead of the button stretching every
+       row and leaving the top-aligned name and value sitting high. Flex,
+       not inline-flex: an inline button sits on the text baseline and its
+       line box grows the cell anyway. Auto left margin keeps it right. */
+    display: flex;
+    margin: -2.4px 0 -2.4px auto;
+}
+.sv-table tr:hover .sv-table-kebab,
+.sv-table tr:focus-within .sv-table-kebab,
+.sv-table-kebab[aria-expanded="true"] {
+    visibility: visible;
+}
+.sv-table tbody tr:hover td {
+    background: var(--ide-hover);
+}
+.sv-table tr.sv-table-copied td {
+    background: var(--accent-soft);
+}
+/* A column's type, as a faint tag after its name in the record view. */
+.sv-table-type {
+    margin-left: 6px;
+    font-size: 10px;
+    font-weight: 400;
+    color: var(--ide-text-faint);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+.sv-table-value.sv-json-null {
+    font-style: italic;
+}
+.value-card-hint {
+    font-size: 12px;
+    color: var(--ide-text-faint);
+}
+/* A long value shows four lines, fading out at the foot, until Show more. */
+.sv-clip {
+    max-height: 6.4em;
+    overflow: hidden;
+}
+.sv-clip.is-clipped:not(.is-open) {
+    -webkit-mask-image: linear-gradient(#000 55%, transparent);
+    mask-image: linear-gradient(#000 55%, transparent);
+}
+.sv-clip.is-open {
+    max-height: none;
+}
+.sv-clip-toggle {
+    margin-top: 2px;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-family: var(--font-body);
+    font-size: 11px;
+    color: var(--opteryx-teal);
+    cursor: pointer;
+}
+.sv-clip-toggle:hover {
+    text-decoration: underline;
+}
+[data-theme="dark"] .sv-clip-toggle {
+    color: var(--ide-teal-bright);
+}
+.sv-table-more {
+    color: var(--ide-text-faint);
+    font-style: italic;
+}
+/* Row stepper, right end of the header: "Row 3 of 50" then ▲ ▼. */
+.value-card-nav {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+.value-card-nav-count {
+    margin-right: 6px;
+    font-size: 12px;
+    color: var(--ide-text-faint);
+    font-variant-numeric: tabular-nums;
+}
+.value-card-nav-btn {
+    border: 0;
+    padding: 0;
+    background: none;
+    cursor: pointer;
+}
+.value-card-nav-btn svg {
+    width: 14px;
+    height: 14px;
+}
+.value-card-nav-btn:disabled {
+    opacity: 0.35;
+    cursor: default;
+    pointer-events: none;
+}
+.value-card-actions {
+    display: flex;
+    gap: 8px;
+}
+/* JSON view path line: the column root at rest, the hovered key/value's SQL
+   while pointing, the copied SQL after a click. A caption of the value box. */
+.value-card-path {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 18px 14px 31px;
+    font-size: 12px;
+    color: var(--ide-text-faint);
+}
+.value-card-path[hidden] {
+    display: none;
+}
+.value-card-path.is-idle {
+    visibility: hidden;
+}
+.value-card-path .icon {
+    flex: 0 0 auto;
+    display: inline-flex;
+    width: 14px;
+    height: 14px;
+}
+.value-card-path .icon svg {
+    width: 100%;
+    height: 100%;
+}
+.value-card-path-text {
+    line-height: 14px;
+    font-family: var(--font-mono);
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.value-card-path[data-state="preview"] {
+    color: var(--ide-text);
+}
+.value-card-path[data-state="notice"] {
+    color: var(--ide-text);
+}
+.value-card-path[data-state="copied"] {
+    color: var(--success);
+}
+[data-theme="dark"] .value-card-path[data-state="copied"] {
+    color: var(--status-success-text);
+}
+.value-card-path-pill {
+    margin-left: auto;
+    flex: 0 0 auto;
+    padding: 0 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    line-height: 14px;
+    color: inherit;
+    background: color-mix(in srgb, currentColor 12%, transparent);
+}
+.value-card-path-pill[hidden] {
+    display: none;
+}
+.sv-json-pathable {
+    cursor: pointer;
+    border-radius: 3px;
+}
+.sv-json-pathable:hover {
+    background: var(--ide-hover);
+    outline: 1px solid color-mix(in srgb, var(--ide-kw) 35%, transparent);
+}
+
+/* ---- Save-results-as-dataset dialog ----------------------------------- */
+/* Rides the .overlay/.ai-card shell like the value viewer; only the field
+   row is bespoke. The workspace and collection are SHOWN rather than typed —
+   they are always the caller's own, and offering them as free text would
+   only invite a 403 from jobs.opteryx. */
+.save-dataset-overlay label {
+    display: block;
+    font-family: var(--font-body);
+    font-size: 12px;
+    color: var(--ide-text-muted);
+    margin-bottom: 6px;
+}
+.save-dataset-row {
+    display: flex;
+    align-items: stretch;
+    border: 1px solid var(--ide-border);
+    border-radius: var(--r-s);
+    background: var(--ide-surface-2);
+    overflow: hidden;
+}
+.save-dataset-row:focus-within {
+    border-color: var(--accent, var(--ide-kw));
+}
+.save-dataset-prefix {
+    display: flex;
+    align-items: center;
+    padding: 8px 2px 8px 10px;
+    font-size: 12px;
+    color: var(--ide-text-muted);
+    white-space: nowrap;
+    user-select: none;
+}
+.save-dataset-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    padding: 8px 10px 8px 0;
+    font-size: 12px;
+    color: var(--ide-text);
+}
+.save-dataset-note {
+    font-size: 11px !important;
+    color: var(--ide-text-muted) !important;
+    margin: 8px 0 0 !important;
+}
+.save-dataset-error {
+    font-size: 12px !important;
+    color: var(--danger) !important;
+    margin: 8px 0 0 !important;
+}
+/* Same contrast swap as .var-btn-danger above: --danger is ~2.9:1 on the
+   dark surface, under the 4.5:1 text minimum. */
+[data-theme="dark"] .save-dataset-error {
+    color: var(--status-danger-text) !important;
+}
+.save-dataset-error.hidden {
+    display: none;
+}
+
+/* JSON/XML value-viewer highlighting — reuses the same keyword/string/
+   number/operator palette as the SQL editor (--ide-kw/--ide-str/--ide-num/
+   --ide-op) so a struct/array cell's expanded view reads as part of the
+   same visual language as the rest of the IDE, not a bolted-on style. */
+.insp-value.sv-highlighted {
+    white-space: pre;
+}
+.sv-json-key,
+.sv-xml-tag {
+    color: var(--ide-kw);
+    font-weight: 600;
+}
+.sv-json-str,
+.sv-xml-str {
+    color: var(--ide-str);
+}
+.sv-json-num {
+    color: var(--ide-num);
+}
+.sv-json-bool,
+.sv-json-null,
+.sv-xml-attr {
+    color: var(--ide-op);
+}
+.sv-json-colon,
+.sv-json-punct,
+.sv-json-brace,
+.sv-xml-punct {
+    color: var(--ide-punc);
+}
+.sv-xml-text {
+    color: var(--ide-text);
+}
+
+/* Two-option mode switch — same either/or control as Settings' Rule-based/
+   AI describer and Enable/Disable toggles, so a segmented control reads
+   the same way everywhere in the app. */
+.segmented-toggle {
+    display: inline-flex;
+    background: var(--ide-surface);
+    border: 1px solid var(--ide-border);
+    border-radius: var(--r-l);
+    padding: 3px;
+    gap: 2px;
+}
+.segmented-toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    font-family: var(--font-display), sans-serif;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ide-text-muted);
+    background: transparent;
+    border: none;
+    border-radius: var(--r-l);
+    cursor: pointer;
+    white-space: nowrap;
+    padding: 6px 14px;
+}
+.segmented-toggle-btn:hover:not(.active) {
+    color: var(--ide-text);
+}
+.segmented-toggle-btn.active {
+    background: var(--opteryx-navy);
+    color: var(--on-accent);
+    cursor: default;
+}
+[data-theme="dark"] .segmented-toggle-btn.active {
+    background: var(--ide-navy-lift);
+    color: var(--opteryx-navy);
+}
+.segmented-toggle-btn:disabled:not(.active) {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* ---- SQL blocks (dataset Details panel's Definition) ------------------
+   Mirrors manage-dataset.html's Definition panel, rebased on the --ide-*
+   tokens. The token colours are the editor's own (--ide-kw/--ide-op/
+   --ide-str/--ide-num/--ide-fn), so the SQL behind a view is coloured the
+   same whether it is being read here or edited in Monaco. */
+.sql-block {
+    position: relative;
+    background: var(--ide-surface-2);
+    border: 1px solid var(--ide-border);
+    border-radius: var(--r-s);
+    overflow: hidden;
+}
+.sql-block-pre {
+    margin: 0;
+    padding: 8px 10px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.55;
+    color: var(--ide-text);
+    overflow-x: auto;
+    white-space: pre;
+}
+/* Five lines at the block's own line-height, so it stays five lines if the
+   type scale moves. */
+.sql-block.is-clamped .sql-block-pre {
+    max-height: calc(5 * 1.55em + 16px);
+    overflow: hidden;
+}
+/* Says "there is more below" without a scrollbar to interpret — and only
+   while clamped, so an expanded block doesn't fade its own last line. */
+.sql-block.is-clamped::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 28px;
+    background: linear-gradient(to bottom, transparent, var(--ide-surface-2));
+    pointer-events: none;
+}
+.sql-block-toggle {
+    margin-top: 6px;
+    padding: 0;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-family: var(--font-body);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--opteryx-teal);
+}
+.sql-block-toggle:hover {
+    text-decoration: underline;
+}
+[data-theme="dark"] .sql-block-toggle {
+    color: var(--ide-kw);
+}
+.sql-kw {
+    color: var(--ide-kw);
+}
+.sql-op {
+    color: var(--ide-op);
+}
+.sql-str {
+    color: var(--ide-str);
+}
+.sql-num {
+    color: var(--ide-num);
+}
+.sql-fn {
+    color: var(--ide-fn);
+}
+.sql-com {
+    color: var(--ide-cmt);
+    font-style: italic;
+}
+
+/* ============================================================
+   System status — footer status bar
+   The dot mirrors status.opteryx.app (Statuspage) and sits in the slot the
+   old #query-status error pill used to occupy. Query errors have their own
+   bar now; this one is only ever about platform health.
+   ============================================================ */
+.sys-status {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+/* Dot-only trigger. 24x24 hit area around an 8px dot — the dot is the
+   affordance, the button is the target. An 8px click target would be a
+   dead-zone in practice. */
+.sys-status-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+    cursor: pointer;
+    color: var(--ide-text-muted);
+    font-family: var(--font-display);
+    transition:
+        background 0.15s,
+        border-color 0.15s;
+}
+.sys-status-btn:hover,
+.sys-status-btn[aria-expanded="true"] {
+    background: var(--ide-hover);
+    border-color: var(--ide-border);
+}
+/* Green is dot-only — no width spent on the boring case. Degraded and
+   outage grow a label so a bad state is readable without hovering. */
+.sys-status-btn.has-label {
+    width: auto;
+    padding: 0 8px 0 6px;
+    font-size: 11px;
+    font-weight: 500;
+}
+.sys-status-btn.has-label.is-degraded {
+    color: var(--sys-warn-fg);
+}
+.sys-status-btn.has-label.is-outage {
+    color: var(--danger);
+}
+[data-theme="dark"] .sys-status-btn.has-label.is-outage {
+    color: var(--status-danger-text);
+}
+
+.sys-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background: var(--ide-text-faint);
+}
+/* Healthy is the state the dot is in ~all the time, so it's deliberately
+   desaturated — mixed toward the neutral --ide-text-faint rather than
+   faded toward the surface, so it reads as a grey that happens to be
+   green rather than as a pale green. Only degraded and outage get
+   full-strength colour; nothing should pull the eye until it should.
+   Still has to stay distinguishable from --unknown, which is that same
+   neutral with no green in it at all. */
+.sys-dot--ok {
+    background: color-mix(in srgb, var(--success) 40%, var(--ide-text-faint));
+}
+.sys-dot--degraded {
+    background: var(--warning);
+}
+.sys-dot--outage {
+    background: var(--danger);
+}
+/* Maintenance is coming but nothing is wrong yet — informational teal, not
+   the amber of a live problem. */
+.sys-dot--scheduled {
+    background: var(--opteryx-teal);
+}
+[data-theme="dark"] .sys-dot--scheduled {
+    background: var(--status-info-text);
+}
+.sys-status-btn.has-label.is-scheduled {
+    color: var(--opteryx-teal);
+}
+[data-theme="dark"] .sys-status-btn.has-label.is-scheduled {
+    color: var(--status-info-text);
+}
+.sys-dot--unknown {
+    background: var(--ide-text-faint);
+}
+[data-theme="dark"] .sys-dot--ok {
+    background: color-mix(
+        in srgb,
+        var(--status-success-text) 40%,
+        var(--ide-text-faint)
+    );
+}
+[data-theme="dark"] .sys-dot--outage {
+    background: var(--status-danger-text);
+}
+/* Outage pulses; degraded doesn't. Motion is reserved for the one state
+   that should pull the eye off the editor. */
+.sys-dot--outage {
+    animation: sys-dot-pulse 1.6s ease-in-out infinite;
+}
+@keyframes sys-dot-pulse {
+    0%,
+    100% {
+        box-shadow: 0 0 0 0 color-mix(in srgb, var(--danger) 55%, transparent);
+    }
+    60% {
+        box-shadow: 0 0 0 5px color-mix(in srgb, var(--danger) 0%, transparent);
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .sys-dot--outage {
+        animation: none;
+    }
+}
+
+/* Per-service popover.
+   position:FIXED, not absolute. .status-bar sets overflow:hidden, which
+   clips any absolutely-positioned child stone dead (same class of bug as
+   the panel dropdowns). A fixed child escapes that clip — nothing on the
+   ancestor chain sets a transform — so it's laid out against the viewport
+   and system-status.js sets left/bottom from the button's rect on open. */
+.sys-popover {
+    position: fixed;
+    bottom: 44px;
+    left: 0;
+    z-index: 200;
+    width: 264px;
+    background: var(--ide-surface);
+    border: 1px solid var(--ide-border);
+    border-radius: 10px;
+    box-shadow: 0 8px 28px rgba(15, 30, 50, 0.16);
+    font-family: var(--font-display);
+    white-space: normal;
+}
+[data-theme="dark"] .sys-popover {
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
+}
+/* Wider than the platform-status panel it shares a shell with: that one
+   lists short service names, this one lists 36-character execution ids and
+   an id you cannot read is not worth showing. */
+.sys-popover--running {
+    width: 380px;
+}
+.sys-popover__head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px 8px;
+    border-bottom: 1px solid var(--ide-border);
+}
+.sys-popover__title {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ide-text);
+    letter-spacing: -0.005em;
+}
+.sys-popover__list {
+    list-style: none;
+    margin: 0;
+    padding: 6px 0;
+}
+.sys-popover__item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 12px;
+    font-size: 12px;
+    color: var(--ide-text);
+}
+.sys-popover__item .name {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+/* Query Monitor (the running-queries popover, grown up): section labels,
+   clickable query rows, and the stopwatch/runtime column. The rows keep the
+   recent-list glyphs (RECENT_STATUS_SVG) and the shared run-spin arc, so a
+   query looks the same here as it does in the rail. */
+.sys-popover__sec {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 8px 12px 3px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ide-text-faint);
+}
+/* A row is one button: the whole thing loads the query, exactly like a
+   recent-list row — not a strip of separate controls. */
+.qm-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 5px 12px;
+    background: none;
+    border: 0;
+    font-size: 12px;
+    color: var(--ide-text);
+    text-align: left;
+    cursor: pointer;
+}
+.qm-row:hover {
+    background: var(--ide-hover);
+}
+.qm-row:focus-visible {
+    outline: 2px solid var(--opteryx-teal);
+    outline-offset: -2px;
+}
+.qm-row svg {
+    width: 12px;
+    height: 12px;
+    flex-shrink: 0;
+}
+/* In-flight teal matches the chip beside the panel and the rail's running
+   dot; outcomes reuse the rail's success/danger split (with the same dark
+   lift the status pills use). */
+.qm-st--run,
+.qm-st--ok {
+    color: var(--ide-teal-bright);
+}
+.qm-st--bad {
+    color: var(--danger);
+}
+[data-theme="dark"] .qm-st--bad {
+    color: var(--status-danger-text);
+}
+.qm-sql {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: var(--font-mono);
+    font-size: 11px;
+}
+.qm-time {
+    flex-shrink: 0;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-variant-numeric: tabular-nums;
+    color: var(--ide-text-muted);
+}
+/* The live stopwatch reads as part of the running state, not as metadata. */
+.qm-time--live {
+    color: var(--ide-teal-bright);
+}
+.sys-popover__item .state {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--ide-text-muted);
+}
+.sys-popover__note {
+    padding: 8px 12px;
+    border-top: 1px solid var(--ide-border);
+    font-size: 11px;
+    line-height: 1.45;
+    color: var(--ide-text-muted);
+}
+.sys-popover__maint-name {
+    color: var(--ide-text);
+    font-weight: 500;
+}
+.sys-popover__maint-when {
+    margin-top: 2px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+}
+.sys-popover__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 12px;
+    border-top: 1px solid var(--ide-border);
+}
+.sys-popover__foot a {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--opteryx-teal);
+    text-decoration: none;
+}
+[data-theme="dark"] .sys-popover__foot a {
+    color: var(--status-info-text);
+}
+.sys-popover__foot a:hover {
+    text-decoration: underline;
+}
+.sys-popover__checked {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--ide-text-faint);
+}
+
+/* Running-queries chip: spinner icon + count, no prose. The .ui-icon-ref
+   selector is the executing-placeholder's inline copy of this spinner
+   (RUNNING_PILL_ICON_REF in sql_ide.js) and .recent-dot is the recent-list
+   running glyph (RECENT_STATUS_SVG.arc) — kept on the same rule so the
+   copies can't drift apart. .recent-dot sizes its svg itself (14px). */
+.status-bar .chip--running .run-icon,
+.ui-icon-ref .run-icon,
+.recent-dot .run-icon {
+    flex-shrink: 0;
+}
+/* Tabler `inner-shadow-bottom-left`: the ring holds still and the arc turns
+   inside it, rather than the whole glyph rotating. The ring is also the idle
+   icon (Tabler `circle`) on its own, so nothing shifts or resizes when work
+   starts — the arc simply appears and begins moving.
+   transform-box/origin are both required: an SVG child's default origin is
+   the viewport corner, so without these the arc orbits rather than spins. */
+.run-icon__arc {
+    transform-box: view-box;
+    transform-origin: 12px 12px;
+    animation: run-spin 1.4s linear infinite;
+}
+.status-bar .chip--running .run-icon,
+.ui-icon-ref .run-icon {
+    width: 12px;
+    height: 12px;
+}
+@keyframes run-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .run-icon__arc {
+        animation: none;
+    }
+}
+.status-bar .chip--running .run-count {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+/* Completed/failed-since-last-looked tally, right of the running count
+   behind a hairline divider (see #running-tally in index.html). Completed is
+   the chip's own teal — NOT --success, which would sit green-next-to-teal
+   while anything runs — so spinner, count and completed read as one hue and
+   only a failure breaks rank in red. The teal keeps its accent even on the
+   idle grey chip: unseen finishes are exactly the "came back to your desk"
+   signal the tally exists for. */
+.status-bar .chip--running .run-tally {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding-left: 7px;
+    margin-left: 2px;
+    border-left: 1px solid var(--accent-soft-3);
+}
+/* The display rules above would silently beat the `hidden` attribute's
+   UA-level display:none (attribute selectors lose to these class chains),
+   leaving zero-count segments visible. Restated here so hidden means hidden. */
+.status-bar .chip--running .run-tally[hidden],
+.status-bar .chip--running .run-tally__seg[hidden] {
+    display: none;
+}
+.status-bar .chip--running-idle .run-tally {
+    border-left-color: var(--ide-border);
+}
+.status-bar .chip--running .run-tally__seg {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+}
+.status-bar .chip--running .run-tally__seg svg {
+    width: 11px;
+    height: 11px;
+    flex-shrink: 0;
+}
+.status-bar .chip--running .run-tally__seg--done {
+    color: var(--ide-teal-bright);
+}
+/* --danger is fine on the light bar; the dark override below follows the
+   same lift the status pills use (see --status-danger-text). */
+.status-bar .chip--running .run-tally__seg--fail {
+    color: var(--danger);
+}
+[data-theme="dark"] .status-bar .chip--running .run-tally__seg--fail {
+    color: var(--status-danger-text);
+}
+
+/* ---- Load-sample banner and dialog ------------------------------------
+   The banner spans the top of the Results pane, above the teaching
+   empty-state's centred column, shown only when the caller's own personal
+   collection is empty (load-sample.js decides).
+
+   It is the one deliberately dark, deliberately decorated surface in the app.
+   That is the point: everything else here is a flat card on a light surface,
+   so an offer drawn like a card reads as another panel to skim past. The
+   colour is the brand's own — navy ground, teal and orange washes — rather
+   than a new accent, and the artwork is gradients plus inline strokes, so
+   there is no asset to fetch and nothing to redraw for the dark theme.
+
+   It sizes off its CONTAINER, not the viewport: this pane is one of three
+   resizable columns, so a narrow banner has nothing to do with a narrow
+   window, and a viewport media query would leave the artwork crushed behind
+   the copy in a split layout on a large screen. */
+.load-sample-banner {
+    position: relative;
+    overflow: hidden;
+    container-type: inline-size;
+    margin: 12px 12px 0;
+    border-radius: var(--r-m);
+    background: var(--opteryx-navy);
+    /* The banner supplies its own contrast, so its text colours are literal
+       rather than themed — --ide-text would invert to near-black in the dark
+       theme and vanish into the navy. */
+    color: #fff;
+}
+/* Artwork layer: washes plus pipework, both right-weighted so the left half
+   stays flat navy behind the copy. It is decoration — pointer-events off, and
+   the whole layer is masked out towards the left rather than stopped at a
+   hard edge, so nothing ends abruptly under the text. */
+.load-sample-banner-art {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+        radial-gradient(
+            58% 150% at 92% 52%,
+            rgba(7, 121, 124, 0.6),
+            transparent 70%
+        ),
+        radial-gradient(
+            42% 125% at 104% 6%,
+            rgba(254, 119, 1, 0.45),
+            transparent 72%
+        );
+    /* Faded out well before the copy column ends. The artwork is behind live
+       text, and a pipe crossing a sentence costs more legibility than the
+       decoration is worth. */
+    -webkit-mask-image: linear-gradient(to right, transparent 42%, #000 80%);
+    mask-image: linear-gradient(to right, transparent 42%, #000 80%);
+}
+.load-sample-banner-art svg {
+    position: absolute;
+    top: 0;
+    right: 0;
+    height: 100%;
+    width: 58%;
+    min-width: 260px;
+}
+/* Each run is drawn twice from one path set: the wide pass is the glow, the
+   narrow one over it is the pipe. Two strokes beat a blur filter here — a
+   filter on a repainting panel is the expensive way to draw a soft line. */
+.load-sample-banner-art svg g {
+    stroke: rgba(126, 231, 216, 0.3);
+    stroke-width: 12;
+}
+.load-sample-banner-art svg g + g {
+    stroke: rgba(173, 245, 234, 0.55);
+    stroke-width: 2.5;
+}
+.load-sample-banner-copy {
+    position: relative;
+    padding: 22px 24px 22px;
+    /* Whichever is smaller: the reading measure, or the share of the pane
+       that leaves the artwork somewhere to be. */
+    max-width: min(520px, 64%);
+}
+.load-sample-banner-title {
+    font-family: var(--font-display), sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    margin-bottom: 6px;
+}
+.load-sample-banner-text {
+    font-size: 12.5px;
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.78);
+    margin: 0 0 16px;
+}
+/* Not a .btn: the button palette is defined against the app's light surfaces,
+   and every one of them (including the orange Run) loses its edge on the navy.
+   Orange is still the language — this is the button that leads to a run. */
+.load-sample-banner-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-display), sans-serif;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--on-accent);
+    background: var(--opteryx-orange);
+    border: 0;
+    border-radius: var(--r-pill);
+    padding: 9px 18px;
+    cursor: pointer;
+}
+.load-sample-banner-cta:hover {
+    filter: brightness(1.08);
+}
+.load-sample-banner-cta:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+}
+.load-sample-banner-cta-arrow {
+    font-size: 14px;
+    line-height: 1;
+}
+.load-sample-banner-close {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--r-s);
+    background: transparent;
+    color: rgba(255, 255, 255, 0.65);
+    cursor: pointer;
+}
+.load-sample-banner-close:hover {
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+}
+.load-sample-banner-close:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 1px;
+}
+/* A narrow banner cannot hold the copy column and the pipework side by side,
+   and squeezing both gives a cramped paragraph read through a diagram. The
+   copy takes the whole width and the artwork falls back to one corner wash —
+   which is what was carrying the colour anyway. */
+@container (max-width: 620px) {
+    .load-sample-banner-art {
+        background: radial-gradient(
+            110% 130% at 100% 100%,
+            rgba(7, 121, 124, 0.5),
+            transparent 72%
+        );
+        -webkit-mask-image: none;
+        mask-image: none;
+    }
+    .load-sample-banner-art svg {
+        display: none;
+    }
+    .load-sample-banner-copy {
+        max-width: 100%;
+        padding: 18px 44px 18px 18px;
+    }
+}
+
+/* The dialog rides the .overlay/.ai-card shell and borrows the Save-results
+   dialog's field row, so the two "put something somewhere" dialogs in the app
+   look like one control rather than two. Only the workspace select and the
+   statement preview are new. */
+.load-sample-overlay label {
+    display: block;
+    font-family: var(--font-body);
+    font-size: 12px;
+    color: var(--ide-text-muted);
+    margin-bottom: 6px;
+}
+.load-sample-target-note {
+    margin: 8px 0 0 !important;
+}
+.load-sample-scale-label {
+    margin-top: 14px;
+}
+/* The workspace is a CHOICE and the collection is TYPED, but they name one
+   thing, so they share one bordered row with the dot between them — the same
+   shape as the Save dialog's fixed prefix. */
+.load-sample-workspace {
+    border: 0;
+    background: transparent;
+    padding: 8px 2px 8px 8px;
+    font-size: 12px;
+    color: var(--ide-text);
+    max-width: 45%;
+}
+.load-sample-workspace:focus {
+    outline: none;
+}
+.load-sample-row .save-dataset-prefix {
+    padding-left: 0;
+    padding-right: 0;
+}
+/* The collection under `personal` is your identity, not a choice — read-only,
+   and drawn like the fixed prefix beside it rather than like a field that has
+   simply been greyed out. Not `disabled`: the value is still worth selecting
+   and copying, and a disabled control is skipped by the keyboard entirely. */
+.load-sample-input.is-locked,
+.load-sample-row input.is-locked {
+    color: var(--ide-text-muted);
+    cursor: default;
+}
+.load-sample-row input.is-locked::selection {
+    background: color-mix(in srgb, var(--accent) 22%, transparent);
+}
+.load-sample-scale {
+    width: 100%;
+    border: 1px solid var(--ide-border);
+    border-radius: var(--r-s);
+    background: var(--ide-surface-2);
+    padding: 8px 10px;
+    font-size: 12px;
+    color: var(--ide-text);
+}
+.load-sample-scale:focus {
+    outline: none;
+    border-color: var(--accent, var(--ide-kw));
+}
+/* The statement the dialog is about to run, shown rather than hidden: this
+   is a statement anyone can type, and seeing it is how they learn they can. */
+.load-sample-preview {
+    font-size: 11.5px !important;
+    line-height: 1.5;
+    color: var(--ide-text-muted) !important;
+    background: var(--ide-surface-2);
+    border: 1px solid var(--ide-border-soft);
+    border-radius: var(--r-s);
+    padding: 8px 10px;
+    margin: 10px 0 0 !important;
+    word-break: break-all;
+    min-height: 1em;
+}
+.load-sample-preview:empty {
+    display: none;
+}
+
+/* Connect a bucket (connect-bucket.js) — the #drawer-bucket pane. Its
+   fields reuse the Load sample dialog's (.load-sample-scale inputs,
+   .load-sample-preview for the statement, .save-dataset-note/-error), plus a
+   radio group for who can read the files. */
+.cb-body {
+    padding: 14px 16px 20px;
+    font-family: var(--font-body);
+}
+.cb-body > p:first-child {
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--ide-text);
+    margin: 0 0 4px;
+}
+.cb-body .cb-label {
+    display: block;
+    margin: 14px 0 6px;
+    font-size: 12px;
+    color: var(--ide-text-muted);
+}
+.cb-body .load-sample-scale {
+    box-sizing: border-box;
+}
+.cb-body textarea.load-sample-scale {
+    resize: vertical;
+    min-height: 84px;
+    font-family: var(--font-mono);
+}
+.cb-body input.load-sample-scale:focus,
+.cb-body textarea.load-sample-scale:focus {
+    outline: none;
+    border-color: var(--accent, var(--ide-kw));
+}
+.cb-modes {
+    display: grid;
+    gap: 6px;
+}
+.cb-body label.cb-mode {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin: 0;
+    padding: 8px 10px;
+    border: 1px solid var(--ide-border);
+    border-radius: var(--r-s);
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--ide-text);
+    cursor: pointer;
+}
+.cb-body label.cb-mode:has(input:checked) {
+    border-color: var(--accent, var(--ide-kw));
+    background: color-mix(in srgb, var(--accent) 6%, transparent);
+}
+.cb-body label.cb-mode.is-disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+.cb-mode input {
+    margin-top: 3px;
+}
+.cb-box.hidden,
+.cb-field.hidden,
+.cb-done.hidden {
+    display: none;
+}
+.cb-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 16px;
+}
+.cb-docs {
+    margin-right: auto;
+    font-size: 12px;
+    color: var(--ide-text-muted);
+}
+.cb-docs:hover {
+    color: var(--ide-text);
+}
+
+
+/* Open in Excel / Power BI (spreadsheet-connect.js): the Load sample dialog
+   shell, set to the design system's modal (manage.css .modal-box): one
+   surface with --sp-6 padding and --r-xl corners, an --fs-h3 title, --fs-body
+   text, and an actions row of --sp-3 gaps with no divider bars. Three
+   sections, each an icon, a heading, a line and a control. */
+.sc-card {
+    width: 600px;
+    background: var(--ide-surface);
+    border-radius: var(--r-xl);
+    padding: var(--sp-6);
+}
+.sc-card .ai-card-head {
+    padding: 0;
+    border: 0;
+    margin-bottom: var(--sp-3);
+}
+.sc-card .ai-card-head h4 {
+    font-size: var(--fs-h3);
+    color: var(--text-deep);
+}
+[data-theme="dark"] .sc-card .ai-card-head h4 {
+    color: var(--ide-text);
+}
+.sc-card .ai-card-body {
+    padding: 0;
+}
+.sc-card .ai-card-foot {
+    padding: 0;
+    margin-top: var(--sp-5);
+    border: 0;
+    background: transparent;
+}
+.sc-card .ai-card-foot .value-card-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-3);
+    width: 100%;
+}
+.sc-card .cb-docs {
+    font-size: var(--fs-body-s);
+}
+/* Every button in the dialog is one size and one face, so the Download and
+   Close buttons read as a pair rather than two different components. */
+.sc-card .btn {
+    font-family: var(--font-display), sans-serif;
+    font-weight: 600;
+    font-size: var(--fs-body-s);
+    line-height: 1.2;
+    padding: var(--sp-2) var(--sp-4);
+    border-radius: var(--r-m);
+}
+.sc-card .value-card-actions .btn {
+    margin-left: auto;
+}
+.sc-body > p {
+    font-size: var(--fs-body);
+    color: var(--muted);
+    margin: 0 0 var(--sp-3);
+}
+.sc-body .sc-heading {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-3);
+    margin: var(--sp-6) 0 var(--sp-1);
+    font-family: var(--font-display), sans-serif;
+    font-size: var(--fs-body-l);
+    font-weight: 600;
+    color: var(--text-deep);
+}
+[data-theme="dark"] .sc-body .sc-heading {
+    color: var(--ide-text);
+}
+.sc-body .sc-heading:first-of-type {
+    margin-top: var(--sp-4);
+}
+.sc-heading-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    flex: none;
+    border-radius: var(--r-m);
+    color: var(--accent, var(--opteryx-teal));
+    background: color-mix(in srgb, var(--accent, var(--opteryx-teal)) 10%, transparent);
+}
+.sc-body .sc-intro {
+    margin: 0 0 var(--sp-2) 40px !important;
+    font-size: var(--fs-body-s) !important;
+    line-height: 1.5;
+}
+.sc-body .sc-heading ~ .sc-copy-row,
+.sc-body .sc-heading ~ .btn {
+    margin-left: 40px;
+}
+.sc-copy-row {
+    display: flex;
+    gap: var(--sp-2);
+    align-items: center;
+}
+.sc-copy-row .sc-copy-value {
+    flex: 1 1 auto;
+    min-width: 0;
+    box-sizing: border-box;
+    font-size: var(--fs-body-s);
+}
+.sc-copy-btn {
+    flex: none;
+}
+/* A query's feed: the OData options its URL carries, one per line, so the
+   URL can be read (and edited) without decoding it. */
+.sc-body .sc-options {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 4px 14px;
+    margin: 10px 0 4px;
+    font-size: 13px;
+}
+.sc-body .sc-options dt {
+    color: var(--ide-text-muted);
+}
+.sc-body .sc-options dd {
+    margin: 0;
+    color: var(--ide-text);
+    overflow-wrap: anywhere;
+}
+
+/* ── Property graph structure (js/property-graph.js) ─────────────────────
+   A graph's vertex tables as boxes and edge tables as arrows, drawn from the
+   structure rows its name reads as. Theme colours only, so it follows the
+   panel into dark mode with nothing of its own to maintain. */
+.pg-structure {
+    margin-top: 6px;
+}
+.pg-structure-svg {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    overflow: visible;
+}
+.pg-vertex-box {
+    fill: var(--ide-surface);
+    stroke: var(--ide-teal-bright);
+    stroke-width: 1.5;
+}
+.pg-vertex-label {
+    fill: var(--ide-text);
+    font-size: 12px;
+    font-weight: 600;
+}
+.pg-vertex-table {
+    fill: var(--ide-text-muted);
+    font-family: var(--font-mono);
+    font-size: 10px;
+}
+.pg-edge-line {
+    fill: none;
+    stroke: var(--ide-text-muted);
+    stroke-width: 1.4;
+}
+.pg-arrowhead {
+    fill: var(--ide-text-muted);
+}
+.pg-edge-label {
+    fill: var(--ide-text);
+    font-size: 10.5px;
+    paint-order: stroke;
+    stroke: var(--ide-surface);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+}
+.pg-edge:hover .pg-edge-line,
+.pg-edge:hover .pg-arrowhead {
+    stroke: var(--ide-orange-bright);
+    fill: var(--ide-orange-bright);
+}
+.pg-edge:hover .pg-edge-line {
+    fill: none;
+}
+.pg-structure-list {
+    margin: 8px 0 0;
+    font-size: 12px;
+    color: var(--ide-text);
+}
+.pg-structure-item {
+    padding: 3px 0;
+}
+.pg-structure-item dt {
+    font-weight: 600;
+}
+.pg-structure-item dd {
+    margin: 0;
+    color: var(--ide-text-muted);
+    word-break: break-word;
+}
+.pg-kind {
+    font-size: 10px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--ide-text-faint);
+    margin-right: 4px;
+}
+.pg-props {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ide-text-faint);
+}
+.pg-structure-empty {
+    font-size: 11px;
+    color: var(--ide-text-muted);
+}

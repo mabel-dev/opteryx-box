@@ -1,0 +1,18 @@
+<!--!Tabler Icons v3 - MIT License - https://tabler.io/icons-->
+<!-- player-play: the dataset row menu's "Select top 50", which runs the query
+     rather than only writing it. Outline, not the filled `action-run.svg` the
+     Run button uses — a menu row's glyph sits at text weight beside its label,
+     and the solid triangle reads as a second button inside the menu. -->
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path fill="none" d="M7 4v16l13 -8z" />
+</svg>

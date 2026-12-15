@@ -1,0 +1,3825 @@
+/* ============================================================================
+   studio-app-patch.css  — companion to /css/studio.css
+   ----------------------------------------------------------------------------
+   Provides the component classes that /static/studio/index.html currently covers
+   with inline style="" blobs.  Load AFTER studio.css.
+
+   Two jobs:
+     1. Fill gaps: classes that studio.css doesn't have (.menu, .banner, …)
+     2. Extend: modifier classes for state (.left-collapsed, .right-collapsed)
+
+   A few rules here DO layer on top of a base rule in studio.css rather than
+   filling a gap (.user-chip, .details-table) — that's intentional: studio.css
+   defines the generic component, this file adapts it for the app shell
+   (icon-only chip, wider label column). Each such case is called out where
+   it appears. What should NOT happen is two rulesets fighting over the same
+   property for the same selector — if you find one, it's a bug, not a
+   pattern to follow.
+   ============================================================================ */
+
+/* ── 0. General utilities ────────────────────────────────────────────────────
+   Supplement studio.css where a general rule is missing.
+   ─────────────────────────────────────────────────────────────────────────── */
+/* A flex spacer — pushes siblings apart. studio.css scopes this to
+   .toolbar / .results-tabs / .status-bar; this makes it globally reusable. */
+.spacer {
+    flex: 1;
+}
+
+/* Query-status pill in the status bar. sql_ide.js setStatus() assigns
+   "status-badge status-<tone>" — rendered as the design system's
+   .status-pill pattern (soft tinted fill, full-strength text). */
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 1px 8px;
+    border-radius: var(--r-pill);
+    font-family: var(--font-display);
+    font-size: 10.5px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+.status-badge:empty {
+    display: none;
+}
+.status-success {
+    background: var(--success-soft);
+    color: var(--success);
+}
+.status-error {
+    background: var(--danger-soft);
+    color: var(--danger);
+}
+.status-warn {
+    background: var(--warning-soft);
+    color: var(--gold);
+}
+.status-info {
+    background: var(--accent-soft);
+    color: var(--opteryx-teal);
+}
+.status-muted {
+    background: var(--navy-soft);
+    color: var(--ide-text-muted);
+}
+[data-theme="dark"] .status-muted {
+    background: rgba(255, 255, 255, 0.06);
+}
+[data-theme="dark"] .status-success {
+    color: var(--status-success-text);
+}
+[data-theme="dark"] .status-error {
+    color: var(--status-danger-text);
+}
+[data-theme="dark"] .status-info {
+    color: var(--status-info-text);
+}
+
+/* Upload drop zone — cursor override */
+.upload-drop {
+    cursor: pointer;
+}
+
+/* ── 1. Flex-fill helper ──────────────────────────────────────────────────────
+   Use on #pane-* / #drawer-* wrapper divs instead of:
+       style="display:flex;flex-direction:column;flex:1;min-height:0;"
+   ─────────────────────────────────────────────────────────────────────────── */
+.pane,
+.drawer-pane {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+}
+
+/* ── 2. User chip (align app shell with Studio baseline) ────────────────────
+   Layers on studio.css's .user-chip/.user-chip .avatar: this adapts the
+   generic chip into the app shell's icon-only button (hides the name/caret,
+   strips button chrome). Not a conflicting re-declaration. ─────────────────── */
+.user-menu-host {
+    position: relative;
+}
+
+.user-chip {
+    cursor: pointer;
+    padding: 0;
+    border: none;
+    background: none;
+}
+.user-chip:hover {
+    background: none;
+    border-color: transparent;
+}
+.user-chip__name,
+.user-chip__caret {
+    display: none;
+}
+.user-chip .avatar {
+    display: inline-flex;
+}
+
+/* ── 3. Menu host + dropdown ─────────────────────────────────────────────────
+   Replaces the position:relative wrapper div and the inline-styled dropdown.
+   ─────────────────────────────────────────────────────────────────────────── */
+.menu {
+    position: absolute;
+    top: 40px;
+    right: 8px;
+    z-index: 200;
+    min-width: 180px;
+    background: var(--ide-surface);
+    border: 1px solid var(--ide-border);
+    border-radius: var(--r-m);
+    box-shadow: var(--shadow-menu);
+    padding: 6px 0;
+}
+.menu--toolbar {
+    top: calc(100% + 4px);
+    right: 0;
+    min-width: 170px;
+    padding: 4px 0;
+    z-index: 100;
+}
+/* Positioned in viewport coordinates by setMenuOpen() in studio-app-shell.js
+   for any menu marked data-menu-float. The editor toolbar becomes a horizontal
+   scroller below 900px, and overflow-x:auto forces overflow-y to auto with it,
+   so an absolutely-positioned menu hanging below the 40px toolbar was clipped
+   to nothing. position:fixed escapes the clip — the same trick .menu--tree
+   uses to get out of the sidebar's scroll container. */
+.menu--floating {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: auto;
+    z-index: 300;
+}
+.menu__info {
+    padding: 8px 14px 6px;
+    border-bottom: 1px solid var(--ide-border-soft);
+    font-size: 13px;
+    color: var(--ide-text-muted);
+}
+.menu__item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 8px 14px;
+    font-size: 14px;
+    color: var(--ide-text);
+    background: none;
+    border: none;
+    cursor: pointer;
+    text-align: left;
+    transition: background var(--t-fast);
+}
+.menu__item:hover {
+    background: var(--ide-hover);
+}
+.menu__item:disabled {
+    cursor: not-allowed;
+    color: var(--ide-text-faint);
+}
+.menu__item:disabled:hover {
+    background: none;
+}
+.menu__item:disabled .menu__item-sub {
+    color: var(--ide-text-faint);
+}
+.menu__item:disabled .icon {
+    opacity: 0.5;
+}
+.menu__item--toolbar {
+    padding: 7px 12px;
+}
+/* Two-line menu item: a bold main label with a muted sub-label beneath,
+   sitting next to a leading icon. The icon lines up with the bold label,
+   not the vertical center of both lines — only the text stacks. */
+.menu__item--stacked {
+    align-items: flex-start;
+}
+.menu__item--stacked .icon {
+    margin-top: 1px;
+}
+.menu__item-text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1px;
+}
+.menu__item-main {
+    font-weight: 600;
+}
+.menu__item-sub {
+    font-size: 13px;
+    color: var(--ide-text-muted);
+}
+.menu__item .icon {
+    flex-shrink: 0;
+    display: inline-flex;
+}
+/* Leading icons in every dropdown — the account menu, the editor ⋮ and the
+   tree-row ⋮ — are authored as inline SVGs with width/height="13" attributes.
+   Those are presentation attributes, so a CSS rule beats them without having
+   to touch each one, and it also catches the menus app.js builds at runtime.
+   16px matches the 14px label the way the 13px icon matched 12px. */
+.menu__item > svg,
+.menu__item .icon,
+.menu__item .icon > svg,
+.menu__item-icon,
+.menu__item-icon > svg {
+    width: 16px;
+    height: 16px;
+}
+/* Icons carry a tint, labels stay text-coloured: the icon column reads as a
+   scannable rail rather than a second block of ink. Brand navy is deliberately
+   quiet here — a saturated hue at 16px turns a six-item menu into a stripe of
+   colour. It matches navy's meaning elsewhere too (these items navigate).
+   Danger items keep their red icon: the colour *is* the warning there. */
+.menu__item:not(.menu__item--danger) > svg,
+.menu__item:not(.menu__item--danger) .icon,
+.menu__item:not(.menu__item--danger) .menu__item-icon {
+    color: var(--menu-icon);
+}
+/* Editor overflow menu (⋮ beside Run). Right-aligned like the other toolbar
+   menus, and narrow: its items are one-word document actions, not the
+   sentences the save-results menu carries. */
+.menu--editor {
+    min-width: 148px;
+}
+/* icon · label · shortcut cap, with the cap pushed to the right edge. The
+   base .menu__item already lays out icon-then-label with an 8px gap. */
+.menu--editor .menu__item .icon {
+    width: 16px;
+    height: 16px;
+}
+.menu--editor .menu__item .kbd {
+    margin-left: auto;
+}
+/* The longest label sets the menu's width, so it ends exactly at the item's
+   right padding; 12px read as touching the edge. 20px gives the text room and
+   moves the shortcut caps in by the same amount, keeping one right edge. */
+.menu--editor .menu__item--toolbar {
+    padding-right: 20px;
+}
+/* The ⋮ is the toolbar's only icon-only control, sitting next to a filled
+   orange button. Ghost weight keeps the eye on Run — see .tool-sep before it
+   in the markup: these act on the SQL document, not on the run. */
+#editor-menu-btn {
+    color: var(--ide-text-muted);
+}
+#editor-menu-btn:hover,
+#editor-menu-btn[aria-expanded="true"] {
+    color: var(--ide-text);
+    background: var(--ide-hover);
+}
+
+/* Save-results dropdown reads better a couple px larger than the other
+   toolbar menus (save results, account) — scoped here so those are unaffected. */
+#save-results-dropdown {
+    min-width: 240px;
+}
+#save-results-dropdown .menu__item {
+    font-size: 14px;
+}
+.menu__item--danger {
+    color: var(--danger);
+}
+.menu__item--danger:hover {
+    background: var(--danger-soft);
+}
+/* Small-caps group header inside a dropdown menu (e.g. provider names above
+   their models in the assistant's model picker). Not a clickable item. */
+.menu__section-label {
+    padding: 8px 14px 4px;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ide-text-faint);
+}
+.menu__section-label:first-child {
+    padding-top: 6px;
+}
+.menu__item--check {
+    justify-content: space-between;
+}
+.menu__item-content {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+.menu__item-icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    color: var(--ide-text-faint);
+}
+.menu__item-check {
+    color: var(--opteryx-teal);
+    font-weight: 700;
+}
+.menu__divider {
+    height: 1px;
+    margin: 4px 0;
+    background: var(--ide-border-soft);
+}
+
+/* ── 3a. Account menu ───────────────────────────────────────────────────────
+   Every item here carries a 13px leading icon with an 8px gap, so labels
+   start 21px past the menu's 14px padding edge. Two consequences the shared
+   rules above don't cover:
+   ─────────────────────────────────────────────────────────────────────────── */
+/* The menu is shrink-to-fit above its min-width, so the longest label decides
+   the width — but only if the labels refuse to wrap. Without this, "Manage
+   Billing Account" broke onto two lines and left the menu narrow and ragged. */
+#user-menu-dropdown .menu__item {
+    white-space: nowrap;
+}
+/* "Signed in as" header: the username in text ink, the email muted beneath.
+   Selectable, since people copy it into support requests. Long emails
+   ellipsise rather than widen the menu; the title attribute holds the rest. */
+.menu__identity {
+    margin-bottom: 4px;
+    padding: 6px 14px 10px;
+    max-width: 280px;
+    user-select: text;
+    cursor: default;
+}
+.menu__identity-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ide-text);
+}
+.menu__identity-name,
+.menu__identity-sub {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.menu__identity-sub {
+    margin-top: 1px;
+}
+
+/* ── 3b. Assistant model picker ──────────────────────────────────────────────
+   The control row sits at the very bottom of the (right-side) assistant
+   drawer, so its dropdown opens upward rather than off the bottom of the
+   viewport — the one place .menu--toolbar's default downward-open doesn't
+   fit. ─────────────────────────────────────────────────────────────────────── */
+.assistant-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px 8px;
+}
+/* Paperclip toggle: does the editor's current query travel with the question?
+   Sits at the far left of the row, before the effort control, because it says
+   what is being SENT rather than who answers. On by default; off is the
+   quieter state, so the "on" look carries the accent and the slash only
+   appears when the attachment is switched off. */
+/* Qualified with .assistant-toolbar: .assistant-model-btn is declared below
+   with the same specificity and would otherwise win the colour back. */
+.assistant-toolbar .assistant-context-btn {
+    padding: 4px 6px;
+    color: var(--opteryx-teal);
+}
+.assistant-toolbar .assistant-context-btn:hover {
+    color: var(--opteryx-teal);
+}
+[data-theme="dark"] .assistant-toolbar .assistant-context-btn,
+[data-theme="dark"] .assistant-toolbar .assistant-context-btn:hover {
+    color: var(--status-info-text);
+}
+.assistant-context-btn .assistant-context-slash {
+    /* Drawn but hidden while attached, so toggling doesn't reflow the icon. */
+    opacity: 0;
+}
+.assistant-toolbar .assistant-context-btn[aria-pressed="false"] {
+    color: var(--ide-text-faint);
+}
+.assistant-toolbar .assistant-context-btn[aria-pressed="false"]:hover {
+    color: var(--ide-text-muted);
+}
+[data-theme="dark"] .assistant-context-btn[aria-pressed="false"],
+[data-theme="dark"] .assistant-context-btn[aria-pressed="false"]:hover {
+    color: var(--ide-text-faint);
+}
+.assistant-context-btn[aria-pressed="false"] .assistant-context-slash {
+    opacity: 1;
+}
+
+/* Effort sits at the left edge (when visible), the model/agent picker at the
+   right — margin-left:auto keeps it pinned there whether or not the effort
+   control is shown, rather than the two just sitting side by side. */
+#assistant-model-host {
+    margin-left: auto;
+}
+.assistant-model-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px;
+    font-family: var(--font-display);
+    font-size: var(--asst-fs-meta, 11px);
+    font-weight: 500;
+    color: var(--ide-text-muted);
+    background: none;
+    border: none;
+    border-radius: var(--r-s);
+    cursor: pointer;
+    transition: background var(--t-fast), color var(--t-fast);
+}
+.assistant-model-btn:hover {
+    background: var(--ide-hover);
+    color: var(--ide-text);
+}
+.assistant-model-icon {
+    display: inline-flex;
+    flex-shrink: 0;
+}
+.assistant-model-icon:empty {
+    display: none;
+}
+.assistant-model-chevron {
+    flex-shrink: 0;
+    opacity: 0.7;
+}
+.assistant-model-dropdown {
+    top: auto;
+    bottom: calc(100% + 4px);
+    left: 0;
+    right: auto;
+    max-height: 320px;
+    overflow-y: auto;
+    min-width: 220px;
+}
+/* The model/agent picker's host sits at the toolbar's right edge
+   (#assistant-model-host has margin-left:auto), so its dropdown must open
+   leftward from the button's right edge — anchoring left:0 like the effort
+   dropdown (still left-aligned, unaffected by this) would run it off the
+   right side of the drawer. */
+#assistant-model-dropdown {
+    left: auto;
+    right: 0;
+}
+
+/* Recent conversations view. Replaces the thread inside the drawer body
+   (both are children of .assistant-body's column), so it inherits the same
+   scrolling behaviour the thread has. */
+.assistant-recents {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 8px 8px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+.assistant-recents-empty {
+    margin: 6px;
+}
+/* Row = the conversation itself plus a delete affordance that only shows on
+   hover, so the list reads as a list of questions rather than of controls. */
+.assistant-recent-row {
+    display: flex;
+    align-items: stretch;
+    gap: 2px;
+    border-radius: var(--r-s);
+}
+.assistant-recent-row:hover {
+    background: var(--ide-hover);
+}
+.assistant-recent {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    padding: 7px 8px;
+    border: none;
+    background: none;
+    text-align: left;
+    cursor: pointer;
+    color: var(--ide-text);
+    font-family: inherit;
+}
+.assistant-recent-title {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--asst-fs-body, 12px);
+    line-height: var(--asst-lh-body, 1.5);
+}
+.assistant-recent-meta {
+    font-size: var(--asst-fs-meta, 11px);
+    line-height: var(--asst-lh-meta, 1.4);
+    color: var(--ide-text-muted);
+}
+.assistant-recent-delete {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    border: none;
+    background: none;
+    border-radius: var(--r-s);
+    color: var(--ide-text-faint);
+    cursor: pointer;
+    opacity: 0;
+}
+.assistant-recent-row:hover .assistant-recent-delete,
+.assistant-recent-delete:focus-visible {
+    opacity: 1;
+}
+.assistant-recent-delete:hover {
+    color: var(--danger);
+}
+/* Leaving the list without picking an old conversation. Sits at the foot of
+   the list, styled as an action rather than as another conversation. */
+.assistant-recent-new {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 6px;
+    padding: 8px;
+    border: none;
+    background: none;
+    border-radius: var(--r-s);
+    color: var(--opteryx-teal);
+    font-family: inherit;
+    font-size: var(--asst-fs-body, 12px);
+    cursor: pointer;
+    text-align: left;
+}
+.assistant-recent-new:hover {
+    background: var(--ide-hover);
+}
+/* The history button stays outlined while its view is the one on screen, so
+   it reads as "you are here" and as the way back. */
+.panel-header-btn.active {
+    background: var(--ide-hover);
+    color: var(--opteryx-teal);
+    box-shadow: inset 0 0 0 1px var(--opteryx-teal);
+}
+
+/* ── 4. Banners ──────────────────────────────────────────────────────────────
+   Replaces inline styles on #error-banner / #info-banner.
+   ─────────────────────────────────────────────────────────────────────────── */
+.banner {
+    padding: 8px 14px;
+    font-size: 13px;
+    flex-shrink: 0;
+    /* 13px * 1.45 = 18.85px; +1px on top of that, in absolute px rather than
+       a unitless ratio so it doesn't silently drift if font-size changes. */
+    line-height: 19.85px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    /* Defensive stacking context: keeps the banner painting above
+       #monaco-editor-container's own box regardless of any future
+       overflow/widget changes on the editor side. */
+    position: relative;
+    z-index: 1;
+}
+/* --danger (#cb0101) reads fine as an accent elsewhere, but as body text on
+   the pale --danger-soft fill it's only ~5.1:1 contrast — legible but not
+   comfortable for a message users need to actually read. Darken it for this
+   one text usage rather than changing --danger globally (menu__item--danger,
+   status pills, etc. all rely on the brighter value); #a10101 gets ~7.2:1. */
+.banner--error {
+    background: var(--danger-soft);
+    color: #a10101;
+    border-bottom: 1px solid rgba(213, 0, 0, 0.15);
+    font-weight: 500;
+}
+/* --danger is a saturated, near-pure red tuned for light backgrounds — at
+   full opacity on the near-black dark surface it reads as glaring rather
+   than legible. Swap to the same softer, higher-lightness red already used
+   for dark-mode status-pill text ([data-theme="dark"] .status-error above),
+   with a background tint mixed down from it instead of --danger-soft. */
+[data-theme="dark"] .banner--error {
+    background: color-mix(in srgb, var(--status-danger-text) 10%, var(--ide-surface));
+    color: var(--status-danger-text);
+    border-bottom-color: color-mix(in srgb, var(--status-danger-text) 20%, transparent);
+}
+.banner--info {
+    background: var(--orange-soft);
+    color: var(--opteryx-orange);
+    border-bottom: 1px solid rgba(254, 119, 1, 0.15);
+}
+.banner__msg {
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+/* .banner uses align-items:flex-start so the action buttons stay pinned to
+   the top row instead of drifting to the vertical center of a wrapped 2-3
+   line message. That same flex-start makes a single-line message sit flush
+   against the button's top edge instead of centered in its 26px height —
+   nudge just the text down by half the (button height - line height) gap
+   (26 - 19.85) / 2 to recenter the common single-line case, while multi-line
+   messages still read as top-aligned with the buttons (only 3px off, not
+   drifting toward centering the whole block). Scoped to the error banner —
+   #info-banner has no action buttons to align against. */
+.banner--error .banner__msg {
+    margin-top: 3px;
+}
+.banner__msg--expanded {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+}
+/* A collapsed-but-overflowing bar is one big expand target, so it takes the
+   pointer. Expanded, it goes back to being selectable text with an I-beam —
+   errors name identifiers people copy, and only the collapse button closes
+   it (see the click wiring in sql_ide.js). */
+.banner--error:has(.banner__msg--truncated:not(.banner__msg--expanded)),
+.banner__msg--truncated:not(.banner__msg--expanded) {
+    cursor: pointer;
+}
+/* #info-banner has no buttons at all, so it stays click-to-toggle in both
+   directions and keeps the pointer when expanded too. */
+.banner--info.banner__msg--expanded {
+    cursor: pointer;
+}
+/* Inline markdown inside banner messages (renderInlineMarkdown in
+   sql_ide.js): **bold** system keywords, *italic* user input played back,
+   __underline__, `code` literals — plus .banner__label, the bold error-class
+   label split off the front of "RuntimeError: …". The banner already runs at
+   font-weight 500, so bold needs 700 to read as emphasis against it. */
+.banner__msg strong,
+.banner__label {
+    font-weight: 700;
+}
+/* The label/message divider. Set in mono — the `//` reads as a deliberate
+   delimiter that way rather than as two stray slashes in the prose — and only
+   lightly dimmed, so it stays visually present between the two halves. */
+.banner__sep {
+    font-family: var(--font-mono);
+    opacity: 0.75;
+}
+.banner__msg em {
+    font-style: italic;
+}
+.banner__msg u {
+    text-underline-offset: 2px;
+}
+/* Tinted from currentColor so one rule works on the red error banner and the
+   orange info banner, in both themes. */
+.banner__msg code {
+    font-family: var(--font-mono);
+    /* Mono normally needs a nudge down to sit level with the sans around it,
+       but the identifiers in these messages are the part users actually read
+       — so it runs at the banner's own 13px instead (1px up from the 0.92em
+       that optical sizing would suggest). */
+    font-size: 1em;
+    padding: 0 4px;
+    border-radius: var(--r-s);
+    background: color-mix(in srgb, currentColor 12%, transparent);
+}
+/* The copy button on a "Did you mean `x`?" literal is a bare glyph sitting
+   just outside the chip — no fill of its own, so the chip stays the only
+   filled thing in the sentence and the icon reads as an affordance on it. */
+.banner__copy {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 17px;
+    height: 17px;
+    /* Sits on the text baseline rather than the flex row, so it stays glued
+       to its chip when the message wraps. -1px rides just under the baseline
+       and reads as level with the chip; the earlier -4px dropped it into
+       subscript territory. */
+    vertical-align: -1px;
+    margin-left: 2px;
+    padding: 0;
+    border: none;
+    border-radius: var(--r-s);
+    background: none;
+    color: inherit;
+    cursor: pointer;
+    opacity: 0.7;
+    transition: opacity var(--t-fast);
+}
+.banner__copy:hover {
+    opacity: 1;
+}
+.banner__copy:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 1px;
+    opacity: 1;
+}
+.banner__copy--done {
+    opacity: 1;
+}
+/* The error underline, when the engine offered a replacement for what it
+   underlined: the hand cursor is the only standing hint that the word is
+   clickable, since the squiggle itself looks the same either way (the hover
+   spells the gesture out once the pointer is already there). No colour or
+   weight of its own — Monaco's own error squiggle is doing that job, and a
+   second treatment on the same characters would read as a second fault. */
+.monaco-editor .query-error-fix {
+    cursor: pointer;
+}
+
+/* #info-banner combines .banner + .banner__msg on one element (it has no
+   inner span like #error-banner does). .banner__msg's flex:1 is meant for a
+   text span *inside* a .banner row, not for the row itself — applied to the
+   row it overrides .banner's flex-shrink:0 in the vertical layout, greedily
+   expanding the banner to fill the whole editor/results gap. Restore the
+   compact-row sizing when both classes land on the same element. */
+.banner.banner__msg {
+    flex: 0 0 auto;
+}
+.banner__actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+}
+/* Boxed icon buttons (expand / dismiss) — tinted from currentColor via
+   color-mix so the same rule reads correctly on both the red error banner
+   and the orange info banner without a per-context override. */
+.banner__icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 26px;
+    height: 26px;
+    border: none;
+    border-radius: var(--r-s);
+    background: color-mix(in srgb, currentColor 10%, transparent);
+    color: inherit;
+    cursor: pointer;
+    opacity: 0.8;
+    transition:
+        background var(--t-fast),
+        opacity var(--t-fast);
+}
+.banner__icon-btn:hover {
+    background: color-mix(in srgb, currentColor 20%, transparent);
+    opacity: 1;
+}
+.banner__icon-btn--active {
+    background: color-mix(in srgb, currentColor 20%, transparent);
+    opacity: 1;
+}
+
+/* ── 5. Monaco editor container ──────────────────────────────────────────────
+   Monaco needs an explicit pixel height — it measures its container on mount
+   and won't grow/shrink responsively via flex alone. We give it a fixed
+   233px (8.5 visible lines) and let .results take the remaining space
+   via flex:1.
+   ─────────────────────────────────────────────────────────────────────────── */
+.editor-host {
+    /* 8.5 text lines: a formatted SELECT/FROM/ORDER BY/LIMIT query (8 lines)
+       reads without scrolling, and the half row below it makes it obvious
+       when a longer query continues past the fold. Monaco rows are 25px
+       (lineHeight in sql_ide.js) with 10px padding top and bottom, so
+       8.5 * 25 + 20 = 232.5 ≈ 233. Results take the rest via flex:1. */
+    flex: 0 0 233px;
+    height: 233px;
+    max-height: 233px;
+    /* --ide-border is a near-invisible hairline; this seam separates two
+       structurally distinct panes (editor vs results) so it needs more
+       contrast than a plain row divider. */
+    border-bottom: 1px solid var(--border-2);
+    position: relative;
+    overflow: hidden;
+    /* Contain Monaco's internal z-indexes (view zones, overlays, the sticky
+       scroll header) so they can't leak into sibling stacking order — e.g.
+       paint over #error-banner. Safe only because the *floating* widgets
+       (suggest/hover/parameter hints) are reparented to
+       .monaco-overflow-widgets at <body> by sql_ide.js: anything left inside
+       here is clamped to this element's own stacking level, which is below
+       .results-tabs (z-index 20). */
+    isolation: isolate;
+}
+
+/* Editor maximized (#editor-expand-btn / ⇧⌘M, toggled by sql_ide.js): the
+   editor takes the whole centre column and the results panel is removed from
+   layout, for reading and editing long queries. Only the centre column is
+   affected — the left sidebar, right drawer and the status-bar rail keep
+   their own state, and the rails already have their own toggles for anyone
+   who wants the full width too. `display:none` rather than height:0 so the
+   results tabs can't leave a stray strip; the panel keeps its DOM and scroll
+   position, and running a query drops back out of this state (renderResults)
+   so results are never hidden behind an invisible panel.
+   height/max-height are overridden as well as flex-basis because .editor-host
+   pins all three. */
+.center--editor-max > .editor-host {
+    flex: 1 1 auto;
+    height: auto;
+    max-height: none;
+    border-bottom: none;
+}
+.center--editor-max > .results {
+    display: none;
+}
+/* The height toggle floats in the editor's bottom-right corner. Bottom
+   rather than top because Monaco's find widget (⌘F) occupies the top-right;
+   inset far enough to clear Monaco's own scrollbars (14px slider + a little
+   air) so it never sits on a draggable thumb. Muted at rest so it reads as
+   chrome rather than a second action next to Run, full strength on hover or
+   while active. The host sets `isolation: isolate`, so this z-index only has
+   to beat Monaco's internal layers, not the rest of the page. */
+.editor-expand-btn {
+    position: absolute;
+    right: 18px;
+    bottom: 12px;
+    z-index: 50;
+    opacity: 0.55;
+    /* Monaco paints the editor background right up to this corner, so the
+       button needs its own fill or a long line runs underneath the glyph.
+       The fill has to match Monaco's `editor.background` (sql_ide.js theme
+       definitions), not the pane's --ide-surface: they agree on light
+       (#ffffff) but not on dark, where Monaco paints --ide-bg (#0e1620) and
+       --ide-surface (#131d2a) would show as a lighter patch. */
+    background: var(--ide-surface);
+    box-shadow: 0 0 0 4px var(--ide-surface);
+    transition:
+        opacity var(--t-fast),
+        background var(--t-fast),
+        color var(--t-fast);
+}
+.editor-expand-btn:hover,
+.editor-expand-btn:focus-visible,
+.editor-expand-btn[aria-pressed="true"] {
+    opacity: 1;
+}
+
+/* Pressed state for the toggle — matches the ghost-button hover
+   colour so "on" reads as the same family as :hover rather than a new accent.
+   Scoped to this button rather than every .icon-btn[aria-pressed]: other
+   toggles in the app own their own look. */
+#editor-expand-btn[aria-pressed="true"] {
+    background: var(--ide-hover);
+    box-shadow: 0 0 0 4px var(--ide-hover);
+    color: var(--opteryx-teal);
+}
+[data-theme="dark"] .editor-expand-btn {
+    background: var(--ide-bg);
+    box-shadow: 0 0 0 4px var(--ide-bg);
+}
+[data-theme="dark"] #editor-expand-btn[aria-pressed="true"] {
+    color: var(--ide-teal-bright);
+}
+
+/* Body-level host for Monaco's overflowing content widgets — see
+   overflowWidgetsDomNode in sql_ide.js. Zero-sized and non-interactive: the
+   widgets Monaco puts inside are position:fixed with their own coordinates
+   and re-enable pointer events, so the host never covers the page. The z-index
+   is what makes the suggest popup outrank .results-tabs (20) and the sticky
+   table header (3) it used to disappear behind. 300 clears every layer the
+   editor can sit under — .status-bar (100), .menu/.sys-popover (200) — while
+   staying below #app-loading (9999), which must cover the whole app.
+
+   Selected as `body > …` deliberately: sql_ide.js mirrors the editor root's
+   class list onto this node (Monaco's widget styles are descendant selectors
+   under .monaco-editor), which means Monaco's own `.monaco-editor` rules —
+   position:relative, a themed background — match it too at equal specificity,
+   and Monaco's runtime-injected sheet comes later in <head> so it would win.
+   The child combinator outranks it without needing !important. */
+body > .monaco-overflow-widgets {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    z-index: 300;
+    pointer-events: none;
+    /* .monaco-editor carries the theme's editor background; on a host that is
+       only a positioning anchor it must not paint. */
+    background: transparent;
+}
+body > .monaco-overflow-widgets > * {
+    pointer-events: auto;
+}
+/* Monaco calls the right-hand text of a suggestion row `.details-label` — the
+   type of a column, the workspace of a dataset, the cardinality of a join.
+   §14's rule for the Details tab's label column has the same class name and no
+   scope, so it reached in here: every suggestion's detail was drawn uppercase,
+   letter-spaced, in the display face and in muted grey, which on the selected
+   row's blue is close to invisible. Hand those properties back to Monaco. Its
+   own size, opacity and ellipsis are left alone — they outrank this anyway. */
+body > .monaco-overflow-widgets .suggest-widget .details-label {
+    width: auto;
+    padding-right: 0;
+    font-family: inherit;
+    font-weight: inherit;
+    color: inherit;
+    text-transform: none;
+    letter-spacing: normal;
+}
+
+/* ── 6. Results panes ────────────────────────────────────────────────────────
+   Replaces inline flex/overflow/background/padding on each results panel div.
+   ─────────────────────────────────────────────────────────────────────────── */
+.results-pane {
+    flex: 1;
+    overflow: auto;
+    background: var(--ide-surface);
+}
+.results-pane--padded {
+    padding: 12px;
+}
+.results-pane--alt {
+    background: var(--ide-surface-2);
+}
+
+/* Chart tab — config sidebar + canvas preview.
+   height:100% + an explicit row template gives every descendant down to the
+   canvas wrapper a *definite* height (not auto, not a %  resolving against
+   an auto ancestor) — the chain is grid row (1fr of a 100%-height grid) →
+   .chart-preview (height:100%, flex column) → .chart-canvas-wrap (flex:1).
+   That definiteness is what keeps the chart's ResizeObserver from entering a
+   shrink loop; an auto-height ancestor anywhere in this chain reintroduces
+   the collapse-to-near-zero bug the old fixed 420px was working around. */
+.chart-panel {
+    height: 100%;
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    gap: 20px;
+    align-items: stretch;
+}
+/* Pin these to row 2 explicitly rather than relying on auto-placement: when
+   .chart-notice is hidden (display:none, so it claims no cell), placement
+   would otherwise pack both into row 1 — the "auto" track — recreating the
+   indefinite-height problem the two-row split exists to avoid. */
+.chart-config,
+.chart-preview {
+    grid-row: 2;
+}
+/* A grid item's default min-width:auto lets its content (the plot) push
+   back against track sizing — combined with the chart's ResizeObserver this
+   creates a resize feedback loop that can collapse the whole page grid.
+   min-width:0 + overflow:hidden on the item breaks that loop. */
+.chart-preview {
+    min-width: 0;
+    overflow: hidden;
+}
+/* .chart-config stays a fixed 220px at every viewport width, rather than
+   stretching full-width on narrow screens like the nav sidebar/drawer
+   does — the preview column shrinks instead (no narrow-viewport override
+   needed since .chart-panel's own 220px track above already holds). */
+/* Spans both grid tracks so the truncation warning sits above the whole
+   panel rather than squeezing the fixed-height preview. */
+.chart-notice {
+    grid-column: 1 / -1;
+    /* --warn-border/--warn-bg were never defined anywhere, so these always
+       resolved to their fallback values regardless — replaced with the
+       actual warning tokens used by .status-warn elsewhere. */
+    border: 1px solid var(--warning);
+    background: var(--warning-soft);
+    color: var(--ide-text);
+    border-radius: var(--r-m);
+    padding: 8px 10px;
+    font-size: var(--fs-caption);
+    margin-bottom: 4px;
+}
+.chart-config {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    /* The sidebar now shares a definite-height grid row with the preview
+       (see .chart-panel above) instead of sizing the row to its own
+       content — scroll internally rather than push the row taller. */
+    min-height: 0;
+    overflow-y: auto;
+    /* The last control would otherwise sit flush on this scroller's clip
+       edge, where the lowest pixels of a label (an underscore, a descender)
+       are the first thing cut. */
+    padding-bottom: 8px;
+}
+.chart-config-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.chart-config-label {
+    font-size: var(--fs-micro);
+    font-weight: 600;
+    color: var(--ide-text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+.chart-select {
+    width: 100%;
+    border: 1px solid var(--ide-border);
+    border-radius: var(--r-m);
+    padding: 6px 8px;
+    font-size: var(--fs-body-s);
+    background: var(--ide-surface);
+    color: var(--ide-text);
+}
+.chart-select:focus {
+    outline: 2px solid var(--accent-ring);
+    outline-offset: 1px;
+}
+/* The native <select> arrow ignores padding — browsers draw it flush
+   against the box edge in its own reserved area regardless of
+   padding-right, so extra padding alone (tried first) had no visual
+   effect. Only a hard `appearance: none` + a hand-drawn chevron actually
+   moves it: same icons/chevron-down.svg used elsewhere, inlined per-theme
+   (an external/data-URI SVG's `currentColor` doesn't pick up CSS `color`,
+   so it's baked in as each theme's --ide-text-muted hex instead). */
+select.chart-select {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    padding-right: 30px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cpath fill='none' stroke='%235f6b78' stroke-linecap='round' stroke-linejoin='round' stroke-width='48' d='M112 184l144 144 144-144'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    background-size: 10px 10px;
+}
+[data-theme="dark"] select.chart-select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cpath fill='none' stroke='%2393a2b5' stroke-linecap='round' stroke-linejoin='round' stroke-width='48' d='M112 184l144 144 144-144'/%3E%3C/svg%3E");
+}
+.chart-type-pills {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+.chart-pill {
+    border: 1px solid var(--ide-border);
+    border-radius: var(--r-m);
+    padding: 7px 0;
+    text-align: center;
+    font-size: var(--fs-body-s);
+    font-weight: 500;
+    color: var(--ide-text);
+    background: var(--ide-surface);
+    cursor: pointer;
+    transition:
+        background var(--t-fast),
+        color var(--t-fast),
+        border-color var(--t-fast);
+}
+.chart-pill:hover {
+    background: var(--ide-hover);
+}
+.chart-pill.active {
+    background: var(--opteryx-teal);
+    border-color: var(--opteryx-teal);
+    color: var(--on-accent);
+    font-weight: 600;
+}
+.chart-pill:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+.chart-stacked-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 8px;
+    font-size: var(--fs-caption);
+    color: var(--ide-text);
+    cursor: pointer;
+    user-select: none;
+}
+.chart-stacked-row input {
+    accent-color: var(--opteryx-teal);
+}
+.chart-stacked-row.hidden {
+    display: none;
+}
+/* Y-axis measure checklist — same skin as .chart-select, scrolls past ~8 */
+.chart-y-list {
+    border: 1px solid var(--ide-border);
+    border-radius: var(--r-m);
+    background: var(--ide-surface);
+    max-height: 168px;
+    overflow-y: auto;
+    padding: 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+.chart-y-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 6px;
+    border-radius: var(--r-s, 4px);
+    font-size: var(--fs-body-s);
+    color: var(--ide-text);
+    cursor: pointer;
+    user-select: none;
+}
+.chart-y-item:hover {
+    background: var(--ide-hover);
+}
+.chart-y-item input {
+    accent-color: var(--opteryx-teal);
+}
+.chart-y-item.disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+.chart-y-empty {
+    padding: 4px 6px;
+    font-size: var(--fs-caption);
+    color: var(--ide-text-muted);
+}
+/* Fills its definite-height grid row (see .chart-panel) instead of a fixed
+   420px, so the canvas actually uses the space the tab has available.
+   Column layout: the canvas wrapper takes the row, the download button
+   sits below it at its own size. */
+.chart-preview {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 0;
+}
+/* The plot's immediate parent — what chart-render.js's ResizeObserver
+   measures.
+   flex:1 inside .chart-preview's now-definite height gives it a definite
+   height in turn, which is what keeps the observer from entering a shrink
+   loop; min-height:280px is a hard floor if a future layout change ever
+   breaks that chain, so the chart degrades to "small" instead of
+   "collapses to zero". */
+.chart-canvas-wrap {
+    position: relative;
+    flex: 1;
+    min-height: 280px;
+    border: 1px solid var(--ide-border);
+    border-radius: var(--r-m);
+    background: var(--ide-surface);
+    padding: 16px;
+}
+/* ECharts measures THIS element on init and on every resize() and sizes the
+   canvas it owns inside it — so unlike Chart.js, which sized its own canvas
+   from the parent, this element needs a definite size of its own. 100% of
+   .chart-canvas-wrap's content box, which the flex:1 + min-height chain above
+   makes definite. Don't add !important or fixed pixels here: the observer in
+   chart-render.js writes the canvas dimensions, and fighting it reintroduces
+   the shrink loop the sizing chain exists to prevent. */
+#chart-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+.chart-empty-state {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 24px;
+    font-size: var(--fs-body-s);
+    color: var(--ide-text-muted);
+}
+
+/* ── 7. Results footer ───────────────────────────────────────────────────────
+   Replaces the inline style on #results-footer.
+   ─────────────────────────────────────────────────────────────────────────── */
+.results-footer {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 12px;
+    border-top: 1px solid var(--ide-border);
+    font-size: 11px;
+    color: var(--ide-text-muted);
+    background: var(--ide-surface-2);
+    flex-shrink: 0;
+}
+.results-footer .spacer {
+    flex: 1;
+}
+
+/* ── 8. Drawer iframe ────────────────────────────────────────────────────────
+   Replaces: style="width:100%;height:100%;border:none;"
+   ─────────────────────────────────────────────────────────────────────────── */
+.drawer-iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+}
+
+/* ── 9. Rail collapse state classes ─────────────────────────────────────────
+   Applied to .ide-main by studio-app-shell.js instead of mutating
+   style.gridTemplateColumns from inline onclick blobs.
+
+   Note: .ide-main base grid is defined in studio.css. These are modifiers only.
+   ─────────────────────────────────────────────────────────────────────────── */
+.ide-main {
+    transition: grid-template-columns var(--t-base);
+}
+
+/* ── 11. Dataset tree — schema row & label classes ─────────────────────────
+   The JS renderTree() builds schema headers with .tree-row--schema and
+   label spans with .tree-schema-label / .tree-schema-tag.
+   ─────────────────────────────────────────────────────────────────────────── */
+.tree-row--schema {
+    font-weight: 500;
+    color: var(--ide-text);
+    cursor: pointer;
+    user-select: none;
+    padding-left: 8px;
+}
+.tree-row--schema:hover {
+    background: var(--ide-hover);
+    color: var(--opteryx-teal);
+}
+.tree-schema-label {
+    flex: 1;
+    font-size: 12px;
+}
+.tree-schema-tag {
+    font-size: 10px;
+    color: var(--ide-text-muted);
+    margin-left: 6px;
+}
+.tree-schema-label--system {
+    font-style: italic;
+    color: var(--ide-text-muted);
+}
+
+/* ── Favourite star on a workspace row ─────────────────────────────────────
+   A starred workspace floats to the top of the tree; see
+   js/catalog-favourites.js for what that means and where the list lives.
+
+   LEADING, not trailing, and that is the one real design decision here. The
+   row's right edge is already a tuned arrangement: .tree-catalog-mark below
+   claims the row's free space with an auto margin and .row-actions
+   deliberately cancels its own competing claim so the two land flush. A third
+   item there would reopen that — and it would file "is this a favourite?", a
+   property of the workspace, in the slot this row uses for its ACTIONS (the
+   manage-access cog) and for FACTS about the catalog behind it. It would also
+   sit alone and permanently visible in a slot that is otherwise empty until
+   the pointer arrives, which reads as a row with something stuck to it.
+
+   The star sits where the collection rows below put their chevron, so the
+   root rows keep an indent of their own instead of sliding in to line up with
+   the level beneath them.
+
+   Two colours, and they say different things. A SET star is gold
+   (--ide-star): it is state, it is permanent, and gold is what a favourite
+   has looked like everywhere for thirty years — nothing is gained by making
+   people learn a local dialect for it. The reveal on an UNSET star is the
+   tree's own teal, the colour every other row in here turns under the
+   pointer: that one is not state, it is "you are pointing at a control".
+
+   So the pointer never repaints a set star. The gold rules below deliberately
+   come last — they tie with the hover rules on specificity, and source order
+   is what makes a starred row stay gold while you are on top of it instead of
+   flickering teal on the way to being unstarred. */
+.tree-star {
+    width: 13px;
+    height: 13px;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ide-text-faint);
+    cursor: pointer;
+    /* Rendered on EVERY root row, starred or not, and on the pending
+       placeholders too — so the workspace labels sit at one indent and
+       nothing shifts sideways as the pointer crosses a row, or when the real
+       listing replaces the placeholders.
+
+       opacity, NOT the visibility that .tree-catalog-mark below uses, and the
+       difference matters: a visibility:hidden element cannot take focus, so
+       the :focus-within rule below could never fire and an unstarred star
+       would be unreachable by keyboard — Tab would skip every one of them. A
+       mark is a glyph and can afford visibility; a star is a control and
+       cannot. (The cog in .row-actions has this same flaw today; it is not
+       made worse here, but it is not copied either.) */
+    opacity: 0;
+    transition:
+        opacity var(--t-fast),
+        color var(--t-fast);
+}
+.tree-star svg {
+    width: 13px;
+    height: 13px;
+}
+/* A set star is permanent. Hiding it until hover would hide the sort's own
+   explanation: the stars are the ONLY thing telling you why these three rows
+   are above the alphabet (there is no "Favourites" header by design). */
+.tree-star[aria-pressed="true"] {
+    opacity: 1;
+}
+.tree-row.root:hover .tree-star,
+.tree-row.root:focus-within .tree-star,
+.tree-star:focus-visible {
+    opacity: 1;
+}
+/* Unset: the tree's own hover colour. */
+.tree-star:hover,
+.tree-star:focus-visible {
+    color: var(--opteryx-teal);
+}
+/* --opteryx-teal is ~2:1 against the dark surface; same lift the recent-queries filter button
+   and the footer chip take there. */
+[data-theme="dark"] .tree-star:hover,
+[data-theme="dark"] .tree-star:focus-visible {
+    color: var(--ide-teal-bright);
+}
+/* Set: gold, in both themes, and under the pointer too. Last on purpose —
+   see the note above about the specificity tie with the hover rules. */
+.tree-star[aria-pressed="true"],
+.tree-star[aria-pressed="true"]:hover,
+.tree-star[aria-pressed="true"]:focus-visible {
+    color: var(--ide-star);
+}
+/* Touch has no hover: on a coarse pointer every star is simply always there,
+   because the alternative is a control that device can never reach. */
+@media (hover: none) {
+    .tree-star {
+        opacity: 1;
+    }
+}
+/* Room for the star in the slot the collection rows use for their chevron.
+   studio.css sets 8px; the star plus .tree-row's own 6px gap takes it from
+   there. */
+.tree-row.root {
+    padding-left: 6px;
+}
+/* The placeholder rows carry an inert star purely to hold the indent (see
+   .tree-star above). It must never look like a control you failed to click. */
+.tree-row--pending .tree-star {
+    cursor: default;
+}
+
+/* ── Catalog mark on a workspace row ───────────────────────────────────────
+   Which catalog backs this workspace, when it isn't Opteryx's own — the
+   iceberg for Apache Iceberg, the pine for the legacy Mabel store. Built by
+   js/catalog-marks.js; see WORKSPACE-CATALOG-DESIGN.md.
+
+   Hidden until the row is hovered, the same way .row-actions below reveals the
+   manage-access cog on these exact rows. The tree is scrolled all day and most
+   workspaces are ordinary, so a permanent second glyph on every row would be
+   chrome nobody asked for; "what am I actually querying here?" is worth one
+   hover. The scannable, always-visible answer lives on permissions.html's
+   workspace rail, which is the list you go to when that IS the question.
+
+   visibility rather than display, so the row's height and the label's
+   ellipsis point don't move as the pointer crosses it. A mask filled with
+   currentColor, not an <img>, so it takes the row's own (themed) colour —
+   including the teal the row turns on hover. */
+.tree-catalog-mark {
+    /* Matches the cog beside it: every setIcon() call in this tree (the
+       manage-access cog included) renders its glyph at the function's
+       default 16px, never overridden, so 13px here read as visibly smaller
+       than its neighbour rather than as a deliberate size difference. */
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    /* auto, not a fixed 6px: this is what pulls the mark to the row's right
+       edge, beside the manage-access cog, instead of leaving it stranded
+       right after the workspace name where a plain gap would put it. The
+       cog's own margin-left:auto (below) would otherwise fight this one for
+       the same free space — flexbox splits free space EQUALLY across every
+       auto margin on a line, so with two the mark drifted to the row's
+       middle instead of sitting next to the cog. The sibling rule right
+       after .row-actions below removes the cog's claim on that space
+       whenever a mark precedes it, leaving this the row's only auto margin
+       so it correctly takes the whole gap, with the cog then landing at a
+       plain 6px beside it. On a row with no cog (a non-owner's view), this
+       margin still pushes the mark to the right edge on its own. */
+    margin-left: auto;
+    visibility: hidden;
+    background-color: currentColor;
+    opacity: 0.75;
+    -webkit-mask: var(--catalog-mark) center / contain no-repeat;
+    mask: var(--catalog-mark) center / contain no-repeat;
+}
+.tree-row.root:hover .tree-catalog-mark,
+.tree-row.root:focus-within .tree-catalog-mark {
+    visibility: visible;
+}
+/* Touch has no hover: on a coarse pointer the mark is simply always there,
+   because the alternative is a fact that device can never see. */
+@media (hover: none) {
+    .tree-catalog-mark {
+        visibility: visible;
+    }
+}
+
+/* The one place the tree says something rather than lists something: a
+   workspace backed by the customer's own catalog that is listing nothing.
+   See renderEmptyExternalWorkspaces() in app.js for why it exists and why it
+   only ever RECOMMENDS the refresh.
+
+   Deliberately quiet — no warning colour, no badge. We do not know that the
+   list is stale; we know only that it is empty and that we cannot see inside
+   someone else's catalog. An advisory that dresses as an alert would be
+   claiming the difference. */
+.tree-note {
+    margin: 2px 0 8px 20px;
+    padding-right: 10px;
+    font-size: 11px;
+    line-height: 1.45;
+    color: var(--muted, #64748b);
+}
+.tree-note a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+.tree-note a:hover,
+.tree-note a:focus-visible {
+    color: var(--accent, #0d9488);
+}
+
+/* Row-actions: reserve space always to prevent row-height change on hover */
+.row-actions {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    margin-left: auto;
+    visibility: hidden;
+}
+/* When a catalog mark sits directly before the cog (always true when both
+   exist — see renderTree() in app.js), the mark's own auto margin above
+   already claims the row's free space; this cancels the cog's competing
+   claim on that same space so the two land flush together at the right
+   edge, 6px apart via .tree-row's own gap, rather than split with the mark
+   stranded in the middle of the row. */
+.tree-catalog-mark + .row-actions {
+    margin-left: 0;
+}
+.tree-row.leaf:hover .row-actions,
+.tree-row.leaf:focus-within .row-actions {
+    visibility: visible;
+}
+/* Workspace and collection rows carry a "manage access" cog, so they need the
+   same hover reveal the leaf rows already had. Before this they had no actions
+   at all, which left workspace- and collection-scoped permissions unreachable
+   from the tree. */
+.tree-row.root:hover .row-actions,
+.tree-row.root:focus-within .row-actions,
+.tree-row--schema:hover .row-actions,
+.tree-row--schema:focus-within .row-actions {
+    visibility: visible;
+}
+/* The ⋮ overflow menu on a dataset row. Appended to <body> and positioned in
+   viewport coordinates by openRowMenu() in app.js: the sidebar tree is a
+   scroll container, and an absolutely-positioned child of the row would be
+   clipped by its overflow rather than hanging over the editor. */
+.menu--tree {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: auto;
+    min-width: 176px;
+    padding: 4px 0;
+    z-index: 300;
+}
+.menu--tree .menu__item {
+    padding: 7px 12px;
+    text-transform: none;
+    letter-spacing: normal;
+}
+.menu--tree .menu__item .icon {
+    width: 16px;
+    height: 16px;
+}
+/* The kebab stays visible while its own menu is open, so the row doesn't
+   look like it lost the control the menu belongs to. */
+.tree-row.leaf:has(.tree-kebab[aria-expanded="true"]) .row-actions {
+    visibility: visible;
+}
+
+/* .tree-row.root is uppercased for the workspace name; the cog is an icon and
+   must not inherit that, nor the letter-spacing. */
+.tree-row.root .row-actions {
+    text-transform: none;
+    letter-spacing: normal;
+}
+
+/* A fieldnote row is a link to the live page (renderFieldnotesGroup() in
+   app.js). The anchor fills the row and lays out like the row itself, so it
+   reads as a tree row and not as underlined text inside one. */
+.tree-fieldnote-link {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 1;
+    min-width: 0;
+    color: inherit;
+    text-decoration: none;
+}
+
+/* tree-label: the table name text beside the icon */
+.tree-label {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* icon span holding an injected SVG inside tree rows */
+.tree-row .icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 14px;
+    height: 14px;
+    color: var(--ide-text-muted);
+}
+
+/* ── 10. Layout height-fill fixes ──────────────────────────────────────────
+   The viewport lock (100dvh, minmax(0,1fr) workspace row, fixed 36px footer
+   row) lives on .ide in studio.css — the shell must not depend on this file
+   for footer stickiness. Here: only the column overrides and collapse states.
+   ─────────────────────────────────────────────────────────────────────────── */
+.ide-main {
+    grid-template-columns: 310px minmax(0, 1fr) 400px;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.ide-main.left-collapsed {
+    grid-template-columns: 0 minmax(0, 1fr) 400px;
+}
+.ide-main.right-collapsed {
+    grid-template-columns: 310px minmax(0, 1fr) 0;
+}
+.ide-main.left-collapsed.right-collapsed {
+    grid-template-columns: 0 minmax(0, 1fr) 0;
+}
+
+.center,
+.sidebar,
+.drawer,
+.results,
+.results-pane,
+.editor-host {
+    min-height: 0;
+}
+
+.center,
+.sidebar,
+.drawer,
+.results {
+    /* clip, not hidden: an overflow:hidden box is still a scroll container,
+       so real clicks inside it can scroll the pane and clip the tab bar */
+    overflow: clip;
+    min-height: 0;
+    max-height: 100%;
+}
+
+/* Hide the aside contents when its grid track is collapsed to zero,
+   so the border doesn't bleed through. */
+.ide-main.left-collapsed > .sidebar {
+    overflow: hidden;
+}
+.ide-main.right-collapsed > .drawer {
+    overflow: hidden;
+}
+
+/* -- 12. Recent queries list - row structural classes ---------------------
+   renderRecentItem() builds its DOM with these classes. The base
+   .recent-row, .recent-row .sql are already in studio.css; these supply
+   the sub-element layout.
+   ----------------------------------------------------------------------- */
+
+/* Keyboard focus ring for ⌘R / arrow-key navigation of the list. studio.css
+   already gives :focus-visible the same background as :hover, which reads as
+   "hovered" rather than "this is where the keyboard is" — this layers an
+   accent outline on top so the focused row is unambiguous, including on the
+   is-active row (which already carries its own background + accent bar). */
+.recent-row:focus-visible,
+.recent-row.is-active:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+}
+
+/* Always-visible row-actions in the recent list (no hover gate needed) */
+.recent-row .row-actions {
+    display: flex;
+    margin-left: auto;
+    flex-shrink: 0;
+}
+
+/* Header line: status icon + meta on left, action buttons on right */
+.recent-row-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 2px;
+}
+.recent-row-left {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    flex: 1;
+}
+
+/* Inline meta text (shape . duration . size . age) */
+.recent-row-meta {
+    font-size: 11px;
+    color: var(--ide-text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Title (description) row */
+.recent-row-title-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 1px;
+}
+.recent-row-title-left {
+    min-width: 0;
+    flex: 1;
+}
+.recent-row-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ide-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* SQL preview - pairs with .sql from studio.css for mono/truncate rules */
+.recent-row-sql {
+    margin-top: 3px;
+}
+
+/* Compact two-line recent row: [dot] title … age / sql-preview */
+.recent-row-line {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+}
+.recent-dot {
+    flex-shrink: 0;
+    width: 14px;
+    height: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    /* Tone is applied via `color`; the injected SVG inherits it through
+       currentColor (see setIcon in app.js). Distinct glyph per status makes
+       the state readable without relying on colour. */
+    color: var(--ide-text-faint);
+}
+.recent-dot svg {
+    width: 14px !important;
+    height: 14px !important;
+}
+.recent-dot.is-success {
+    color: var(--success);
+}
+.recent-dot.is-error {
+    color: var(--danger);
+}
+/* In-flight rows are teal, matching the footer chip / Query Monitor spinner
+   they share their arc glyph with — everything running is one hue across
+   every surface, and green stays reserved for the completed tick. --ide-
+   teal-bright so it lifts on dark, where --opteryx-teal is ~2:1. */
+.recent-dot.is-running {
+    color: var(--ide-teal-bright);
+}
+.recent-dot.is-muted {
+    color: var(--ide-text-faint);
+}
+.recent-row-line .recent-row-title {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.recent-row-age {
+    flex-shrink: 0;
+    font-size: 10.5px;
+    color: var(--ide-text-muted);
+    white-space: nowrap;
+}
+
+/* ── 13. Results tabs — button reset only ───────────────────────────────────
+   Sizing, padding, and type come from studio.css (30px bar, 12px tabs).
+   overflow must stay visible: the save-results dropdown is an absolutely
+   positioned descendant that hangs below this 40px-tall bar. overflow:hidden
+   here clips it to the bar's own box, making the menu invisible — it looked
+   "hidden under the results table" but was actually being clipped away
+   entirely, not stacked behind anything.
+   ─────────────────────────────────────────────────────────────────────────── */
+.results-tabs {
+    flex-shrink: 0;
+}
+.result-tab {
+    flex-shrink: 0;
+    border: none;
+    background: none;
+}
+
+/* ── 15. Icon buttons inside results-tabs ─────────────────────────────────────
+   The tab bar uses align-items:stretch so buttons fill the full height.
+   Centre the icon-btn children explicitly and add horizontal breathing room.
+   ─────────────────────────────────────────────────────────────────────────── */
+.results-tabs .icon-btn,
+.results-tabs .user-menu-host {
+    display: inline-flex;
+    align-items: center;
+    padding: 0 6px;
+}
+.recent-status-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+}
+.recent-status-icon.status-dot-success {
+    color: var(--success);
+}
+.recent-status-icon.status-dot-error {
+    color: var(--danger);
+}
+.recent-status-icon.status-dot-info {
+    color: var(--opteryx-teal);
+}
+.recent-status-icon.status-dot-muted {
+    color: var(--ide-text-muted);
+}
+
+/* ── 16. Utility compatibility layer ────────────────────────────────────────
+   sql_ide.js was written against Tailwind and still emits utility classes in
+   its DOM templates (placeholders, empty states, dataset details, banners).
+   Tailwind is not loaded on this page, so the classes it actually uses are
+   defined here, mapped to IDE theme tokens so dark mode works.
+   ─────────────────────────────────────────────────────────────────────────── */
+.flex { display: flex; }
+.grid { display: grid; }
+.inline-block { display: inline-block; }
+.inline-flex { display: inline-flex; }
+.items-center { align-items: center; }
+.items-start { align-items: flex-start; }
+.justify-between { justify-content: space-between; }
+.justify-center { justify-content: center; }
+.grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.relative { position: relative; }
+.absolute { position: absolute; }
+.top-2 { top: 8px; }
+.right-2 { right: 8px; }
+.min-w-0 { min-width: 0; }
+.w-full { width: 100%; }
+.h-full { height: 100%; }
+.w-4 { width: 16px; }
+.w-7 { width: 28px; }
+.h-7 { height: 28px; }
+.w-28 { width: 112px; }
+.max-h-48 { max-height: 192px; }
+.max-h-56 { max-height: 224px; }
+.flex-shrink-0,
+.shrink-0 { flex-shrink: 0; }
+.ml-auto { margin-left: auto; }
+.gap-2 { gap: 8px; }
+.gap-3 { gap: 12px; }
+.space-y-1 > * + * { margin-top: 4px; }
+.space-y-2 > * + * { margin-top: 8px; }
+.overflow-auto { overflow: auto; }
+.overflow-y-auto { overflow-y: auto; }
+.truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.break-words { overflow-wrap: break-word; }
+.break-all { word-break: break-all; }
+.whitespace-pre-wrap { white-space: pre-wrap; }
+.rounded { border-radius: 4px; }
+.rounded-full { border-radius: 999px; }
+.border { border: 1px solid var(--ide-border); }
+.border-0 { border: none; }
+.border-t { border-top: 1px solid var(--ide-border); }
+.border-slate-200 { border-color: var(--ide-border); }
+.shadow-sm { box-shadow: var(--shadow-xs); }
+
+.p-1 { padding: 4px; }
+.p-2 { padding: 8px; }
+.p-3 { padding: 12px; }
+.p-4 { padding: 16px; }
+.p-8 { padding: 32px; }
+.px-3 { padding-left: 12px; padding-right: 12px; }
+.py-1 { padding-top: 4px; padding-bottom: 4px; }
+.py-1\.5 { padding-top: 6px; padding-bottom: 6px; }
+.py-2 { padding-top: 8px; padding-bottom: 8px; }
+.py-8 { padding-top: 32px; padding-bottom: 32px; }
+.pt-3 { padding-top: 12px; }
+.mt-0\.5 { margin-top: 2px; }
+.mt-1 { margin-top: 4px; }
+.mt-2 { margin-top: 8px; }
+.mt-3 { margin-top: 12px; }
+.mt-4 { margin-top: 16px; }
+.mb-1 { margin-bottom: 4px; }
+.mb-2 { margin-bottom: 8px; }
+.mb-3 { margin-bottom: 12px; }
+.mb-4 { margin-bottom: 16px; }
+.my-2 { margin-top: 8px; margin-bottom: 8px; }
+.ml-1 { margin-left: 4px; }
+.ml-2 { margin-left: 8px; }
+
+.text-xs { font-size: 11px; }
+.text-sm { font-size: 12px; }
+.text-\[13px\] { font-size: 13px; }
+.text-lg { font-size: 16px; }
+.text-2xl { font-size: 22px; }
+.text-center { text-align: center; }
+.font-medium { font-weight: 500; }
+.font-semibold { font-weight: 600; }
+.font-bold { font-weight: 700; }
+.uppercase { text-transform: uppercase; }
+.tracking-wide { letter-spacing: 0.05em; }
+.italic { font-style: italic; }
+.font-code { font-family: var(--font-mono); }
+
+.text-slate-300,
+.text-slate-400 { color: var(--ide-text-faint); }
+.text-slate-500,
+.text-slate-600 { color: var(--ide-text-muted); }
+.text-slate-700,
+.text-slate-800,
+.text-slate-900 { color: var(--ide-text); }
+.hover\:text-slate-700:hover { color: var(--ide-text); }
+.text-red-500,
+.text-red-600,
+.text-red-800 { color: var(--danger); }
+.text-amber-800 { color: var(--sys-warn-fg); }
+.bg-white { background: var(--ide-surface); }
+.bg-slate-50,
+.bg-slate-100 { background: var(--ide-surface-2); }
+.hover\:bg-slate-200:hover { background: var(--ide-hover); }
+.bg-red-50 { background: var(--danger-soft); }
+.border-red-200 { border-color: rgba(213, 0, 0, 0.25); }
+.bg-amber-50 { background: var(--warning-soft); }
+.border-amber-200 { border-color: rgba(255, 165, 3, 0.35); }
+
+.opacity-60 { opacity: 0.6; }
+
+/* Dataset details (sidebar): stack the stats vertically — Rows, Size, Updated
+   read down the page instead of in a 2-up grid. */
+.ds-details-grid {
+    grid-template-columns: 1fr;
+    gap: 10px 0;
+}
+
+/* Results pane teaching empty-state (shown before the first query runs) */
+.results-empty-state {
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 48px 24px;
+    text-align: center;
+}
+/* Details / Execution plan use the same voice but have no runnable example
+   to offer, so they get the copy without the card. */
+.results-empty-state--plain .results-empty-text:last-child {
+    margin-bottom: 0;
+}
+.results-empty-state--plain .results-empty-text + .results-empty-text {
+    margin-top: -8px;
+}
+
+.results-empty-card-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+/* Panel orientation list. Left-aligned inside the centred column: these are
+   scannable definitions, and centred definition text is unreadable. */
+.results-empty-guide {
+    list-style: none;
+    margin: 24px 0 0;
+    padding: 0;
+    text-align: left;
+    border-top: 1px solid var(--ide-border);
+}
+.results-empty-guide li {
+    padding: 10px 0;
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: var(--ide-text-muted);
+    border-bottom: 1px solid var(--ide-border);
+}
+.results-empty-guide-name {
+    display: block;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 12.5px;
+    color: var(--ide-text);
+}
+.results-empty-foot {
+    margin: 12px 0 0;
+    font-size: 12px;
+    color: var(--ide-text-faint);
+}
+
+/* Stopping a running query: red so it reads as the one destructive action on the pane. */
+.btn-cancel-query {
+    color: var(--danger);
+    background: var(--danger-soft);
+    border: 1px solid var(--danger);
+}
+.btn-cancel-query:hover:not(:disabled) {
+    background: var(--danger);
+    color: #fff;
+}
+.btn-cancel-query:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+
+/* Run progress (renderResultsExecutingState): Sending → Queued → Executing
+   → Results. Teal is the running-queries pill's colour, so the current step
+   reads as the same "in flight" signal as the footer. Results is the
+   destination and is never lit — the pane is replaced when it's reached. */
+.run-steps {
+    display: flex;
+    list-style: none;
+    margin: 4px 0 20px;
+    padding: 0;
+}
+.run-step {
+    flex: 1;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+}
+/* Connector to the previous step, drawn behind the dots. */
+.run-step + .run-step::before {
+    content: "";
+    position: absolute;
+    top: 5px;
+    right: 50%;
+    width: 100%;
+    height: 2px;
+    background: var(--ide-border);
+}
+.run-step.is-done + .run-step::before,
+.run-step.is-done + .run-step.is-current::before {
+    background: var(--opteryx-teal);
+}
+.run-step-dot {
+    position: relative;
+    z-index: 1;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 2px solid var(--ide-border);
+    background: var(--ide-surface);
+    box-sizing: border-box;
+}
+.run-step.is-done .run-step-dot {
+    border-color: var(--opteryx-teal);
+    background: var(--opteryx-teal);
+}
+.run-step.is-current .run-step-dot {
+    border-color: var(--opteryx-teal);
+    background: var(--ide-surface);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--opteryx-teal) 45%, transparent);
+    animation: run-step-pulse 1.6s ease-out infinite;
+}
+@keyframes run-step-pulse {
+    to { box-shadow: 0 0 0 6px color-mix(in srgb, var(--opteryx-teal) 0%, transparent); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .run-step.is-current .run-step-dot { animation: none; }
+}
+.run-step-label {
+    font-size: 11.5px;
+    color: var(--ide-text-faint);
+}
+.run-step.is-done .run-step-label {
+    color: var(--ide-text-muted);
+}
+.run-step.is-current .run-step-label {
+    color: var(--opteryx-teal);
+    font-weight: 600;
+}
+/* Always present so the row doesn't shift height as times appear. */
+.run-step-time {
+    min-height: 14px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--ide-text-faint);
+    font-variant-numeric: tabular-nums;
+}
+.run-progress-card {
+    margin-bottom: 16px;
+}
+.run-progress-card .results-empty-sql {
+    max-height: calc(1.6em * 6 + 24px);
+    overflow: hidden;
+}
+
+/* Run stamp: what the Results tab shows between a history click and that
+   run's stored rows arriving (showRunStamp in sql_ide.js). Welcome back's
+   title + card, minus the lede — it names the run rather than announcing
+   a wait — so the title needs the gap the lede would have given the card. */
+.run-stamp .results-empty-title {
+    margin-bottom: 20px;
+}
+
+/* Annotated example plan node — teaches what a real .qtree-row's color,
+   duration/share and rows in/out mean before any query has run. Built from
+   the actual qtree-* classes (studio.css) so it's pixel-identical to a real
+   node, not a mockup approximation that could drift out of sync. */
+.results-empty-example {
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px solid var(--ide-border);
+}
+.results-empty-example-label {
+    text-align: center;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ide-text-faint);
+    margin-bottom: 10px;
+}
+.results-empty-example-node {
+    width: 352px;
+    margin: 0 auto;
+    text-align: left;
+}
+/* Static illustration, not a real card — no click handler behind it, so it
+   shouldn't invite a click. */
+.results-empty-example-node .qtree-row {
+    cursor: default;
+}
+.results-empty-example-node .qtree-row:hover {
+    background: var(--ide-surface);
+}
+/* For example content with no card chrome of its own (e.g. the Details
+   tab's plain table) — wraps it in the same bordered surface the plan
+   example's real .qtree-row already gets for free, so both examples read
+   as one visual family. */
+.results-empty-example-card {
+    border: 1px solid var(--ide-border);
+    border-radius: var(--r-s);
+    background: var(--ide-surface);
+    box-shadow: var(--shadow-xs);
+    padding: 4px 12px;
+}
+.results-empty-example-legend {
+    margin-top: 16px;
+}
+/* The Details example is the populated tab's own markup, so its section
+   heads and bar need less side inset inside the card than in the pane. */
+.results-empty-example-details {
+    width: 400px;
+    max-width: 100%;
+    padding: 4px 4px 8px;
+}
+.results-empty-example-details .details-section {
+    margin-top: 14px;
+}
+.results-empty-example-details .details-label {
+    width: 130px;
+}
+
+/* Recent-queries panel empty states. Same title/text hierarchy as the results
+   pane, at panel scale and left-aligned to match the rows they stand in for. */
+.empty-panel-title {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 12.5px;
+    color: var(--ide-text);
+    margin-bottom: 6px;
+}
+.empty-panel-text {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.55;
+    color: var(--ide-text-muted);
+}
+.empty-panel-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+}
+/* First-run state only (no filter, no rows yet) — centered with an icon
+   badge so it reads as a considered "you're all set up" screen rather than
+   a stray line of text. The two filtered/searching states above stay
+   left-aligned rows to match the list they stand in for. */
+.empty-panel-intro {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding-top: 10px;
+}
+.empty-panel-icon-badge {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    color: var(--opteryx-teal);
+    margin-bottom: 12px;
+}
+/* 16px, not 15: setIcon() stamps 16px inline on the SVG it injects, and an
+   inline style wins, so 15 here only ever described the wrapper — the glyph
+   inside rendered a pixel larger regardless. Declaring what actually renders
+   keeps box and glyph agreeing (see .icon.animate-spin, where a box/glyph
+   mismatch is what put the searching spinner off its own axis). */
+.empty-panel-icon {
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    margin-top: 1px;
+    color: var(--ide-text-faint);
+}
+.empty-panel-icon img,
+.empty-panel-icon svg {
+    width: 16px;
+    height: 16px;
+    display: block;
+}
+.results-empty-title {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 15px;
+    color: var(--ide-text);
+    margin-bottom: 8px;
+}
+.results-empty-text {
+    font-size: 12.5px;
+    color: var(--ide-text-muted);
+    line-height: 1.6;
+    margin: 0 0 20px;
+}
+.results-empty-card {
+    text-align: left;
+    border: 1px solid var(--ide-border);
+    border-radius: var(--r-m);
+    background: var(--ide-surface-2);
+    overflow: hidden;
+}
+.results-empty-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--ide-border);
+}
+.results-empty-card-title {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ide-text);
+}
+.results-empty-sql {
+    margin: 0;
+    padding: 12px;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    line-height: 1.6;
+    color: var(--ide-text);
+    white-space: pre-wrap;
+    overflow-x: auto;
+}
+.results-empty-card-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 12px;
+    border-top: 1px solid var(--ide-border);
+    background: var(--ide-surface);
+}
+
+/* Home: the Results pane before anything has run, as three tabs —
+   Welcome back · Your data · Grow (renderHomeState in sql_ide.js).
+   Design record: static/studio/home-tabs.preview.html. Narrow rules key on
+   the RESULTS PANE's width (the `results` container), not the window's: the
+   rails eat into it. */
+.results-empty-state.hm {
+    max-width: 680px;
+    padding-top: 24px;
+    text-align: left;
+}
+.hm [hidden] {
+    display: none;
+}
+/* A pill segmented control, not tabs: the pane above already has a tab row
+   (Results / Explain / Details / Chart), and a second row of underlined
+   labels would read as more of the same. */
+.hm-tabs {
+    display: flex;
+    width: max-content;
+    max-width: 100%;
+    margin: 0 auto 28px;
+    padding: 3px;
+    gap: 2px;
+    border: 1px solid var(--ide-border);
+    border-radius: 999px;
+    background: var(--ide-surface);
+}
+.hm-tab {
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ide-text-muted);
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 500;
+    padding: 5px 14px;
+    white-space: nowrap;
+    cursor: pointer;
+}
+.hm-tab:hover {
+    color: var(--ide-text);
+}
+.hm-tab[aria-selected="true"] {
+    background: var(--ide-bg);
+    color: var(--ide-text);
+    box-shadow: 0 0 0 1px var(--ide-border);
+}
+.hm-tab:focus-visible {
+    outline: 2px solid var(--ide-teal-bright);
+    outline-offset: 1px;
+}
+.hm .results-empty-title,
+.hm .results-empty-card-head {
+    text-align: left;
+}
+.hm .results-empty-text {
+    margin-bottom: 16px;
+}
+/* Your data: shortcuts as compact tiles. Seven full .ft-way rows would push
+   what's there to read off the screen; the verb is the label. */
+.hm-shortcuts {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+}
+.hm-shortcut {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 10px;
+    align-items: center;
+    width: 100%;
+    height: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--ide-border);
+    border-radius: var(--r-m);
+    background: var(--ide-surface-2);
+    color: var(--ide-text);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+.hm-shortcut:hover,
+.hm-shortcut:focus-visible {
+    background: var(--ide-row-hover);
+}
+.hm-sc-icon {
+    grid-row: span 2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: var(--r-m);
+    background: var(--ide-surface);
+    border: 1px solid var(--ide-border);
+    color: var(--opteryx-teal);
+}
+[data-theme="dark"] .hm-sc-icon {
+    color: var(--ide-teal-bright);
+}
+.hm-sc-icon .icon,
+.hm-sc-icon svg {
+    display: block;
+    width: 16px;
+    height: 16px;
+}
+.hm-sc-title {
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.3;
+}
+.hm-sc-text {
+    font-size: 11.5px;
+    line-height: 1.35;
+    color: var(--ide-text-muted);
+}
+/* Gated, not hidden: linking a database creates a workspace, which needs a
+   billing account. The tile says so and goes to billing. */
+.hm-sc-gate {
+    color: var(--ide-text-faint);
+}
+.hm-ws {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+}
+.hm-ws th {
+    padding: 0 4px 6px;
+    text-align: left;
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--ide-text-faint);
+    border-bottom: 1px solid var(--ide-border);
+}
+.hm-ws td {
+    padding: 7px 4px;
+    border-bottom: 1px solid var(--ide-border);
+    color: var(--ide-text-muted);
+    white-space: nowrap;
+}
+.hm-ws td:first-child {
+    width: 100%;
+    color: var(--ide-text);
+    font-weight: 500;
+}
+.hm-ws .num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+.hm-ws-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.hm-row-act {
+    text-align: right;
+    padding-left: 16px;
+}
+.hm-meter {
+    padding: 12px;
+    border: 1px solid var(--ide-border);
+    border-radius: var(--r-m);
+    background: var(--ide-surface);
+}
+.hm-meter-label {
+    font-size: 11.5px;
+    color: var(--ide-text-muted);
+}
+.hm-meter-value {
+    margin: 2px 0 8px;
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--ide-text);
+}
+.hm-meter-value small {
+    font-family: var(--font-body);
+    font-size: 11.5px;
+    font-weight: 400;
+    color: var(--ide-text-muted);
+}
+.hm-bar {
+    height: 4px;
+    border-radius: 2px;
+    background: var(--ide-border);
+    overflow: hidden;
+}
+.hm-bar > span {
+    display: block;
+    height: 100%;
+    background: var(--ide-teal-bright);
+}
+.hm-meter.is-near .hm-bar > span {
+    background: var(--status-warning, #d99a00);
+}
+.hm-meter.is-used .hm-bar > span {
+    background: var(--status-danger-text, var(--danger));
+}
+.hm-meter-foot,
+.hm-allowance-note {
+    margin: 6px 0 0;
+    font-size: 11.5px;
+    color: var(--ide-text-faint);
+}
+/* Grow: the .ft-way rows, two to a line where there's room. */
+.hm .hm-ways {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.hm-docs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    font-size: 12.5px;
+}
+.hm-docs a {
+    color: var(--ide-teal-bright);
+    text-decoration: none;
+}
+.hm-docs a:hover {
+    text-decoration: underline;
+}
+@container results (max-width: 640px) {
+    .results-empty-state.hm {
+        padding: 20px 16px 32px;
+    }
+    .hm-shortcuts {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+    .hm .hm-ways {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .hm-shortcut {
+        padding: 8px 10px;
+    }
+    /* The last-run line and its two buttons don't fit on one row: let the
+       buttons drop below. */
+    .hm .results-empty-card-head {
+        flex-wrap: wrap;
+        row-gap: 8px;
+    }
+    .hm .wb-meta {
+        white-space: nowrap;
+    }
+    .hm .ft-guide .results-empty-guide {
+        columns: 1;
+    }
+}
+.ft-ways {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.ft-ways [hidden] {
+    display: none;
+}
+/* Neutral rows, no coloured borders: the icon and chevron say "opens". */
+.ft-way {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 11px 12px;
+    border: 1px solid var(--ide-border);
+    border-radius: var(--r-m);
+    background: var(--ide-surface-2);
+    color: var(--ide-text);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+.ft-way:hover,
+.ft-way:focus-visible {
+    background: var(--ide-row-hover);
+}
+.ft-way-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--r-m);
+    background: var(--ide-surface);
+    border: 1px solid var(--ide-border);
+    color: var(--opteryx-teal);
+}
+[data-theme="dark"] .ft-way-icon {
+    color: var(--ide-teal-bright);
+}
+.ft-way-icon .icon,
+.ft-way-icon svg {
+    display: block;
+    width: 18px;
+    height: 18px;
+}
+.ft-way-copy {
+    flex: 1;
+    min-width: 0;
+}
+.ft-way-title {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ide-text);
+}
+.ft-way-text {
+    display: block;
+    margin-top: 2px;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--ide-text-muted);
+}
+.ft-way-chev {
+    flex-shrink: 0;
+    color: var(--ide-text-faint);
+}
+.ft-badge {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: var(--ide-hover);
+    font-size: 10.5px;
+    font-weight: 500;
+    color: var(--ide-text-muted);
+    vertical-align: 1px;
+}
+.ft-guide {
+    margin-top: 36px;
+}
+.ft-guide summary {
+    cursor: pointer;
+    font-size: 12px;
+    color: var(--ide-text-muted);
+    text-align: center;
+}
+.ft-guide summary:hover {
+    color: var(--ide-text);
+}
+.ft-guide .results-empty-guide {
+    columns: 2;
+    column-gap: 32px;
+}
+.ft-guide .results-empty-guide li {
+    break-inside: avoid;
+}
+
+/* Results inspector (openInspector in sql_ide.js): a panel at the right
+   edge of the Results pane, mounted inside #results-table after the grid's
+   .table-wrap. The grid NARROWS to make room rather than being covered, so
+   the selected cell stays visible. Design record:
+   static/studio/inspector.preview.html. */
+#results-table {
+    container: results / inline-size;
+}
+#results-table:has(> .insp) {
+    position: relative;
+    display: flex;
+    overflow: hidden;
+}
+#results-table:has(> .insp) > .table-wrap {
+    flex: 1;
+    min-width: 0;
+}
+.data-table tbody tr.insp-row td:not(.row-end) {
+    background: rgba(7, 121, 124, 0.05);
+}
+/* The sticky icon cell must stay opaque (rows scroll under it), so the
+   row tint is laid over its surface colour instead. */
+.data-table tbody tr.insp-row td.row-end {
+    background-image: linear-gradient(rgba(7, 121, 124, 0.05), rgba(7, 121, 124, 0.05));
+}
+.data-table tbody td.insp-cell {
+    background: rgba(7, 121, 124, 0.1);
+    box-shadow: inset 0 0 0 2px var(--opteryx-teal);
+}
+[data-theme="dark"] .data-table tbody td.insp-cell {
+    box-shadow: inset 0 0 0 2px var(--ide-teal-bright);
+}
+.insp {
+    --insp-w: 380px;
+    position: relative;
+    flex: 0 0 var(--insp-w);
+    width: var(--insp-w);
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    border-left: 1px solid var(--ide-border);
+    background: var(--ide-surface);
+}
+/* A results pane this narrow (a phone, or squeezed by both rails) can't
+   hold the grid AND the panel: the panel covers it, like the rails below
+   900px. Esc or ✕ gives the grid back. */
+@container results (max-width: 560px) {
+    .insp {
+        position: absolute;
+        inset: 0;
+        width: auto;
+        z-index: 5;
+        border-left: 0;
+    }
+    .insp-resize {
+        display: none;
+    }
+}
+.insp-resize {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -3px;
+    width: 6px;
+    cursor: col-resize;
+    z-index: 4;
+}
+.insp-resize:hover,
+.insp-resize.is-dragging {
+    background: var(--opteryx-teal);
+    opacity: 0.35;
+}
+/* Same height as the grid's sticky header row (measured into
+   --grid-head-h), so the two read as one band. */
+.insp-head {
+    box-sizing: border-box;
+    flex-shrink: 0;
+    height: var(--grid-head-h, 34px);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0 6px 0 14px;
+    background: var(--ide-table-head);
+    border-bottom: 1px solid var(--ide-border);
+}
+.insp-head .value-card-nav {
+    margin-left: 0;
+}
+.insp-head .value-card-nav-count {
+    color: var(--ide-text);
+    font-weight: 600;
+}
+.insp-spacer {
+    flex: 1;
+}
+.insp-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border: 0;
+    border-radius: var(--r-m);
+    background: transparent;
+    color: var(--ide-text-muted);
+    cursor: pointer;
+}
+.insp-close:hover,
+.insp-close:focus-visible {
+    background: var(--ide-hover);
+    color: var(--ide-text);
+}
+.insp-body {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+}
+.insp-section {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--ide-border);
+}
+.insp-section:last-child {
+    border-bottom: 0;
+}
+.insp-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 24px;
+    margin-bottom: 8px;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ide-text-faint);
+}
+.insp-colname {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--ide-text);
+}
+.insp-type {
+    flex-shrink: 0;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.03em;
+    color: var(--ide-text-faint);
+}
+.insp-count {
+    margin-left: auto;
+    text-transform: none;
+}
+.insp-views[hidden] {
+    display: none;
+}
+.insp-views .segmented-toggle-btn {
+    padding: 3px 8px;
+    font-size: 11px;
+}
+.insp-value {
+    margin: 0;
+    max-height: 320px;
+    overflow: auto;
+    padding: 10px 12px;
+    border: 1px solid var(--ide-border);
+    border-radius: var(--r-m);
+    background: var(--ide-surface-2);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.55;
+    color: var(--ide-text);
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+.insp-value.sv-table-view {
+    padding: 0;
+    white-space: normal;
+}
+.insp-value--null {
+    font-style: italic;
+    color: var(--ide-text-faint);
+}
+.insp-path.value-card-path {
+    padding: 6px 2px 0;
+}
+/* Catalog convention (the dataset panel's column list): a faint 14px type
+   icon, type name on hover, then the name in mono 500. */
+.insp-type-icon,
+.sv-field-type {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 14px;
+    height: 14px;
+    color: var(--ide-text-faint);
+}
+.insp-label [hidden] {
+    display: none;
+}
+.insp-label .icon-btn.is-done,
+.insp-foot .icon-btn.is-done {
+    color: var(--opteryx-teal);
+}
+.sv-field-name {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+}
+/* One text line tall, so the 14px glyph centres on the name's first line
+   (and stays there when a long name wraps). */
+.sv-field-name .sv-field-type {
+    height: 1lh;
+}
+.sv-field-label {
+    min-width: 0;
+    font-family: var(--font-mono);
+    font-weight: 500;
+    color: var(--ide-text);
+}
+.insp-record .sv-table th {
+    position: static;
+}
+.insp-record .sv-table tbody tr[data-r] {
+    cursor: pointer;
+}
+.insp-record .sv-table tbody tr.is-selected td {
+    background: rgba(7, 121, 124, 0.1);
+}
+.insp-foot {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 8px 6px 14px;
+    border-top: 1px solid var(--ide-border);
+}
+
+/* Welcome back, returning: the home state's first tab for someone with
+   history (welcomeBackPanel in sql_ide.js) — the last run's metadata, an
+   error strip, recent rows and starred chips. Its section heads and links
+   (.wb-section, .wb-link) are shared by the other two tabs.
+   Design record: static/studio/welcome-back.preview.html. */
+.wb-meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    font-size: 12px;
+    color: var(--ide-text-muted);
+}
+.wb-meta strong {
+    color: var(--ide-text);
+    font-weight: 500;
+}
+.wb-sep {
+    color: var(--ide-text-faint);
+}
+/* The editor holds the whole statement; the card shows its opening lines. */
+.wb-sql {
+    max-height: 7.2em;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(#000 70%, transparent);
+    mask-image: linear-gradient(#000 70%, transparent);
+}
+.wb-error {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 12px;
+    border-top: 1px solid var(--ide-border);
+    background: var(--ide-surface);
+    font-size: 12px;
+    color: var(--status-danger-text, var(--danger));
+}
+.wb-error-text {
+    min-width: 0;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+}
+.wb-section {
+    margin-top: 28px;
+    text-align: left;
+}
+.wb-section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 6px;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 12.5px;
+    color: var(--ide-text);
+}
+.wb-link {
+    border: 0;
+    background: none;
+    padding: 0;
+    font: inherit;
+    font-weight: 400;
+    font-size: 12px;
+    color: var(--ide-teal-bright);
+    cursor: pointer;
+}
+.wb-link:hover {
+    text-decoration: underline;
+}
+.wb-recent {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--ide-border);
+}
+.wb-recent li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 4px;
+    border-bottom: 1px solid var(--ide-border);
+    cursor: pointer;
+}
+.wb-recent li:hover,
+.wb-recent li:focus-visible {
+    background: var(--ide-row-hover);
+    outline: none;
+}
+.wb-recent-sql {
+    flex: 1;
+    min-width: 0;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--ide-text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.wb-recent-when {
+    flex-shrink: 0;
+    font-size: 11.5px;
+    color: var(--ide-text-faint);
+}
+.wb-stars {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+.wb-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border: 1px solid var(--ide-border);
+    border-radius: 999px;
+    background: var(--ide-surface);
+    color: var(--ide-text);
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}
+.wb-chip:hover,
+.wb-chip:focus-visible {
+    background: var(--ide-hover);
+}
+.wb-chip svg {
+    color: var(--ide-star);
+}
+/* A shortcut spelled out as individual physical keys (e.g. Format's
+   Shift/Cmd/F), each in its own key-cap box — .kbd-keys groups the row,
+   .key-cap is one key. The thicker bottom border reads as the key's front
+   edge, giving a slightly "raised" keycap look without a heavier shadow. */
+.kbd-keys {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    margin: 0 1px;
+    vertical-align: middle;
+}
+.key-cap {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 4px;
+    border: 1px solid var(--ide-border);
+    border-bottom-width: 2px;
+    border-radius: 5px;
+    background: var(--ide-surface);
+    color: var(--ide-text-muted);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1;
+}
+.key-cap svg {
+    width: 12px;
+    height: 12px;
+    display: block;
+}
+
+/* Inline pointer to a real chrome button ("Recent queries in the
+   bottom-left corner") — pairs a small copy of that button's own icon with
+   its label so placeholder copy can show the user what to look for, not
+   just name it. See renderResultsExecutingState in sql_ide.js: the SVG
+   embedded there must stay in sync with the real button's icon (e.g.
+   #rail-recent in index.html) or this stops being a reliable pointer. */
+.ui-icon-ref {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-weight: 600;
+    color: var(--ide-text);
+    /* Without this the icon and label are separate flex items and can end
+       up on different text-wrap lines, splitting the icon from its own
+       label — defeats the point of pairing them. */
+    white-space: nowrap;
+}
+.ui-icon-ref svg {
+    flex-shrink: 0;
+}
+
+/* Footer metrics: take the middle space, right-align, and truncate so the
+   rail buttons on both edges stay visible at any viewport width.
+   (.status-bar > * is flex-shrink:0 in studio.css; flex:1 1 auto re-enables
+   shrink here.)
+   Named .status-metrics, not .status-info — .status-info already exists
+   above as a status-badge tone modifier (teal tint, for setStatus()'s tone
+   palette). Class names aren't scoped, so this container was silently
+   picking up that unrelated teal background — the "footer has a
+   background shading" bug. */
+.status-metrics {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    /* No flex gap — the separators carry their own margin so that the dots
+       between DOM nodes and the dots inside #status-scan's joined string
+       are spaced identically. */
+    gap: 0;
+    overflow: hidden;
+    white-space: nowrap;
+}
+.status-metrics #status-scan {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+@keyframes util-spin {
+    to { transform: rotate(360deg); }
+}
+.animate-spin { animation: util-spin 1s linear infinite; }
+
+/* An .icon wrapper spins its GLYPH, never itself.
+   setIcon() stamps width/height as an inline style on the SVG it injects,
+   and an inline style beats any stylesheet rule trying to size that SVG —
+   so a wrapper's box and the glyph inside it can silently disagree (the
+   recent panel's searching rows: .empty-panel-icon declares a 15px box, the
+   injected glyph renders at the stamped 16px). Rotating the wrapper pivots
+   about the BOX centre — 7.5px,7.5px — while the glyph's own centre sits at
+   8px,8px, so the icon orbits that pivot at ~0.7px radius instead of
+   spinning in place. That reads as a wobble, or an off-centre spin, and no
+   amount of adjusting the wrapper's size fixes it for good while an inline
+   style can still move the glyph out from under it.
+   Rotating the glyph makes the pivot its own centre by construction,
+   whatever either box ends up being. */
+.icon.animate-spin {
+    animation: none;
+}
+.icon.animate-spin > svg,
+.icon.animate-spin > img {
+    animation: util-spin 1s linear infinite;
+    transform-origin: 50% 50%;
+}
+
+/* ── 14. Details tab table ───────────────────────────────────────────────────
+   Two-column label/value layout. Layers on studio.css's base .details-table
+   rules (width, border-collapse, row divider) with the app shell's own
+   .details-label/.details-value column styling — the classes sql_ide.js
+   actually renders (a stale td.k/td.v ruleset in studio.css that never
+   matched any markup has been removed).
+   ─────────────────────────────────────────────────────────────────────────── */
+.details-table {
+    width: auto;
+    min-width: 100%;
+}
+.details-table td {
+    vertical-align: middle;
+    padding: 6px 10px;
+}
+.details-label {
+    width: 180px;
+    font-family: var(--font-display);
+    font-weight: 500;
+    color: var(--ide-text-muted);
+    white-space: nowrap;
+    padding-right: 24px;
+    text-transform: uppercase;
+    font-size: 10.5px;
+    letter-spacing: 0.04em;
+}
+.details-value {
+    color: var(--ide-text);
+    font-family: var(--font-body);
+    text-align: left;
+}
+.details-value.mono {
+    font-family: var(--font-mono);
+    color: var(--ide-text-muted);
+}
+.details-muted {
+    color: var(--ide-text-muted);
+}
+/* The description row: the text, led by a mark saying who wrote it — the
+   assistant's robot for an AI describer, a checklist for the rule-based one.
+   Muted like the other secondary marks here; the tooltip names the model.
+   An AI description can run to a sentence or two, so this cell wraps
+   instead of widening the table like the one-word values do. */
+.details-value.details-description {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+.details-describer {
+    display: inline-flex;
+    vertical-align: -2px;
+    margin-right: 8px;
+    color: var(--ide-text-muted);
+    cursor: help;
+}
+.details-describer .icon {
+    display: inline-flex;
+    width: 14px;
+    height: 14px;
+}
+/* A dataset name in the label column reads as typed, not as a label. */
+.details-label .details-name {
+    font-family: var(--font-mono);
+    font-weight: 400;
+    font-size: 12px;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--ide-text);
+}
+/* Section heads between the Details tab's tables (Where the time went,
+   Data, Datasets) — the label face, one step up in weight and colour. */
+.details-section {
+    margin: 20px 10px 4px;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ide-text);
+}
+/* Proportional bar over the time breakdown; segment widths are flex-grow
+   shares set inline. min-width keeps a 2ms queue visible beside 2s of work. */
+.details-timebar {
+    display: flex;
+    gap: 2px;
+    height: 10px;
+    margin: 8px 10px 6px;
+    border-radius: var(--r-xs);
+    overflow: hidden;
+}
+.details-timebar > span {
+    flex-basis: 0;
+    min-width: 3px;
+}
+.details-swatch {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    margin-right: 8px;
+}
+.tb-queued {
+    background: var(--ide-text-faint);
+}
+.tb-planning {
+    background: var(--ide-navy-lift);
+}
+.tb-execution {
+    background: var(--opteryx-teal);
+}
+/* Execution's teal, faded: the result is written while the engine's clock runs. */
+.tb-results {
+    background: var(--opteryx-teal);
+    opacity: 0.45;
+}
+/* Queued's grey, faded: --ide-border vanished against the dark surface. */
+.tb-other {
+    background: var(--ide-text-faint);
+    opacity: 0.4;
+}
+.details-actions {
+    display: flex;
+    justify-content: flex-end;
+    padding: 14px 10px 4px;
+}
+
+/* ── 15. Mobile / narrow-viewport shell ──────────────────────────────────────
+   Below this width the fixed 310px sidebar + 400px drawer (710px, see
+   studio.css:564) leave less than nothing for the editor, so the two rails
+   stop being grid columns and become full-bleed overlays instead: the
+   center pane (editor/results) always gets the full viewport width, and
+   whichever rail pane is "open" (i.e. NOT `.left-collapsed` /
+   `.right-collapsed` — same state studio-app-shell.js already tracks)
+   floats above it rather than squeezing it. #ide-main is an id selector so
+   this beats the .ide-main.*-collapsed column rules above without !important.
+   studio-app-shell.js forces both rails collapsed on first load under this
+   breakpoint (see mobile-default-collapse below) so the editor is what you
+   see first, not a stacked pane.
+   ─────────────────────────────────────────────────────────────────────────── */
+@media (max-width: 900px) {
+    #ide-main {
+        grid-template-columns: 1fr;
+    }
+    .sidebar,
+    .drawer {
+        position: fixed;
+        top: 40px; /* below .ide-header */
+        bottom: 36px; /* above .status-bar */
+        left: 0;
+        right: 0;
+        width: auto;
+        z-index: 40;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+    #ide-main.left-collapsed > .sidebar {
+        display: none;
+    }
+    #ide-main.right-collapsed > .drawer {
+        display: none;
+    }
+
+    /* Toolbar buttons keep their width and scroll horizontally instead of
+       being squeezed or clipped — Run stays reachable, it just may need a
+       swipe on the narrowest phones. */
+    .toolbar {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        flex-wrap: nowrap;
+    }
+    .toolbar .btn,
+    .toolbar .chip {
+        flex-shrink: 0;
+    }
+}
+
+/* ── Notifications bell ──────────────────────────────────────────────────────
+   Lives in the status bar, immediately left of the platform-status dot. The
+   two are neighbours because they answer the same question at two scopes —
+   "is there anything I need to know" about your account, and about the
+   platform — so the bell borrows .sys-status-btn's exact metrics and hover
+   chrome rather than inventing its own.
+
+   The bell only takes colour when something is unread; an idle bell is muted
+   like every other resting glyph in the rail, so a coloured bell always means
+   "there is something here", not just "notifications exist". Both icons ship
+   in the markup and one is swapped out with display, rather than rebuilding
+   SVG in JS.
+   ─────────────────────────────────────────────────────────────────────────── */
+.notif-host {
+    display: inline-flex;
+    /* The unread colour, in one place, because it is worn by three things
+       (bell, badge dot, per-item dot) that must always agree. Light theme
+       uses the brand orange as-is; on the dark surface that burnt orange
+       reads as a dark red, so dark gets a lighter, pinker coral — the same
+       "brighter dark-only variant" move as --status-danger-text and friends
+       in studio.css, and deliberately not a change to --opteryx-orange
+       itself, which is dark on purpose for text legibility on light. */
+    --notif-unread: var(--opteryx-orange);
+    /* The unread bell is the one place the status bar shouts, so it wears
+       red rather than the orange accent — orange is Run, red is "look at
+       this". It is drawn as an outlined chip, the same shape language as an
+       active .rail-btn, so the footer keeps one vocabulary: ring + tinted
+       fill + coloured glyph, only the hue changes. Dark uses the lighter
+       --status-danger-text red, which is tuned to be read as red *on* the
+       dark surface. */
+    --notif-alert: var(--danger);
+    --notif-alert-hover: #a30101;
+    --notif-alert-fill: color-mix(in srgb, var(--notif-alert) 10%, transparent);
+    --notif-alert-fill-hover: color-mix(in srgb, var(--notif-alert) 18%, transparent);
+    --notif-alert-ring: color-mix(in srgb, var(--notif-alert) 20%, transparent);
+}
+[data-theme="dark"] .notif-host {
+    --notif-unread: #ff8f7d;
+    --notif-alert: var(--status-danger-text);
+    --notif-alert-hover: #ff9b9b;
+}
+.notif-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--ide-text-muted);
+    cursor: pointer;
+    transition:
+        background 0.15s,
+        border-color 0.15s,
+        color 0.15s;
+}
+.notif-btn:hover,
+.notif-btn[aria-expanded="true"] {
+    background: var(--ide-hover);
+    border-color: var(--ide-border);
+}
+.notif-btn__icon--active {
+    display: none;
+}
+/* Unread turns the whole button into a red outlined chip: bell plus a count,
+   rather than a tinted icon with a dot beside it. A corner badge at status-bar
+   scale is too small to carry a digit, so the button grows sideways and the
+   number sits inline next to the bell where it is actually readable. */
+.notif-host--unread .notif-btn,
+.notif-host--unread .notif-btn:hover,
+.notif-host--unread .notif-btn[aria-expanded="true"] {
+    width: auto;
+    min-width: 24px;
+    padding: 0 6px;
+    gap: 4px;
+    background: var(--notif-alert-fill);
+    border-color: var(--notif-alert);
+    box-shadow: 0 0 0 1px var(--notif-alert-ring);
+    color: var(--notif-alert);
+}
+.notif-host--unread .notif-btn:hover,
+.notif-host--unread .notif-btn[aria-expanded="true"] {
+    background: var(--notif-alert-fill-hover);
+    border-color: var(--notif-alert-hover);
+    color: var(--notif-alert-hover);
+}
+.notif-host--unread .notif-btn__icon--active {
+    stroke-width: 2.5;
+}
+.notif-host--unread .notif-btn__icon--active {
+    display: block;
+}
+.notif-host--unread .notif-btn__icon--idle {
+    display: none;
+}
+/* The count rides inside the chip, so it is plain text — 1–9, then "9+",
+   capped in notifications.js so the chip never grows past two glyphs. */
+.notif-btn__count {
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    color: inherit;
+}
+
+/* .status-bar sets overflow:hidden, so — exactly as .sys-popover does — the
+   panel is position:fixed to escape the clip and is anchored by hand in
+   notifications.js. It opens upward, off the bottom edge. */
+.menu--notifs {
+    position: fixed;
+    top: auto;
+    right: auto;
+    bottom: 44px;
+    left: 0;
+    z-index: 200;
+    width: 380px;
+    max-width: calc(100vw - 16px);
+    min-width: 0;
+    padding: 0;
+    overflow: hidden;
+    border-radius: 10px;
+    box-shadow: 0 8px 28px rgba(15, 30, 50, 0.16);
+    white-space: normal;
+}
+[data-theme="dark"] .menu--notifs {
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
+}
+.notif-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--ide-border);
+}
+.notif-head__title {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ide-text);
+    letter-spacing: -0.005em;
+}
+.notif-head__action {
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--ide-text-muted);
+    font-size: 11px;
+    cursor: pointer;
+}
+.notif-head__action:hover {
+    color: var(--opteryx-teal);
+}
+.notif-head__action:disabled {
+    color: var(--ide-text-faint);
+    cursor: default;
+}
+.notif-list {
+    max-height: 320px;
+    overflow-y: auto;
+}
+.notif-item {
+    display: flex;
+    gap: 9px;
+    width: 100%;
+    padding: 10px 12px;
+    border: none;
+    border-bottom: 1px solid var(--ide-border-soft);
+    background: none;
+    font-family: var(--font-display);
+    text-align: left;
+    cursor: pointer;
+    transition: background var(--t-fast);
+}
+.notif-item:last-child {
+    border-bottom: none;
+}
+.notif-item:hover {
+    background: var(--ide-hover);
+}
+.notif-item__dot {
+    flex: 0 0 auto;
+    width: 6px;
+    height: 6px;
+    margin-top: 5px;
+    border-radius: var(--r-pill);
+    background: var(--notif-unread);
+}
+.notif-item--read .notif-item__dot {
+    background: transparent;
+}
+.notif-item__body {
+    min-width: 0;
+}
+.notif-item__title {
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--ide-text);
+}
+.notif-item--read .notif-item__title {
+    font-weight: 500;
+    color: var(--ide-text-muted);
+}
+.notif-item__text {
+    margin-top: 2px;
+    font-family: var(--font-display);
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--ide-text-muted);
+}
+.notif-item__time {
+    margin-top: 3px;
+    font-size: 10px;
+    color: var(--ide-text-faint);
+}
+
+/* The row stopped being a <button> when it grew a copy button and markdown
+   links inside it (neither is legal in one), so the things a button gave it
+   for free — box sizing, the focus ring, the pointer — are set by hand. */
+.notif-item {
+    box-sizing: border-box;
+    align-items: flex-start;
+}
+.notif-item:focus-visible {
+    outline: 2px solid var(--opteryx-teal);
+    outline-offset: -2px;
+}
+/* Bare glyph, same language as .banner__copy: no fill of its own, so it
+   reads as an affordance on the row rather than a second button competing
+   with it. Always present (not hover-only) — it is the point of the wider
+   panel, and hover-only controls are invisible on touch. */
+.notif-item__copy {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    margin: -1px -2px 0 auto;
+    padding: 0;
+    border: none;
+    border-radius: var(--r-s);
+    background: none;
+    color: var(--ide-text-faint);
+    cursor: pointer;
+    opacity: 0.75;
+    transition:
+        opacity var(--t-fast),
+        color var(--t-fast),
+        background var(--t-fast);
+}
+.notif-item__copy:hover {
+    background: var(--ide-hover);
+    color: var(--ide-text);
+    opacity: 1;
+}
+.notif-item__copy:focus-visible {
+    outline: 2px solid var(--opteryx-teal);
+    outline-offset: 1px;
+    opacity: 1;
+}
+.notif-item__copy--done {
+    color: var(--opteryx-teal);
+    opacity: 1;
+}
+
+/* Markdown inside a notification body — the documented subset, at the
+   panel's own 11px. Blocks lose their default margins so a one-paragraph
+   body still measures exactly what plain text did. */
+.notif-item__text > *:first-child {
+    margin-top: 0;
+}
+.notif-item__text > *:last-child {
+    margin-bottom: 0;
+}
+/* style.css/studio.css both style a bare `p` at --fs-body-l in --font-body
+   — page-body type, three sizes up from the panel's. The markdown renderer
+   emits real <p>/<li> elements, so every block here has to restate the
+   panel's own type or the body renders larger than the title above it. */
+.notif-item__text p,
+.notif-item__text li {
+    margin: 0 0 5px;
+    font-family: inherit;
+    font-size: inherit;
+    font-weight: 400;
+    line-height: inherit;
+    color: inherit;
+}
+.notif-item__text .md-heading {
+    margin: 6px 0 3px;
+    font-size: inherit;
+    font-weight: 600;
+    color: var(--ide-text);
+}
+.notif-item__text .md-list {
+    margin: 0 0 5px;
+    padding-left: 16px;
+}
+.notif-item__text .md-list li {
+    margin: 1px 0 2px;
+}
+.notif-item__text code {
+    padding: 0 3px;
+    border-radius: var(--r-s);
+    background: var(--ide-hover);
+    font-family: var(--font-mono);
+    font-size: 11px;
+}
+.notif-item__text .md-code-block {
+    margin: 4px 0 5px;
+    padding: 6px 8px;
+    overflow-x: auto;
+    border-radius: var(--r-s);
+    background: var(--ide-hover);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: 1.4;
+    white-space: pre;
+}
+.notif-item__text a {
+    color: var(--opteryx-teal);
+    text-decoration: underline;
+}
+.notif-item__text strong {
+    color: var(--ide-text);
+}
+.notif-empty {
+    padding: 22px 12px;
+    text-align: center;
+    font-size: 11px;
+    color: var(--ide-text-muted);
+}
+
+/* Find in results (sql_ide.js, "Find in results"). The magnifier sits at the
+   right end of the Results tab strip and the bar replaces it while open, so
+   the grid never moves. Design record: static/studio/results-find.preview.html. */
+.results-find[hidden],
+#results-find-open[hidden],
+.results-find-scope[hidden] {
+    display: none;
+}
+/* Only while the Results tab is showing a grid. */
+.results:has(> #results-table.hidden) .results-find-ctl,
+.results:not(:has(> #results-table > .table-wrap > table.data-table)) .results-find-ctl {
+    display: none !important;
+}
+.results-find {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    min-width: 0;
+}
+.results-find-field {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 26px;
+    width: 220px;
+    min-width: 120px;
+    flex-shrink: 1;
+    padding: 0 8px;
+    border: 1px solid var(--ide-border);
+    border-radius: var(--r-m);
+    background: var(--ide-surface);
+    color: var(--ide-text-faint);
+    cursor: text;
+}
+.results-find-field:focus-within {
+    border-color: var(--opteryx-teal);
+    box-shadow: 0 0 0 2px rgba(7, 121, 124, 0.15);
+}
+.results-find-field input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    padding: 0;
+    background: transparent;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--ide-text);
+}
+/* Wide enough for "1,234 of 5,678" (mono, so ch is exact) before it grows,
+   so the search box doesn't shuffle left as the count changes while typing.
+   Left-aligned, beside the box it describes, as in the editor's find. */
+.results-find-count {
+    box-sizing: content-box;
+    min-width: 14ch;
+    padding: 0 6px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ide-text-faint);
+    text-align: left;
+    white-space: nowrap;
+}
+.results-find-count.is-none {
+    color: var(--danger, #c0392b);
+}
+.results-tabs .results-find .icon-btn {
+    width: 24px;
+    padding: 0;
+}
+.results-tabs .results-find .icon-btn:disabled {
+    opacity: 0.35;
+    cursor: default;
+    background: none;
+}
+.results-find-toggle {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+}
+.results-find-whole-glyph {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+.results-tabs .results-find-toggle[aria-pressed="true"],
+.results-tabs .results-find-toggle[aria-pressed="true"]:hover {
+    background: rgba(7, 121, 124, 0.12);
+    color: var(--opteryx-teal);
+}
+[data-theme="dark"] .results-tabs .results-find-toggle[aria-pressed="true"] {
+    color: var(--ide-teal-bright);
+}
+.results-find-sep {
+    width: 1px;
+    height: 16px;
+    margin: 0 4px;
+    background: var(--ide-border);
+}
+.results-find-scope {
+    flex-shrink: 0;
+    padding: 6px 16px;
+    border-bottom: 1px solid var(--ide-border);
+    background: var(--ide-surface-2);
+    font-size: 12px;
+    color: var(--ide-text-muted);
+}
+/* Matching cells get a soft tint (also the only cue when the match is past
+   the cell's ellipsis); the current one reuses the inspector's outline.
+   The sticky row-end cell is never a data cell, so it's never tinted. */
+.data-table tbody td.find-hit {
+    background: rgba(7, 121, 124, 0.06);
+}
+.data-table tbody td.find-current {
+    background: rgba(7, 121, 124, 0.1);
+    box-shadow: inset 0 0 0 2px var(--opteryx-teal);
+}
+[data-theme="dark"] .data-table tbody td.find-current {
+    box-shadow: inset 0 0 0 2px var(--ide-teal-bright);
+}
+::highlight(results-find) {
+    background-color: rgba(250, 204, 21, 0.45);
+    color: inherit;
+}
+::highlight(results-find-current) {
+    background-color: rgba(250, 204, 21, 0.85);
+    color: inherit;
+}
+[data-theme="dark"] ::highlight(results-find) {
+    background-color: rgba(250, 204, 21, 0.3);
+}
+[data-theme="dark"] ::highlight(results-find-current) {
+    background-color: rgba(250, 204, 21, 0.6);
+}
+
+/* ── Query processed-volume estimate (toolbar) ───────────────────────────────
+   "Processes 0.34 GB", after a bar of today's allowance on a capped plan.
+   Filled by sql_ide.js from jobs POST /api/v1/estimate. Quiet by design: muted
+   text, no chrome, so it reads as information beside the editor rather than
+   as a control. Only the over-allowance state takes colour. */
+.query-estimate {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    margin-left: 4px;
+    padding: 3px 6px;
+    border: 0;
+    border-radius: 5px;
+    background: none;
+    font: inherit;
+    font-size: 12px;
+    color: var(--ide-text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    cursor: pointer;
+    transition: opacity 0.15s ease, background-color 0.12s ease;
+}
+.query-estimate:hover,
+.query-estimate[aria-expanded="true"] {
+    background: var(--ide-hover);
+}
+.query-estimate:focus-visible {
+    outline: 2px solid var(--opteryx-teal);
+    outline-offset: 1px;
+}
+.query-estimate[hidden] {
+    display: none;
+}
+/* The statement has changed since this figure was produced; a fresh one is
+   on its way. Dimmed rather than cleared so the strip doesn't flicker on
+   every keystroke. */
+.query-estimate.is-stale {
+    opacity: 0.45;
+}
+/* The allowance bar, all teal: a pale track ("left after this statement"),
+   a mid teal for what was used earlier today, brand teal for this statement,
+   and orange - bar and glyph - when it won't fit. Dark is outlined with a
+   translucent "used": solid dark fills there were unreadable. */
+.query-estimate {
+    --qe-track: var(--opteryx-pale-teal);
+    --qe-ring: #cfe6e5;
+    --qe-used: #8fc4c5;
+    --qe-query: var(--opteryx-teal);
+    --qe-over: var(--opteryx-orange);
+}
+[data-theme="dark"] .query-estimate {
+    --qe-track: transparent;
+    --qe-ring: rgba(111, 203, 212, 0.45);
+    --qe-used: rgba(111, 203, 212, 0.3);
+    --qe-query: #6fcbd4;
+    --qe-over: #fe9f4a;
+}
+.query-estimate .qe-bar {
+    display: inline-flex;
+    flex: none;
+    width: 130px;
+    height: 12px;
+    border-radius: 4px;
+    background: var(--qe-track);
+    box-shadow: inset 0 0 0 1px var(--qe-ring);
+    overflow: hidden;
+}
+.query-estimate .qe-bar-used {
+    background: var(--qe-used);
+}
+.query-estimate .qe-bar-query {
+    background: var(--qe-query);
+}
+.query-estimate.is-over .qe-bar-query {
+    background: var(--qe-over);
+}
+/* Over the allowance, or no estimate: the glyph alone. The sentence is in
+   the popover. */
+.query-estimate .qe-warn {
+    display: inline-flex;
+    color: var(--qe-over);
+}
+.query-estimate .qe-warn svg {
+    display: block;
+}
+
+/* The estimate's details, opened from the strip. .sys-popover's shell, but
+   anchored below the toolbar (positionEstimatePopover sets top/left) rather
+   than above the status bar. */
+.sys-popover--estimate {
+    bottom: auto;
+    width: 380px;
+    max-width: calc(100vw - 16px);
+}
+.qe-pop-table td:first-child {
+    /* Shrink the Details tab's 180px label column to its content here. */
+    width: 1%;
+    padding-left: 12px;
+}
+.qe-pop-table td:last-child {
+    padding-right: 12px;
+}
+.qe-pop-table tr:last-child {
+    border-bottom: 0;
+}
+.qe-pop-table .details-value.is-warn {
+    color: var(--gold);
+}
+
+/* Results ⋯ at the right of the tab rail (Explore, Open in Excel, Save to your
+   personal space, downloads, chart exports). Always shown; its items are
+   disabled until there are results. Ghost weight, like the editor's ⋮. */
+.results-actions-btn {
+    color: var(--ide-text-muted);
+}
+.results-actions-btn:hover,
+.results-actions-btn[aria-expanded="true"] {
+    color: var(--ide-text);
+    background: var(--ide-hover);
+}
+/* "Copied" / "Copy failed", said where the menu was (flashCopyResult). */
+.results-actions-btn[data-flash] svg {
+    display: none;
+}
+.results-actions-btn[data-flash]::after {
+    content: attr(data-flash);
+    font-size: 12px;
+    padding: 0 4px;
+    color: var(--ide-text);
+}
