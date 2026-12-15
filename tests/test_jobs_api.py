@@ -69,7 +69,7 @@ class TestResults:
         past_the_end = client.get(f"/api/v1/jobs/{handle}/results?num_rows=100&offset=100").json()
         assert past_the_end["data"][0].get("values") is None
 
-    @pytest.mark.parametrize("num_rows", [99, 10001])
+    @pytest.mark.parametrize("num_rows", [1, 99, 10001])
     def test_num_rows_is_bounded(self, client, run_query, num_rows):
         handle, _ = run_query("SELECT 1")
         response = client.get(f"/api/v1/jobs/{handle}/results?num_rows={num_rows}")
@@ -88,12 +88,15 @@ class TestFailures:
         assert status["error_message"]
         assert status["results_url"] is None
 
-    def test_results_of_a_failed_job_carry_the_error_and_no_data(self, client, run_query):
+    def test_results_of_a_failed_job_are_its_status(self, client, run_query):
+        """As jobs.opteryx: 202 with the job's status, never a results body."""
         handle, _ = run_query("SELECT nonsense syntax from")
-        body = client.get(f"/api/v1/jobs/{handle}/results").json()
+        response = client.get(f"/api/v1/jobs/{handle}/results")
+        assert response.status_code == 202
+        body = response.json()
+        assert body["status"] == "FAILED"
         assert body["error_message"]
-        assert body["data"] == []
-        assert body["total_rows"] == 0
+        assert "data" not in body
 
 
 class TestRecent:
@@ -169,3 +172,89 @@ class TestErrorPositions:
         assert status["status"] == "FAILED"
         assert status["error_message"]
         assert status["error_position"] is None
+
+
+class TestStudioResultsProtocol:
+    """Studio long-polls /results with num_rows=0 for everything but the rows, and
+    reads the rows from /odata/api/v4/job/{id}. Both as the fleet serves them."""
+
+    def test_num_rows_zero_is_metadata_only(self, client, run_query):
+        handle, _ = run_query("SELECT * FROM main.ns.people")
+        body = client.get(f"/api/v1/jobs/{handle}/results?num_rows=0&verbose=true").json()
+        assert "status" not in body, "a results body must not look like a status body"
+        assert body["total_rows"] == 5
+        assert [c["name"] for c in body["data"]]
+        assert all("values" not in c for c in body["data"])
+        assert body["next_page"] is None
+
+    def test_a_running_job_answers_202_with_its_status(self, client, monkeypatch):
+        from app.jobs import routes, store
+
+        record = {
+            "status": "EXECUTING", "started_at": None, "finished_at": None,
+            "error": None, "error_position": None,
+        }
+        monkeypatch.setattr(store, "get", lambda _id: record)
+        response = client.get("/api/v1/jobs/anything/results?num_rows=0&wait=0")
+        assert response.status_code == 202
+        assert response.json()["status"] == "EXECUTING"
+
+    def test_wait_returns_at_once_when_the_client_saw_an_older_status(self, client, monkeypatch):
+        import time
+
+        from app.jobs import store
+
+        record = {
+            "status": "EXECUTING", "started_at": None, "finished_at": None,
+            "error": None, "error_position": None,
+        }
+        monkeypatch.setattr(store, "get", lambda _id: record)
+        started = time.monotonic()
+        response = client.get("/api/v1/jobs/x/results?num_rows=0&wait=5&seen=QUEUED")
+        assert response.status_code == 202
+        assert time.monotonic() - started < 2
+
+    def test_wait_holds_until_the_status_changes(self, client, monkeypatch):
+        import threading
+        import time
+
+        from app.jobs import store
+
+        record = {
+            "status": "EXECUTING", "started_at": None, "finished_at": None,
+            "error": None, "error_position": None,
+        }
+        monkeypatch.setattr(store, "get", lambda _id: dict(record))
+        threading.Timer(0.5, lambda: record.update(status="FAILED", error="boom")).start()
+        started = time.monotonic()
+        response = client.get("/api/v1/jobs/x/results?num_rows=0&wait=5&seen=EXECUTING")
+        held = time.monotonic() - started
+        assert response.json()["status"] == "FAILED"
+        assert 0.3 < held < 4
+
+    def test_odata_job_rows_in_the_jobs_order(self, client, run_query):
+        handle, _ = run_query("SELECT id, name FROM main.ns.people ORDER BY id")
+        body = client.get(f"/odata/api/v4/job/{handle}?$top=100").json()
+        assert [row["id"] for row in body["value"]] == [1, 2, 3, 4, 5]
+        assert set(body["value"][0]) == {"id", "name"}
+
+    def test_odata_job_rows_page_by_row_number(self, client, run_query):
+        handle, _ = run_query("SELECT id FROM main.ns.people ORDER BY id")
+        url = f"/odata/api/v4/job/{handle}?$top=2&$filter=__opteryx_row_number%20ge%203"
+        assert [row["id"] for row in client.get(url).json()["value"]] == [4, 5]
+
+    def test_odata_job_rows_sort(self, client, run_query):
+        handle, _ = run_query("SELECT id FROM main.ns.people ORDER BY id")
+        url = f"/odata/api/v4/job/{handle}?$top=2&$orderby=id%20desc&$skip=1"
+        assert [row["id"] for row in client.get(url).json()["value"]] == [4, 3]
+
+    def test_odata_job_rows_refuse_other_filters_and_columns(self, client, run_query):
+        handle, _ = run_query("SELECT id FROM main.ns.people")
+        assert client.get(f"/odata/api/v4/job/{handle}?$filter=id%20eq%201").status_code == 400
+        assert client.get(f"/odata/api/v4/job/{handle}?$orderby=nope").status_code == 400
+        assert client.get(f"/odata/api/v4/job/{handle}?$apply=x").status_code == 400
+
+    def test_odata_job_rows_of_a_failed_or_unknown_job(self, client, run_query):
+        handle, _ = run_query("SELECT FROM WHERE")
+        assert client.get(f"/odata/api/v4/job/{handle}").status_code == 409
+        assert client.get("/odata/api/v4/job/nope").status_code == 404

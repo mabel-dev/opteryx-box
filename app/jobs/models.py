@@ -48,6 +48,7 @@ class JobCreateResponse(BaseModel):
 class JobStatusResponse(BaseModel):
     execution_id: str
     status: str
+    started_at: Optional[datetime] = None
     finished_at: Optional[datetime] = None
     results_url: Optional[str] = None
     error_message: Optional[str] = None
