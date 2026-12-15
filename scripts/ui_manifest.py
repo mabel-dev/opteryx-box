@@ -38,6 +38,9 @@ EXCLUDE_FILES = [
     "js/catalog-marks.js",
     "js/dev-mock.js",
     "js/system-status.js",
+    # "Load sample data" copies TPC-H from the fleet's bucket into a workspace the
+    # caller owns. The box is read-only and has neither.
+    "js/load-sample.js",
 ]
 
 # Elements removed from studio/index.html by id. These are the user-menu entries for
@@ -93,6 +96,7 @@ STRIP_SCRIPT_SRCS = [
     "catalog-marks.js",
     "dev-mock.js",
     "system-status.js",
+    "load-sample.js",
 ]
 
 STRIP_STYLE_HREFS = [
@@ -149,5 +153,68 @@ REWRITES = [
         "js/sql_ide.js",
         '${guideRow("status", "Status", "A dot showing platform health — click it for a per-service summary. While queries run, a spinner beside it counts them.")}\n          ',
         "",
+    ),
+    # --- Examples point at the box's own data --------------------------------
+    # Studio's default query and its "Run example" cards name opteryx.app's
+    # `public.*` datasets, which a box does not have, so a first visitor's first
+    # Run failed. Both now read from config.js first (OPTERYX_DEFAULT_QUERY,
+    # OPTERYX_SAMPLE_QUERIES, written by build_ui.py), keeping upstream's as the
+    # fallback. A deployment with its own datasets changes them there.
+    (
+        "js/sql_ide.js",
+        'const DEFAULT_QUERY =\n        "SELECT\\n  *\\nFROM\\n  public.examples.planets\\nLIMIT\\n  50;";',
+        'const DEFAULT_QUERY = window.OPTERYX_DEFAULT_QUERY ||\n        "SELECT\\n  *\\nFROM\\n  public.examples.planets\\nLIMIT\\n  50;";',
+    ),
+    (
+        "js/sql_ide.js",
+        "const sampleQueries = [",
+        "const sampleQueries = window.OPTERYX_SAMPLE_QUERIES || [",
+    ),
+    # --- Home tabs -------------------------------------------------------------
+    # "Your data" is upload, object storage, CTAS and usage against an allowance;
+    # "Grow" is the hosted product's onboarding. The box has none of it. The
+    # panels are still built (hidden, and only ever shown by their tab), so
+    # removing the tabs is enough and nothing that refreshes them breaks.
+    (
+        "js/sql_ide.js",
+        '      { key: "data", label: "Your data" },\n      { key: "grow", label: "Grow" },\n',
+        "",
+    ),
+    # --- No personal workspace -------------------------------------------------
+    # The tree synthesises `personal.<user>` for everyone because the fleet gives
+    # every identity one. The box has no such workspace, so it showed an empty
+    # "sandbox (personal)" schema that nothing can be written to.
+    (
+        "js/app.js",
+        'const workspaces = new Set(["personal"]);',
+        "const workspaces = new Set();",
+    ),
+    (
+        "js/app.js",
+        '          if (!tree["personal"]) tree["personal"] = {};\n          if (!tree["personal"][currentUser])\n            tree["personal"][currentUser] = [];\n',
+        "",
+    ),
+    (
+        # Twice in app.js (both listing refresh paths); a rewrite replaces every
+        # occurrence.
+        "js/app.js",
+        '                if (!newTree["personal"]) newTree["personal"] = {};\n                if (!newTree["personal"][currentUser])\n                  newTree["personal"][currentUser] = [];\n',
+        "",
+    ),
+    # --- Copy that names removed features --------------------------------------
+    (
+        "studio/index.html",
+        "Use the Results, Explain, and\n                                            Details tabs to inspect output.",
+        "Use the Results and Details tabs\n                                            to inspect output.",
+    ),
+    (
+        "studio/index.html",
+        '<p class="help-line">\n                                            Upload prepares files first; commit\n                                            wiring comes later.\n                                        </p>\n',
+        "",
+    ),
+    (
+        "js/sql_ide.js",
+        'title="Everything on this tab and the Explain tab, as JSON',
+        'title="Everything on this tab, as JSON',
     ),
 ]

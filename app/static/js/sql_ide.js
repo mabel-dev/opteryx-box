@@ -2446,7 +2446,7 @@
         }
       }
       const savedQuery = localStorage.getItem("opteryx_last_query");
-      const DEFAULT_QUERY =
+      const DEFAULT_QUERY = window.OPTERYX_DEFAULT_QUERY ||
         "SELECT\n  *\nFROM\n  public.examples.planets\nLIMIT\n  50;";
       const initialQuery =
         queryParam ||
@@ -9673,7 +9673,7 @@
               : ""
           }
           <div class="details-actions">
-            <button type="button" class="btn btn-ghost" data-download-profile title="Everything on this tab and the Explain tab, as JSON — without the result rows">
+            <button type="button" class="btn btn-ghost" data-download-profile title="Everything on this tab, as JSON — without the result rows">
               <span class="icon" data-icon="download" aria-hidden="true"></span>Download profile
             </button>
           </div>
@@ -13970,7 +13970,7 @@
     });
 
     // Curated sample queries for the empty state and "Run Now" button
-    const sampleQueries = [
+    const sampleQueries = window.OPTERYX_SAMPLE_QUERIES || [
       {
         title: "Which planets have the largest mass?",
         sql: `SELECT
@@ -14282,8 +14282,6 @@ LIMIT
       // on a first visit there is nobody to welcome back. The returning
       // panel's own heading still says it, to someone it is true of.
       { key: "welcome", label: "Home" },
-      { key: "data", label: "Your data" },
-      { key: "grow", label: "Grow" },
     ];
     let homeTab = (() => {
       try {

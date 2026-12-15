@@ -232,3 +232,50 @@ class TestCopyMatchesTheUI:
         """index.html lazy-loads it on demand; the file is gone."""
         html = anonymous_client.get("/studio/index.html").text
         assert "upload-drawer-v2.js" not in html
+
+
+class TestStudioOffersOnlyWhatTheBoxHas:
+    """Studio upstream is written for opteryx.app. What it names and offers on a
+    box must exist on a box, or a visitor's first click fails."""
+
+    def test_examples_come_from_config(self, anonymous_client):
+        script = anonymous_client.get("/js/sql_ide.js").text
+        assert "window.OPTERYX_DEFAULT_QUERY ||" in script
+        assert "window.OPTERYX_SAMPLE_QUERIES ||" in script
+
+    def test_config_examples_use_only_the_built_in_dataset(self, anonymous_client):
+        config = anonymous_client.get("/config.js").text
+        assert "OPTERYX_DEFAULT_QUERY" in config and "OPTERYX_SAMPLE_QUERIES" in config
+        # The comment above them may name public.*; the SQL may not.
+        assert "\\n  public." not in config
+
+    def test_examples_run(self, run_query):
+        import re
+
+        from app.main import _CONFIG_JS
+
+        queries = re.findall(r'(?:sql: |OPTERYX_DEFAULT_QUERY = )"((?:[^"\\]|\\.)*)"', _CONFIG_JS)
+        assert len(queries) == 5
+        for sql in queries:
+            _, status = run_query(sql.encode().decode("unicode_escape"))
+            assert status["status"] == "COMPLETED", (sql, status)
+
+    def test_home_has_no_your_data_or_grow_tab(self, anonymous_client):
+        script = anonymous_client.get("/js/sql_ide.js").text
+        assert 'key: "data", label: "Your data"' not in script
+        assert 'key: "grow"' not in script
+
+    def test_no_personal_workspace_is_synthesised(self, anonymous_client):
+        script = anonymous_client.get("/js/app.js").text
+        assert 'new Set(["personal"])' not in script
+        assert 'tree["personal"] = {}' not in script
+
+    def test_sample_loading_is_gone(self, anonymous_client):
+        assert anonymous_client.get("/js/load-sample.js").status_code == 404
+        html = anonymous_client.get("/studio/index.html").text
+        assert "load-sample.js" not in html
+
+    def test_help_does_not_mention_upload_or_explain(self, anonymous_client):
+        html = anonymous_client.get("/studio/index.html").text
+        assert "Upload prepares files first" not in html
+        assert "Use the Results, Explain, and" not in html

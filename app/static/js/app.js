@@ -560,7 +560,7 @@
         // a reader still sees the workspace in the tree. "personal" is always
         // there — renderTree() below synthesises it even when OData returns
         // nothing for it — so it's seeded here for the same reason.
-        const workspaces = new Set(["personal"]);
+        const workspaces = new Set();
         (window.opteryx_policies || []).forEach((p) => {
           const ws = String((p && p.pattern) || "")
             .split(".")[0]
@@ -971,9 +971,6 @@
 
           // Ensure personal workspace appears with the current user's identity as a schema
           const currentUser = window.opteryx_username || "you";
-          if (!tree["personal"]) tree["personal"] = {};
-          if (!tree["personal"][currentUser])
-            tree["personal"][currentUser] = [];
 
           // Helper to capture which schema branches are currently expanded
           const captureExpandedState = () => {
@@ -2770,9 +2767,6 @@
                   newTree[t.workspace][t.schema].push(t);
                 });
                 const currentUser = window.opteryx_username || "you";
-                if (!newTree["personal"]) newTree["personal"] = {};
-                if (!newTree["personal"][currentUser])
-                  newTree["personal"][currentUser] = [];
 
                 // Replace tree reference
                 Object.keys(tree).forEach((k) => delete tree[k]);
@@ -2947,9 +2941,6 @@
                   newTree[t.workspace][t.schema].push(t);
                 });
                 const currentUser = window.opteryx_username || "you";
-                if (!newTree["personal"]) newTree["personal"] = {};
-                if (!newTree["personal"][currentUser])
-                  newTree["personal"][currentUser] = [];
 
                 // Replace tree reference
                 Object.keys(tree).forEach((k) => delete tree[k]);
