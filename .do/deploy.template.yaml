@@ -1,0 +1,67 @@
+# The "Deploy to DigitalOcean" button reads this file. App Platform builds both
+# images from this repository and runs them as ONE app on ONE URL: the ingress
+# rules below send the API's paths to `api` and everything else to `ui`. Same
+# origin, so the UI needs no OPTERYX_API_URL and the API needs no CORS.
+#
+# App Platform has no persistent disk, and needs none: the API stores nothing, the
+# demo catalog is baked into its image, and a real catalog (OPTERYX_CATALOG_*, set
+# on `api`) lives elsewhere. Set OPTERYX_SIGNING_KEY or every redeploy signs
+# everyone out -- and before raising `api`'s instance_count above 1, or the
+# instances will reject each other's sign-ins.
+spec:
+  name: opteryx-box
+  services:
+    - name: api
+      git:
+        repo_clone_url: https://github.com/mabel-dev/opteryx-box.git
+        branch: main
+      dockerfile_path: Dockerfile
+      http_port: 8080
+      # Stateless: raise this freely once OPTERYX_SIGNING_KEY is set.
+      instance_count: 1
+      # 2 GB. The engine holds a result in memory while it renders it.
+      instance_size_slug: apps-s-1vcpu-2gb
+      health_check:
+        http_path: /health
+      envs:
+        - key: OPTERYX_ADMIN_PASSWORD
+          type: SECRET
+          scope: RUN_TIME
+          value: ""
+        - key: OPTERYX_SIGNING_KEY
+          type: SECRET
+          scope: RUN_TIME
+          value: ""
+
+    - name: ui
+      git:
+        repo_clone_url: https://github.com/mabel-dev/opteryx-box.git
+        branch: main
+      dockerfile_path: ui/Dockerfile
+      http_port: 8080
+      instance_count: 1
+      # Static files behind nginx: the smallest size is plenty.
+      instance_size_slug: apps-s-1vcpu-0.5gb
+      # The API's /health shadows the ui's at this URL; the probe goes to the
+      # container directly, so it still reaches nginx's.
+      health_check:
+        http_path: /health
+
+  # Every path the API serves, by prefix, with the prefix kept: the API's routes
+  # are the full paths. Anything not listed is Studio.
+  ingress:
+    rules:
+      - match: {path: {prefix: /api/}}
+        component: {name: api, preserve_path_prefix: true}
+      - match: {path: {prefix: /odata/}}
+        component: {name: api, preserve_path_prefix: true}
+      - match: {path: {prefix: /token}}
+        component: {name: api, preserve_path_prefix: true}
+      - match: {path: {prefix: /me}}
+        component: {name: api, preserve_path_prefix: true}
+      - match: {path: {prefix: /.well-known/}}
+        component: {name: api, preserve_path_prefix: true}
+      - match: {path: {prefix: /health}}
+        component: {name: api, preserve_path_prefix: true}
+      - match: {path: {prefix: /}}
+        component: {name: ui}

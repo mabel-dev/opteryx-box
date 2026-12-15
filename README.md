@@ -16,6 +16,21 @@ It is deliberately small. It is not a copy of the hosted fleet.
                └──▶ your Iceberg catalog + object store   (external; read-only)
 ```
 
+## Deploy it
+
+[![Deploy to DigitalOcean](https://www.deploytodo.com/do-btn-blue.svg)](https://cloud.digitalocean.com/apps/new?repo=https://github.com/mabel-dev/opteryx-box/tree/main)
+
+One App Platform app with both containers on one URL. Its ingress rules
+(`.do/deploy.template.yaml`) send `/api/`, `/odata/`, `/token`, `/me`,
+`/.well-known/` and `/health` to `api` and everything else to `ui`. Being one
+origin, it needs neither `OPTERYX_API_URL` nor CORS. The button asks for
+`OPTERYX_ADMIN_PASSWORD`. Also set `OPTERYX_SIGNING_KEY`, or every redeploy signs
+everyone out, and before running more than one `api` instance. Point it at your
+own catalog with the `OPTERYX_CATALOG_*` variables on `api`. Nothing needs a disk.
+
+The same layout, one reverse proxy routing those prefixes, is how to run it behind
+any ingress of your own.
+
 ## Run it
 
 ```bash
