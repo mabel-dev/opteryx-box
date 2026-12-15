@@ -83,3 +83,30 @@ class TestServedConfig:
 
     def test_an_ordinary_box_keeps_its_recents_rail(self, anonymous_client):
         assert "rail-recent" not in anonymous_client.get("/config.js").text
+
+    def test_an_ordinary_box_does_not_publish_its_password(self, anonymous_client):
+        body = anonymous_client.get("/config.js").text
+        assert "OPTERYX_SANDBOX_SIGNIN" not in body
+
+    def test_a_sandbox_publishes_its_shared_account(self, anonymous_client, monkeypatch):
+        """Every visitor shares the one account, so the sign-in page is handed it."""
+        import json
+
+        from app import main
+
+        class _Sandbox:
+            sandbox = True
+            admin_user = "visitor"
+            admin_password = 'pa"ss</script>'
+
+        monkeypatch.setattr(main, "settings", _Sandbox)
+        body = anonymous_client.get("/config.js").text
+        line = next(l for l in body.splitlines() if l.startswith("window.OPTERYX_SANDBOX_SIGNIN"))
+        assert json.loads(line.split("=", 1)[1].rstrip(";").strip()) == {
+            "username": "visitor",
+            "password": 'pa"ss</script>',
+        }
+
+    def test_the_sign_in_page_reads_the_shared_account(self, anonymous_client):
+        html = anonymous_client.get("/login.html").text
+        assert "OPTERYX_SANDBOX_SIGNIN" in html

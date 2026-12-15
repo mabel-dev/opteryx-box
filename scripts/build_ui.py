@@ -257,6 +257,7 @@ def _login_page() -> str:
       .signin input { width: 100%; padding: .6rem; margin: 0 0 1rem;
                       box-sizing: border-box; }
       .signin button { width: 100%; padding: .6rem; cursor: pointer; }
+      .note { font-size: .85rem; margin: 0 0 1rem; }
       .error { color: #b00020; font-size: .85rem; min-height: 1.2em;
                margin: 0 0 .75rem; }
     </style>
@@ -264,6 +265,8 @@ def _login_page() -> str:
   <body>
     <form class="signin" id="signin">
       <h1>Opteryx</h1>
+      <p class="note" id="sandbox-note" hidden>A public sandbox. Everyone shares
+        this account, so its details are filled in for you.</p>
       <p class="error" id="error"></p>
       <label for="username">Username</label>
       <input id="username" name="username" autocomplete="username" required autofocus />
@@ -273,6 +276,13 @@ def _login_page() -> str:
       <button type="submit" id="submit">Sign in</button>
     </form>
     <script>
+      // Set by /config.js only in sandbox mode (OPTERYX_SANDBOX).
+      if (window.OPTERYX_SANDBOX_SIGNIN) {
+        document.getElementById("username").value = window.OPTERYX_SANDBOX_SIGNIN.username;
+        document.getElementById("password").value = window.OPTERYX_SANDBOX_SIGNIN.password;
+        document.getElementById("sandbox-note").hidden = false;
+        document.getElementById("submit").focus();
+      }
       document.getElementById("signin").addEventListener("submit", async function (event) {
         event.preventDefault();
         var error = document.getElementById("error");

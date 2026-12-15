@@ -8,6 +8,7 @@ the browser free of CORS.
 
 from __future__ import annotations
 
+import json
 import logging
 import os
 from contextlib import asynccontextmanager
@@ -72,6 +73,11 @@ async def runtime_config() -> Response:
             "  if (rail) rail.remove();\n"
             "});\n"
         )
+        # The sign-in page fills these in. A sandbox's one account is shared by
+        # every visitor, so its password is public by design: publishing it here
+        # is what lets a stranger in without being handed it some other way.
+        signin = json.dumps({"username": settings.admin_user, "password": settings.admin_password})
+        body += f"\nwindow.OPTERYX_SANDBOX_SIGNIN = {signin};\n"
     return Response(content=body, media_type="application/javascript",
                     headers={"Cache-Control": "no-cache"})
 
