@@ -19,16 +19,26 @@ It is deliberately small. It is not a copy of the hosted fleet.
 ## Deploy it
 
 [![Deploy to DigitalOcean](https://www.deploytodo.com/do-btn-blue.svg)](https://cloud.digitalocean.com/apps/new?repo=https://github.com/mabel-dev/opteryx-box/tree/main)
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/mabel-dev/opteryx-box)
 
-One App Platform app with both containers on one URL. Its ingress rules
+Both build the two images from this repository, put Studio and the API on one URL,
+and ask for `OPTERYX_ADMIN_PASSWORD`. Also set `OPTERYX_SIGNING_KEY`, or every
+redeploy signs everyone out, and before running more than one `api` instance.
+Point the API at your own catalog with the `OPTERYX_CATALOG_*` variables on `api`.
+Nothing needs a disk.
+
+**DigitalOcean** (`.do/deploy.template.yaml`) is one App Platform app with both containers on one URL. Its ingress rules
 (`.do/deploy.template.yaml`) send `/api/`, `/odata/`, `/token`, `/me`,
-`/.well-known/` and `/health` to `api` and everything else to `ui`. Being one
-origin, it needs neither `OPTERYX_API_URL` nor CORS. The button asks for
-`OPTERYX_ADMIN_PASSWORD`. Also set `OPTERYX_SIGNING_KEY`, or every redeploy signs
-everyone out, and before running more than one `api` instance. Point it at your
-own catalog with the `OPTERYX_CATALOG_*` variables on `api`. Nothing needs a disk.
+`/.well-known/` and `/health` to `api` and everything else to `ui`.
 
-The same layout, one reverse proxy routing those prefixes, is how to run it behind
+**Render** (`render.yaml`) has no routing between services, so the `ui` service
+forwards those same paths to `api` over Render's private network
+(`OPTERYX_API_UPSTREAM`, filled in from the api service's `hostport`). Open the
+`opteryx-box` service's URL; the `opteryx-box-api` one works too, but nothing
+needs it.
+
+Either way Studio and the API share one origin, so neither `OPTERYX_API_URL` nor
+CORS is needed. The same layout, one reverse proxy routing those prefixes, is how to run it behind
 any ingress of your own.
 
 ## Run it
@@ -56,7 +66,7 @@ make ui-run                                        # Studio on :8080
 |---|---|---|
 | What | Engine, catalog access, sign-in | Studio as static files, nginx |
 | State | None. Nothing is written per request | None |
-| Needs | `OPTERYX_ADMIN_PASSWORD`, a catalog | `OPTERYX_API_URL` |
+| Needs | `OPTERYX_ADMIN_PASSWORD`, a catalog | `OPTERYX_API_URL`, or `OPTERYX_API_UPSTREAM` |
 | Scale | Out: any number, behind any load balancer | Out, or put it on any static host |
 
 `OPTERYX_API_URL` is where the **browser** reaches the API (written into
@@ -96,7 +106,15 @@ API container:
 | `OPTERYX_CATALOG_PROPERTIES` | — | A JSON object of catalog properties, for names an env var cannot spell |
 | `OPTERYX_CATALOG_<n>_*` | — | A second, third, … catalog under its own workspace prefix (`_WORKSPACE`, `_TYPE`, `_URI`, `_WAREHOUSE`, `_OPT_*`, `_PROPERTIES`) |
 
-UI container: `OPTERYX_API_URL` (above), nothing else.
+UI container:
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `OPTERYX_API_URL` | this page's origin | Where the browser reaches the API |
+| `OPTERYX_API_UPSTREAM` | — | `host:port` of the api container. Set, the ui container forwards the API's paths there itself, so both share its origin: for hosts with no path routing (Render) |
+
+The ui container's own liveness check is `/healthz`; `/health` is the API's
+wherever the two share an origin.
 
 The box is **read-only** and never writes tables. To try it against data of your own
 without a catalog server, seed a SQLite catalog with plain pyiceberg:

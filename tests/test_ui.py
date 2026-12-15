@@ -42,6 +42,39 @@ class TestConfig:
         assert 'ODATA_BASE_URL: api + "/odata/api/v4"' in read("/config.js")
 
 
+class TestDeployers:
+    """Both one-click deployers put Studio and the API on one origin."""
+
+    def test_render_forwards_the_api_through_the_ui_service(self):
+        import yaml
+
+        services = {s["name"]: s for s in yaml.safe_load((ROOT / "render.yaml").read_text())["services"]}
+        ui = services["opteryx-box"]
+        assert ui["dockerfilePath"] == "./ui/Dockerfile"
+        assert ui["healthCheckPath"] == "/healthz"
+        upstream = next(e for e in ui["envVars"] if e["key"] == "OPTERYX_API_UPSTREAM")
+        assert upstream["fromService"] == {
+            "type": "web", "name": "opteryx-box-api", "property": "hostport"
+        }
+        assert services["opteryx-box-api"]["healthCheckPath"] == "/health"
+
+    def test_digitalocean_routes_every_api_prefix_to_the_api(self):
+        import yaml
+
+        spec = yaml.safe_load((ROOT / ".do" / "deploy.template.yaml").read_text())["spec"]
+        to_api = {
+            rule["match"]["path"]["prefix"]
+            for rule in spec["ingress"]["rules"]
+            if rule["component"]["name"] == "api"
+        }
+        assert to_api == {"/api/", "/odata/", "/token", "/me", "/.well-known/", "/health"}
+
+    def test_the_ui_forwards_the_same_prefixes(self):
+        script = (ROOT / "ui" / "40-opteryx-config.sh").read_text()
+        assert r"^/(api/|odata/|token\$|me\$|\.well-known/|health\$)" in script
+        assert "include /tmp/opteryx-routes.conf;" in (ROOT / "ui" / "nginx.conf").read_text()
+
+
 class TestAdapter:
     def test_it_is_shipped_and_loaded_before_anything_that_fetches(self):
         assert exists("/js/box-adapter.js")

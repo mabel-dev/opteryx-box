@@ -42,10 +42,9 @@ spec:
       instance_count: 1
       # Static files behind nginx: the smallest size is plenty.
       instance_size_slug: apps-s-1vcpu-0.5gb
-      # The API's /health shadows the ui's at this URL; the probe goes to the
-      # container directly, so it still reaches nginx's.
+      # The container's own liveness; at the app's URL /health is the API's.
       health_check:
-        http_path: /health
+        http_path: /healthz
 
   # Every path the API serves, by prefix, with the prefix kept: the API's routes
   # are the full paths. Anything not listed is Studio.

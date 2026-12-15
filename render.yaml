@@ -1,0 +1,49 @@
+# The "Deploy to Render" button reads this Blueprint. Render builds both images
+# from this repository and runs them as two web services.
+#
+# Render has no path routing between services, so the ui container forwards the
+# API's paths (/api/, /odata/, /token, /me, /.well-known/, /health) to `api` over
+# Render's private network (OPTERYX_API_UPSTREAM). Studio and the API then share
+# the ui service's URL -- the one to open -- so the UI needs no OPTERYX_API_URL and
+# the API no CORS. `api` keeps its own onrender.com URL too; nothing needs it.
+#
+# No disk: the API stores nothing, the demo catalog is baked into its image, and a
+# real catalog (OPTERYX_CATALOG_*, set on `api`) lives elsewhere. Set
+# OPTERYX_SIGNING_KEY or every redeploy signs everyone out -- and before raising
+# `api`'s numInstances above 1, or the instances reject each other's sign-ins.
+services:
+  - type: web
+    name: opteryx-box-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    # 2 GB. The engine holds a result in memory while it renders it.
+    plan: 1c-2g
+    # Stateless: raise this freely once OPTERYX_SIGNING_KEY is set.
+    numInstances: 1
+    healthCheckPath: /health
+    envVars:
+      - key: OPTERYX_ADMIN_PASSWORD
+        sync: false
+      - key: OPTERYX_SIGNING_KEY
+        sync: false
+
+  - type: web
+    name: opteryx-box
+    runtime: docker
+    dockerfilePath: ./ui/Dockerfile
+    dockerContext: .
+    # Static files and a forwarding proxy: the smallest paid size is plenty.
+    plan: 0.5c-512mb
+    numInstances: 1
+    # The container's own liveness; /health here is the API's, forwarded.
+    healthCheckPath: /healthz
+    envVars:
+      # nginx listens here (ui/nginx.conf), not on Render's default 10000.
+      - key: PORT
+        value: "8080"
+      - key: OPTERYX_API_UPSTREAM
+        fromService:
+          type: web
+          name: opteryx-box-api
+          property: hostport
