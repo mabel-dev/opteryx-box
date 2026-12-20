@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "Self-contained, single-container Opteryx: Studio, engine and OData over an Iceberg catalog, with no cloud dependencies"
 requires-python = ">=3.14"
 dependencies = [
-    "fastapi==0.141.1",
+    "fastapi==0.168.3",
     "uvicorn[standard]==0.38.0",
     # >=0.9.77 is a HARD floor, not housekeeping: 0.9.76 and earlier assume
     # ordinal manifest bounds unconditionally and silently return ZERO rows for
@@ -28,7 +28,7 @@ dependencies = [
     # FastAPI parses the /token endpoint's form-encoded body with this. Without it
     # the route raises at IMPORT, so the container never binds a port -- which is
     # exactly how this was found, in a Cloud Run startup probe.
-    "python-multipart==0.0.32",
+    "python-multipart==0.0.37",
 ]
 
 [project.optional-dependencies]
