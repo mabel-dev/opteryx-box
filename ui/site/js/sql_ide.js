@@ -9334,11 +9334,12 @@
       // work around the query, broken down from worker_timings.
       const other = wall ? Math.max(0, wall - queued - engineTotal) : 0;
       const wt = (payload && payload.worker_timings) || {};
-      // The worker writes the result parquet while the engine's clock is still
-      // running: parts flushed mid-stream land in time_executing, the final part
-      // between it and time_total (which stops at the session.telemetry read).
-      // Both are taken back out so Execution and the engine figure are the
-      // engine's alone, and shown as their own segment.
+      // The worker uploads the result's files while the engine's clock is still
+      // running, so they land in time_executing (write_results_in_stream). Jobs
+      // from before the engine wrote the files also have a final part written
+      // between it and time_total (write_results_after_stream). Both are taken
+      // back out so Execution and the engine figure are the engine's alone, and
+      // shown as their own segment.
       const resultsInStream = num(wt.write_results_in_stream);
       const results = resultsInStream + num(wt.write_results_after_stream);
       const otherSteps = [
@@ -10428,10 +10429,9 @@
     // odata's rows into that payload in the shape /results gives them: each
     // column of `data` with its `values`. Rows are never read from the jobs
     // API: when odata cannot read a job, `null` here means the page fails.
-    // The column the worker numbers a result's rows in, 0-based, and that
-    // odata orders an unsorted read by (and hides). Paging on it lets odata
-    // skip whole files below the cut, where $skip reads everything before it.
-    const RESULT_ROW_NUMBER_COLUMN = "__opteryx_row_number";
+    // Pages are $skip: odata sorts an unsorted read on `$row_id`, each row's
+    // position in the result, and reads a page from the files and row groups
+    // that hold it.
 
     // One page of a job's rows from odata, as row objects, or null if odata
     // could not read them. `after`: the number of rows already shown, for the
@@ -10445,10 +10445,7 @@
           resultsSort && resultsSort.handle === handle ? resultsSort : null;
         if (sort)
           url += `&$orderby=${encodeURIComponent(`${sort.column} ${sort.desc ? "desc" : "asc"}`)}`;
-        if (after > 0)
-          url += sort
-            ? `&$skip=${after}`
-            : `&$filter=${encodeURIComponent(`${RESULT_ROW_NUMBER_COLUMN} ge ${after}`)}`;
+        if (after > 0) url += `&$skip=${after}`;
         const resp = await authedFetch(url, {
           method: "GET",
           headers: { Accept: "application/json" },

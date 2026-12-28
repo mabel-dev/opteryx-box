@@ -19,8 +19,7 @@
 //   GET  {JOBS}/api/v1/jobs/{id}/status     from memory
 //   GET  {JOBS}/api/v1/jobs/{id}/results    from memory (honours wait/num_rows)
 //   POST {JOBS}/api/v1/jobs/{id}/cancel     abandons the request
-//   GET  {ODATA}/job/{id}                   rows: $top, $skip, $orderby,
-//                                           `__opteryx_row_number ge N`, and
+//   GET  {ODATA}/job/{id}                   rows: $top, $skip, $orderby, and
 //                                           $format=csv|jsonl downloads
 //
 // Results live as long as the tab. Reloading the page, or opening a shared link
@@ -215,7 +214,7 @@
     var columns = ((run.result && run.result.data) || []).map(function (c) { return c.name; });
     var unsupported = [];
     params.forEach(function (_, key) {
-      if (key.charAt(0) === "$" && ["$top", "$skip", "$filter", "$orderby", "$format"].indexOf(key) === -1)
+      if (key.charAt(0) === "$" && ["$top", "$skip", "$orderby", "$format"].indexOf(key) === -1)
         unsupported.push(key);
     });
     if (unsupported.length)
@@ -238,12 +237,6 @@
       return json({ detail: "Download as " + format + " is not available: results are not stored. CSV and JSON are." }, 400);
 
     var skip = parseInt(params.get("$skip") || "0", 10) || 0;
-    var filter = params.get("$filter");
-    if (filter) {
-      var match = /^\s*__opteryx_row_number\s+ge\s+(\d+)\s*$/.exec(filter);
-      if (!match) return json({ detail: "$filter: only `__opteryx_row_number ge <n>` is supported here" }, 400);
-      skip += parseInt(match[1], 10);
-    }
     var top = params.has("$top") ? parseInt(params.get("$top"), 10) : 1000;
     var order = params.get("$orderby");
     var source = rows;
