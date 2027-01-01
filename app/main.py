@@ -49,7 +49,7 @@ async def lifespan(_: FastAPI):
 service = FastAPI(
     title="Opteryx Box API",
     description="Self-hosted Opteryx: engine and catalog access over an Iceberg catalog.",
-    version="0.2.0",
+    version="0.2.1",
     lifespan=lifespan,
 )
 service.include_router(identity_router)

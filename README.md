@@ -32,22 +32,44 @@ without sending a single byte to anyone's cloud.
 
 ## Quick start
 
-You need Docker. Then run:
+You need Docker, on x86 or ARM. In an empty folder, create `compose.yaml`:
 
-```bash
-git clone https://github.com/mabel-dev/opteryx-box && cd opteryx-box
+```yaml
+services:
+  api:
+    image: ghcr.io/mabel-dev/opteryx-box-api:0.2.1
+    env_file: .env
+    restart: unless-stopped
+  ui:
+    image: ghcr.io/mabel-dev/opteryx-box-ui:0.2.1
+    environment:
+      OPTERYX_API_UPSTREAM: api:8080
+    ports:
+      - "127.0.0.1:8080:8080"
+    restart: unless-stopped
 ```
 
-```bash
-OPTERYX_ADMIN_PASSWORD=change-me docker compose up --build
+Beside it, create `.env` with a password of at least 8 characters:
+
+```ini
+OPTERYX_ADMIN_PASSWORD='choose-a-long-password'
 ```
 
-Open **<http://localhost:8080>** and sign in as `admin` with the password you set.
+Then start it:
+
+```bash
+docker compose up --detach
+```
+
+Open **<http://localhost:8080>** and sign in as `admin` with that password.
 A demo catalog is built in, so you can run a query straight away:
 
 ```sql
 SELECT * FROM main.demo.planets;
 ```
+
+The same images are on Docker Hub as `joocer/opteryx-box-api` and `joocer/opteryx-box-ui`.
+To build them yourself, see [Run it](docs/reference.md#run-it).
 
 ## Deploy in one click
 

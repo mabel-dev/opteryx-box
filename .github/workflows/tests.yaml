@@ -49,8 +49,10 @@ jobs:
         include:
           - arch: x86
             runner: ubuntu-latest
+          # Not 24.04: its Docker 28 saves layers uncompressed, and release.yaml then
+          # publishes images three times the size.
           - arch: arm64
-            runner: ubuntu-24.04-arm
+            runner: ubuntu-26.04-arm
     env:
       OPTERYX_ADMIN_PASSWORD: ci-only-password
     steps:

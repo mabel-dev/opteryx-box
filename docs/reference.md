@@ -29,6 +29,9 @@ any ingress of your own.
 
 ## Run it
 
+The [README](../README.md#quick-start) runs the published images. To build them from this
+repository instead:
+
 ```bash
 OPTERYX_ADMIN_PASSWORD=something-long docker compose up --build
 ```
@@ -432,7 +435,7 @@ regression test. If one fails, the engine has regressed; do not adjust the test.
 
 ## Releasing images
 
-Set the same version in `pyproject.toml` and `app/main.py`, then push the tag
+Set the same version in `pyproject.toml`, `app/main.py` and the README's quick start, then push the tag
 `version-X.Y.Z`. `.github/workflows/release.yaml` runs every test on both architectures
 and, if they all pass, pushes the images that were tested:
 
