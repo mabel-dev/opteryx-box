@@ -83,6 +83,7 @@ API container:
 | `OPTERYX_MAX_CONCURRENT_QUERIES` | `1` | Statements running at once, per instance |
 | `OPTERYX_MAX_RESULT_ROWS` | `100000` | Most rows one response carries; past it the result is cut and says so |
 | `OPTERYX_RESULT_BATCH_ROWS` | `50000` | Rows per batch pulled from the engine (tuning, not a limit) |
+| `ALLOW_LOCAL_READS` | `0` | `1` lets `READ_*` functions read the API container's own files and addresses on its private network. That exposes the signing key and anything else the container can reach. Catalog tables don't need it |
 | `OPTERYX_DATA_DIR` | `/data` | The demo catalog, and a generated signing key |
 | `OPTERYX_WORKSPACE` | `main` | The SQL prefix. For a `sql` catalog it must also be the name the catalog was written under |
 | `OPTERYX_CATALOG_TYPE` | `sql` | `rest`, `sql`, `hive` or `glue`: see [Which catalogs work](#which-catalogs-work) |
@@ -270,6 +271,9 @@ HTTP 403 even when the container's role can read it. The engine's
 `credentials => '<workspace>.<name>'` option needs a store of secrets, which the box
 doesn't have, so it is refused.
 
+Files inside the container, and `http(s)` addresses on a private network, are refused
+unless `ALLOW_LOCAL_READS=1`.
+
 To query private Parquet files, register them in an Iceberg table. PyIceberg's
 [`add_files`](https://py.iceberg.apache.org/api/#add-files) does that without copying them.
 
@@ -425,6 +429,18 @@ regression test. If one fails, the engine has regressed; do not adjust the test.
 - **opteryx-iceberg before 0.2.12** matched Parquet columns by name. A renamed column
   lost its old rows, and a reused name returned the wrong column's values.
 - **opteryx-core before 0.9.77** returned no rows for a filter on a FLOAT column.
+
+## Releasing images
+
+Set the same version in `pyproject.toml` and `app/main.py`, then push the tag
+`version-X.Y.Z`. `.github/workflows/release.yaml` runs every test on both architectures
+and, if they all pass, pushes the images that were tested:
+
+- `ghcr.io/mabel-dev/opteryx-box-api` and `ghcr.io/mabel-dev/opteryx-box-ui`
+- `joocer/opteryx-box-api` and `joocer/opteryx-box-ui` on Docker Hub
+
+Each gets the tags `X.Y.Z` and `latest`, which serve x86 and arm64. It needs the
+repository secret `DOCKERHUB_TOKEN`, an access token for the Docker Hub account `joocer`.
 
 ## Tests
 

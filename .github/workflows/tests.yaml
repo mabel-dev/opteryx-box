@@ -9,6 +9,12 @@ on:
   schedule:
     - cron: '17 5 * * 1'
   workflow_dispatch:
+  # release.yaml publishes only what passed here.
+  workflow_call:
+    inputs:
+      save-images:
+        type: boolean
+        default: false
 
 concurrency:
   group: tests-${{ github.ref }}
@@ -75,6 +81,20 @@ jobs:
 
       - name: Use it in a browser, through the forwarding ui
         run: node tests/browser_check.mjs http://localhost:8082
+
+      - name: Save the images that passed
+        if: inputs.save-images
+        run: docker save opteryx-box-api opteryx-box-ui | gzip > images-${{ matrix.arch }}.tar.gz
+
+      - name: Keep the images for release.yaml
+        if: inputs.save-images
+        uses: actions/upload-artifact@v4
+        with:
+          name: images-${{ matrix.arch }}
+          path: images-${{ matrix.arch }}.tar.gz
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
 
       - name: Container logs
         if: failure()

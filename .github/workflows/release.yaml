@@ -1,0 +1,84 @@
+name: Release
+
+# A tag version-X.Y.Z publishes that version of both images, for x86 and arm64, to
+# ghcr.io/mabel-dev and docker.io/joocer. What is pushed is the very images the
+# tests used, not a second build of the same source.
+on:
+  push:
+    tags: ['version-*']
+
+permissions:
+  contents: read
+
+jobs:
+  version-check:
+    name: tag matches pyproject version
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compare
+        run: |
+          project=$(python3 -c "import tomllib;print(tomllib.load(open('pyproject.toml','rb'))['project']['version'])")
+          if [ "$GITHUB_REF_NAME" != "version-$project" ]; then
+            echo "::error::tag $GITHUB_REF_NAME does not match pyproject version $project"
+            exit 1
+          fi
+
+  tests:
+    needs: version-check
+    uses: ./.github/workflows/tests.yaml
+    with:
+      save-images: true
+
+  publish:
+    needs: tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: images-*
+          merge-multiple: true
+
+      - name: Sign in to GitHub's registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Sign in to Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: joocer
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      # One tag per architecture, then one name that serves the right one to each
+      # machine. `latest` moves last, once both versions are complete.
+      - name: Push
+        run: |
+          version="${GITHUB_REF_NAME#version-}"
+          images="opteryx-box-api opteryx-box-ui"
+          registries="ghcr.io/mabel-dev docker.io/joocer"
+          for arch in x86 arm64; do
+            docker load --input "images-$arch.tar.gz"
+            for registry in $registries; do
+              for image in $images; do
+                docker tag "$image" "$registry/$image:$version-$arch"
+                docker push "$registry/$image:$version-$arch"
+              done
+            done
+          done
+          for tag in "$version" latest; do
+            for registry in $registries; do
+              for image in $images; do
+                docker buildx imagetools create --tag "$registry/$image:$tag" \
+                  "$registry/$image:$version-x86" "$registry/$image:$version-arm64"
+              done
+            done
+          done

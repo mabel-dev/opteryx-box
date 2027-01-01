@@ -1,5 +1,8 @@
 """The query API, end to end against a real engine and a real catalog."""
 
+import tomllib
+from pathlib import Path
+
 import pytest
 
 
@@ -101,6 +104,20 @@ class TestFailures:
         assert body["error_position"] is None
 
 
+class TestTheContainerIsNotReadable:
+    def test_local_files_are_refused(self, run_query, tmp_path):
+        file = tmp_path / "secrets.csv"
+        file.write_text("name\nsigning-key\n")
+        body = run_query(f"SELECT * FROM READ_CSV('{file}')")
+        assert body["status"] == "FAILED"
+        assert "reading local files is disabled" in body["error_message"]
+
+    def test_private_addresses_are_refused(self, run_query):
+        body = run_query("SELECT * FROM READ_CSV('http://127.0.0.1:9/x.csv')")
+        assert body["status"] == "FAILED"
+        assert "ALLOW_LOCAL_READS" in body["error_message"]
+
+
 class TestNothingIsStored:
     """The backend keeps nothing between requests: that is what lets it scale out."""
 
@@ -146,3 +163,8 @@ class TestCors:
 
 def test_health(client):
     assert client.get("/health").json()["status"] == "ok"
+
+
+def test_health_reports_the_packaged_version(client):
+    project = tomllib.loads((Path(__file__).parent.parent / "pyproject.toml").read_text())
+    assert client.get("/health").json()["version"] == project["project"]["version"]
