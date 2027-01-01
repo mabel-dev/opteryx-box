@@ -6,21 +6,18 @@ requires-python = ">=3.14"
 dependencies = [
     "fastapi==0.141.1",
     "uvicorn[standard]==0.38.0",
-    # >=0.9.77 is a HARD floor, not housekeeping: 0.9.76 and earlier assume
-    # ordinal manifest bounds unconditionally and silently return ZERO rows for
-    # any predicate over a FLOAT32/FLOAT64 column on an Iceberg-backed table.
-    # A wrong answer that looks like an empty result set is the worst failure
-    # this project can ship, so the floor is pinned rather than trusted to
-    # resolution order.
-    # Capped below the next minor: opteryx-core 0.10 changed the session API the
-    # runner reads, and opteryx-iceberg 0.2 supports only REST catalogs, which
-    # breaks the built-in SQLite demo catalog. Raise these with a port, not a bump.
-    "opteryx-core>=0.9.99,<0.10",
-    "opteryx-iceberg>=0.1.5,<0.2",
-    "opteryx-catalog>=0.4.141",
-    # pyiceberg 0.12 is the first release with a cp314 wheel; 0.11.1 ships none,
-    # and this image has no C/Rust toolchain to fall back on.
-    "pyiceberg[pyarrow,sql-sqlite]==0.12.0rc1",
+    # Exact versions: the image installs whatever this file allows on the day it is
+    # built, so these three are the set the suite passed on. Raise them together and
+    # run `make verify-deps`. Never go below opteryx-iceberg 0.2.12: older releases
+    # match Parquet columns by name, so a renamed column loses its old rows and a
+    # reused name returns another column's values, with no error.
+    "opteryx-core==27.1.4128",
+    "opteryx-iceberg==0.2.14",
+    "opteryx-catalog==0.4.235",
+    # For `sql`, `hive` and `glue` catalogs; a `rest` catalog doesn't use it. The
+    # version is the one opteryx-iceberg's own `pyiceberg` extra pins. pyarrow is
+    # for seeding the demo catalog.
+    "pyiceberg[pyarrow,sql-sqlite,sql-postgres,hive,glue]==0.12.0rc1",
     # Minting and verifying the box's own JWTs. The [cryptography] extra is what
     # brings the RSA primitives app/identity_svc/keys.py generates the signing key
     # with -- python-jose alone imports fine and then fails at first sign-in.

@@ -24,11 +24,18 @@ class TestRun:
         assert body["created_at"] and body["finished_at"]
         assert body["total_size_estimate"] > 0
 
+    def test_it_reports_time_and_bytes(self, run_query):
+        body = run_query("SELECT id FROM main.ns.people")
+        assert body["bytes_processed"] > 0
+        assert body["time_taken_s"] >= body["time_planning_s"] > 0
+        assert body["time_executing_s"] > 0
+        assert body["engine_timings"]
+
     def test_float_predicates_return_the_right_rows(self, run_query):
         """The defect that blocked phase 1: floats pruned the datafile away.
 
-        Fixed in opteryx-core 0.9.77, which pyproject pins as a hard floor. If this
-        ever returns 0 rows again, the engine has regressed -- do not "fix" the test.
+        Fixed in opteryx-core 0.9.77. If this ever returns 0 rows again, the engine
+        has regressed -- do not "fix" the test.
         """
         body = run_query("SELECT score FROM main.ns.people WHERE score > 8")
         assert body["total_rows"] == 3, body["data"]

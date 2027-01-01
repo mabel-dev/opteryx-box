@@ -18,13 +18,15 @@ without sending a single byte to anyone's cloud.
   Stripe.
 - **Nothing phones home.** No telemetry, no licence server, no calls to the hosted
   fleet. The build fails if Studio would ever send a request there.
-- **Works with your Iceberg catalog.** REST (Polaris, BigLake, and others), Hive,
-  Glue, or SQL: anything pyiceberg can load. You can attach several catalogs at once.
+- **Works with your Iceberg catalog.** AWS Glue, Amazon S3 Tables, Apache Polaris,
+  Google BigLake and other Iceberg REST catalogs, plus Hive, and SQL catalogs in
+  PostgreSQL or SQLite. You can attach several at once.
 - **Read-only.** The box never writes to your tables.
 - **Stateless and horizontally scalable.** Two small containers with no database and
   no disk. Run as many API instances as your load needs, behind any load balancer.
-- **Real auth out of the box.** Signed, JWKS-discoverable JWTs rather than a shared
-  secret in a header.
+- **One admin user.** A box has a single sign-in, and whoever holds it can query
+  everything the box can read. There are no separate users, roles or permissions.
+  Sign-in issues signed, JWKS-discoverable JWTs.
 - **The same Studio.** The editor, catalog browser, result grid, sorting, paging and
   CSV/JSON export from the hosted product.
 
@@ -67,8 +69,12 @@ OPTERYX_CATALOG_WAREHOUSE=s3://my-bucket/warehouse
 ```
 
 Credentials and other catalog properties go in `OPTERYX_CATALOG_OPT_*` or
-`OPTERYX_CATALOG_PROPERTIES`. The [reference](docs/reference.md#configuration) has
-tested recipes for Apache Polaris and Google BigLake.
+`OPTERYX_CATALOG_PROPERTIES`. The reference has recipes for
+[AWS Glue and Amazon S3 Tables](docs/reference.md#aws-glue-and-amazon-s3-tables),
+Apache Polaris and Google BigLake.
+
+The box queries Iceberg tables. It can't read plain Parquet files in a private
+bucket: [see why, and what to do](docs/reference.md#plain-files-in-a-bucket).
 
 ## How it fits together
 
@@ -103,7 +109,12 @@ setting.
 
 - deploying behind your own reverse proxy, and scaling the API out
 - every setting for the `api` and `ui` containers
-- catalog recipes (Polaris, BigLake, a local SQLite catalog) and cloud-storage credentials
+- catalog recipes (Glue, S3 Tables, Polaris, BigLake, a local SQLite catalog) and cloud-storage credentials
 - how queries, sign-in and the Studio adapter work
 - rebuilding the UI from upstream Studio
 - running without Docker, and the test suite
+
+## Licence
+
+opteryx-box is licensed under [Apache-2.0](LICENSE). The third-party software in
+`vendor/`, `ui/site/vendor/` and `ui/site/fonts/` keeps its own licence.

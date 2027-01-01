@@ -1,0 +1,91 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  # Weekly: only the main packages are pinned, so a new release of something they
+  # pull in can break an image nobody has touched.
+  schedule:
+    - cron: '17 5 * * 1'
+  workflow_dispatch:
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+
+      # From PyPI, as a customer gets them, and into a clean venv.
+      - name: Install and test
+        run: make verify-deps
+
+  # The two images as a customer builds and runs them, used through a real browser.
+  box:
+    name: box (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86
+            runner: ubuntu-latest
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    env:
+      OPTERYX_ADMIN_PASSWORD: ci-only-password
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build and start the box
+        run: docker compose up --build --detach
+
+      # The layout render.yaml uses: one address, with ui forwarding to the API.
+      - name: Start a second ui that forwards to the API
+        run: |
+          docker run --detach --name ui-forwarding --network "$(basename "$PWD")_default" \
+            --env OPTERYX_API_UPSTREAM=api:8080 --publish 8082:8080 opteryx-box-ui
+
+      - name: Wait until both answer
+        run: |
+          for url in http://localhost:8081/health http://localhost:8080/healthz http://localhost:8082/health; do
+            curl --fail --silent --show-error --retry 30 --retry-delay 2 --retry-all-errors "$url"
+          done
+
+      - name: Install the browser
+        run: |
+          npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+
+      - name: Use it in a browser
+        run: node tests/browser_check.mjs http://localhost:8080
+
+      - name: Use it in a browser, through the forwarding ui
+        run: node tests/browser_check.mjs http://localhost:8082
+
+      - name: Container logs
+        if: failure()
+        run: |
+          docker compose logs
+          docker logs ui-forwarding
+
+      - name: Keep the screenshot
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-check-${{ matrix.arch }}
+          path: browser-check.png
+          if-no-files-found: ignore

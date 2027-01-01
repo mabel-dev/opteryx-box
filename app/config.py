@@ -39,10 +39,10 @@ def _json_properties(variable: str) -> dict:
 
 
 def _prefixed_properties(prefix: str) -> dict:
-    """Every `<prefix><key>` variable, forwarded to pyiceberg verbatim.
+    """Every `<prefix><key>` variable, forwarded to the catalog client verbatim.
 
-    The box deliberately adds no config schema of its own on top of pyiceberg's:
-    whatever `load_catalog` accepts is spelled the way pyiceberg spells it, with a
+    The box deliberately adds no config schema of its own: a property is spelled the
+    way pyiceberg spells it, which opteryx-iceberg's REST client does too, with a
     prefix bolted on. The key keeps its case, and underscores are NOT turned into
     dots -- guessing at a transformation would mangle names that contain both.
     """
@@ -99,13 +99,15 @@ def _catalog_from_env(index: int, data_dir: Path) -> CatalogConfig | None:
     if not workspace:
         return None
 
+    catalog_type = os.environ.get(f"{prefix}TYPE", "rest")
     uri = os.environ.get(f"{prefix}URI", "").strip()
-    if not uri:
+    # A `glue` catalog is the AWS account's own, so it has no address to give.
+    if not uri and catalog_type != "glue":
         raise RuntimeError(f"{prefix}WORKSPACE is set but {prefix}URI is not")
 
     return CatalogConfig(
         workspace=workspace,
-        catalog_type=os.environ.get(f"{prefix}TYPE", "rest"),
+        catalog_type=catalog_type,
         uri=uri,
         warehouse=os.environ.get(f"{prefix}WAREHOUSE", "").strip(),
         properties={

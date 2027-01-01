@@ -76,7 +76,7 @@ API container:
 
 | Variable | Default | Meaning |
 |---|---|---|
-| `OPTERYX_ADMIN_USER` | `admin` | The single identity |
+| `OPTERYX_ADMIN_USER` | `admin` | The single identity. It can query everything the box can read |
 | `OPTERYX_ADMIN_PASSWORD` | **required** | No default. The API refuses to start without one |
 | `OPTERYX_SIGNING_KEY` | generated | PEM signing key. **Required with more than one API container** |
 | `OPTERYX_CORS_ORIGINS` | — | Comma-separated origins allowed to call the API, e.g. the UI's |
@@ -84,13 +84,15 @@ API container:
 | `OPTERYX_MAX_RESULT_ROWS` | `100000` | Most rows one response carries; past it the result is cut and says so |
 | `OPTERYX_RESULT_BATCH_ROWS` | `50000` | Rows per batch pulled from the engine (tuning, not a limit) |
 | `OPTERYX_DATA_DIR` | `/data` | The demo catalog, and a generated signing key |
-| `OPTERYX_WORKSPACE` | `main` | The SQL prefix, and the pyiceberg catalog name |
-| `OPTERYX_CATALOG_TYPE` | `sql` | `sql`, `rest`, `hive`, `glue` — anything pyiceberg loads |
+| `OPTERYX_WORKSPACE` | `main` | The SQL prefix. For a `sql` catalog it must also be the name the catalog was written under |
+| `OPTERYX_CATALOG_TYPE` | `sql` | `rest`, `sql`, `hive` or `glue`: see [Which catalogs work](#which-catalogs-work) |
 | `OPTERYX_CATALOG_URI` | SQLite under the data dir | Catalog URI |
 | `OPTERYX_CATALOG_WAREHOUSE` | `file://` under the data dir | Warehouse location |
-| `OPTERYX_CATALOG_OPT_*` | — | Forwarded to `load_catalog` verbatim, e.g. `OPTERYX_CATALOG_OPT_token` |
+| `OPTERYX_CATALOG_OPT_*` | — | Catalog properties, forwarded verbatim, e.g. `OPTERYX_CATALOG_OPT_token` |
 | `OPTERYX_CATALOG_PROPERTIES` | — | A JSON object of catalog properties, for names an env var cannot spell |
-| `OPTERYX_CATALOG_<n>_*` | — | A second, third, … catalog under its own workspace prefix (`_WORKSPACE`, `_TYPE`, `_URI`, `_WAREHOUSE`, `_OPT_*`, `_PROPERTIES`) |
+| `OPTERYX_CATALOG_<n>_*` | — | A second, third, … catalog under its own workspace prefix (`_WORKSPACE`, `_TYPE`, `_URI`, `_WAREHOUSE`, `_OPT_*`, `_PROPERTIES`). `_TYPE` defaults to `rest` |
+| `AWS_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_SESSION_TOKEN` | — | The region and keys for S3, and for signing requests to Glue and S3 Tables. Leave the keys out to use the machine's IAM role |
+| `AWS_S3_ENDPOINT` | — | An S3-compatible store's address, including the scheme. Leave unset on AWS |
 
 UI container:
 
@@ -109,7 +111,7 @@ without a catalog server, seed a SQLite catalog with plain pyiceberg:
 import pyarrow as pa
 from pyiceberg.catalog.sql import SqlCatalog
 
-# The catalog NAME must equal OPTERYX_WORKSPACE. IcebergMetastore calls
+# The catalog NAME must equal OPTERYX_WORKSPACE. The box calls
 # load_catalog(workspace, ...) and SqlCatalog stores that name in its own metadata
 # table, so a mismatch makes every table invisible with a bare "cannot be found".
 catalog = SqlCatalog("main", uri="sqlite:///data/catalog.db", warehouse="file://data/warehouse")
@@ -126,9 +128,62 @@ OPTERYX_CATALOG_URI=https://my-catalog/iceberg/v1
 OPTERYX_CATALOG_WAREHOUSE=s3://my-bucket/warehouse
 ```
 
+### Which catalogs work
+
+| `OPTERYX_CATALOG_TYPE` | Use it for | Tested with these versions |
+|---|---|---|
+| `rest` | AWS Glue, Amazon S3 Tables, Polaris, BigLake, other Iceberg REST catalogs | Glue and S3 Tables: live, 1 January 2027. Polaris and BigLake: not with these versions |
+| `sql` | A pyiceberg SQL catalog in SQLite or PostgreSQL | SQLite: a real catalog. PostgreSQL: only that the driver is installed |
+| `hive` | A Hive metastore, `thrift://host:9083` | Against a local stand-in |
+| `glue` | AWS Glue through its own API. It needs no `_URI`, but needs the region as a property: `{"glue.region":"us-east-1"}` | Live, 1 January 2027. Prefer `rest` for Glue: it has one set of AWS settings, not two |
+
+The live AWS test read tables written by Athena and DuckDB in us-east-1, with row-level
+deletes, updates, compaction and a renamed column. The box ran outside AWS with an
+access key, so signing in with an IAM role is untested. So are live Hive and PostgreSQL.
+
+### AWS Glue and Amazon S3 Tables
+
+Run the box in the same region as the data: AWS doesn't charge for S3 data that stays
+in its region. Both services have an Iceberg REST endpoint, and the box signs requests
+to it with the process's AWS credentials. For Glue, the warehouse is the account number:
+
+```bash
+AWS_REGION=us-east-1
+OPTERYX_WORKSPACE=glue
+OPTERYX_CATALOG_TYPE=rest
+OPTERYX_CATALOG_URI=https://glue.us-east-1.amazonaws.com/iceberg
+OPTERYX_CATALOG_WAREHOUSE=111122223333
+OPTERYX_CATALOG_PROPERTIES='{"rest.sigv4-enabled":"true","rest.signing-name":"glue","rest.signing-region":"us-east-1"}'
+```
+
+For S3 Tables, it is the table bucket's ARN:
+
+```bash
+AWS_REGION=us-east-1
+OPTERYX_WORKSPACE=s3tables
+OPTERYX_CATALOG_TYPE=rest
+OPTERYX_CATALOG_URI=https://s3tables.us-east-1.amazonaws.com/iceberg
+OPTERYX_CATALOG_WAREHOUSE=arn:aws:s3tables:us-east-1:111122223333:bucket/my-table-bucket
+OPTERYX_CATALOG_PROPERTIES='{"rest.sigv4-enabled":"true","rest.signing-name":"s3tables","rest.signing-region":"us-east-1"}'
+```
+
+Use the numbered `OPTERYX_CATALOG_2_*` variables to mount both. They must be in one
+region.
+
+The box finds AWS credentials in this order: the `AWS_*` keys in its environment, web
+identity (EKS), the shared credentials file, container credentials (ECS), then the EC2
+instance role. AWS SSO, `role_arn` profiles and `credential_process` aren't supported.
+On EC2, a container can reach the instance role only if the instance's metadata
+response hop limit is at least 2.
+
+| Catalog | The identity needs |
+|---|---|
+| Glue | `glue:GetCatalog`, `glue:GetDatabase`, `glue:GetDatabases`, `glue:GetTable`, `glue:GetTables`, and `s3:GetObject` on the files |
+| S3 Tables | `s3tables:GetTableBucket`, `s3tables:GetNamespace`, `s3tables:ListNamespaces`, `s3tables:ListTables`, `s3tables:GetTable`, `s3tables:GetTableMetadataLocation`, `s3tables:GetTableData` |
+
 ### Property names an environment variable cannot spell
 
-pyiceberg uses dotted and hyphenated property names — `gcs.oauth2.token-expires-at`,
+Catalog properties use dotted and hyphenated property names — `gcs.oauth2.token-expires-at`,
 `header.X-Iceberg-Access-Delegation` — and a shell will not export a variable with a
 dot or a hyphen in its name, nor will most orchestrators accept one. Pass those as a
 JSON object instead:
@@ -140,6 +195,9 @@ OPTERYX_CATALOG_PROPERTIES='{"header.X-Iceberg-Access-Delegation":""}'
 It merges over the `OPTERYX_CATALOG_OPT_*` variables, so an explicit JSON entry wins.
 
 ### Verified against a real remote catalog
+
+Run with an earlier version of the box, and not repeated since it moved to
+opteryx-iceberg 0.2.14.
 
 An Apache Polaris Iceberg REST catalog (`polaris.opteryx`'s standing fixture),
 authenticating with OAuth2 client credentials, warehouse in GCS:
@@ -157,15 +215,15 @@ OPTERYX_CATALOG_PROPERTIES='{"header.X-Iceberg-Access-Delegation":""}'
 `SELECT * FROM polaris.interop_ns.people` and a `COUNT(*)` over a 1,000,000-row
 table both return correctly, with no code change — only configuration.
 
-The empty `X-Iceberg-Access-Delegation` header is not optional: pyiceberg otherwise
+The empty `X-Iceberg-Access-Delegation` header is not optional: the client otherwise
 requests `vended-credentials`, which Polaris 1.7 rejects.
 
 ### Google BigLake metastore (no catalog secret)
 
 BigLake's Iceberg REST catalog authenticates the caller's own Google identity, so
 on Cloud Run or GKE the attached service account is the whole credential: nothing goes
-in Secret Manager and nothing can leak. pyiceberg's `google` auth manager does it,
-passed as JSON because `auth` is a nested property:
+in Secret Manager and nothing can leak. The `auth` property does it,
+passed as JSON because it is nested:
 
 ```bash
 OPTERYX_CATALOG_2_WORKSPACE=public
@@ -187,23 +245,33 @@ token with **no scope** and fails with `invalid_scope`. Pass one:
 `{"auth":{"type":"google","google":{"scopes":["https://www.googleapis.com/auth/cloud-platform"]}}, ...}`.
 The metadata server on Cloud Run does not need it.
 
-### Two credential paths, not one
+### Who reads what
 
-A remote catalog whose warehouse lives in cloud storage needs credentials **twice**,
-and they are configured in different places:
+| What | Read by | Signs in with |
+|---|---|---|
+| A `rest` catalog | opteryx-iceberg's own client | The catalog's properties. With `rest.sigv4-enabled`, the process's AWS credentials |
+| A `sql`, `hive` or `glue` catalog | pyiceberg | The catalog's properties. For `glue`, `glue.*` properties or boto3's own credential search |
+| Every table file: metadata, manifests and data | opteryx-core's storage client | The process's credentials, from its environment or the machine's attached identity |
 
-1. **Manifests** are read by pyiceberg's FileIO, configured through catalog
-   properties (`gcs.oauth2.token`, `s3.access-key-id`, …).
-2. **Data files** are read by opteryx-core's own reader
-   (`opteryx/connectors/io_systems/gcs_filesystem.py`), which calls
-   `google.auth.default()` — **ambient credentials only**. No catalog property
-   reaches it.
+So storage access belongs to the container, not to the catalog: one S3 endpoint, one
+region and one identity serve every `s3://` file the box reads. If a catalog's
+properties name a different S3 endpoint or access key, the read is refused. S3
+credentials vended by a catalog aren't supported. A Google Cloud Storage token vended
+by a catalog is used for that table's files.
 
-On Cloud Run both are satisfied by the attached service account, which is why this
-works there and why the fleet never had to think about it. On a laptop without
-`gcloud auth application-default login`, step 1 **hangs** rather than failing — the
-GCS client waits on the GCE metadata server that is not there. If a remote query
-appears to freeze during planning, that is what has happened.
+For `gs://` files the process needs Application Default Credentials: the attached
+service account on Google Cloud, or `GOOGLE_APPLICATION_CREDENTIALS` elsewhere.
+
+### Plain files in a bucket
+
+`READ_PARQUET('s3://...')` and the other `READ_*` functions read **public** files only.
+They never use the box's own AWS or Google credentials, so a private file fails with
+HTTP 403 even when the container's role can read it. The engine's
+`credentials => '<workspace>.<name>'` option needs a store of secrets, which the box
+doesn't have, so it is refused.
+
+To query private Parquet files, register them in an Iceberg table. PyIceberg's
+[`add_files`](https://py.iceberg.apache.org/api/#add-files) does that without copying them.
 
 ## How a query runs
 
@@ -340,17 +408,23 @@ all, and a second mapping would drift from the fleet's.
 
 ## Read-only
 
-There is no upload and no `CREATE TABLE`. opteryx-iceberg is Tier 1, which is reads
-only; anything else would mean either a second, writable catalog implementation or
-writing Iceberg behind Opteryx's back.
+There is no upload and no `CREATE TABLE`. opteryx-iceberg can write, but the box opens
+every catalog with `access="read"`, so a statement that would change a table is refused
+before it runs. A catalog property named `access` stops the box starting rather than
+turning writes on.
 
-## opteryx-core >= 0.9.77 is a hard floor
+## The Opteryx versions are pinned exactly
 
-0.9.76 and earlier assume ordinal manifest bounds unconditionally and silently
-return **zero rows** for any predicate over a FLOAT32/FLOAT64 column on an
-Iceberg-backed table. No error — just an empty result that looks legitimate.
-`tests/test_query_api.py::TestRun::test_float_predicates_return_the_right_rows`
-is the regression guard. If it fails, the engine has regressed; do not adjust the test.
+`pyproject.toml` names one version each of opteryx-core, opteryx-iceberg and
+opteryx-catalog, because the image installs whatever the file allows on the day it is
+built. Raise the three together, then run `make verify-deps`.
+
+Don't go back to older ones. Two faults gave wrong answers with no error, and each has a
+regression test. If one fails, the engine has regressed; do not adjust the test.
+
+- **opteryx-iceberg before 0.2.12** matched Parquet columns by name. A renamed column
+  lost its old rows, and a reused name returned the wrong column's values.
+- **opteryx-core before 0.9.77** returned no rows for a filter on a FLOAT column.
 
 ## Tests
 
@@ -359,9 +433,19 @@ pytest              # the suite
 make verify-deps    # the same suite in a venv built from pyproject alone
 ```
 
-Nothing is mocked: the suite writes a real Iceberg table with pyiceberg, points the
-API at it, and drives the real app. `verify-deps` exists because this project has
+`.github/workflows/tests.yaml` runs on every push to `main`, every pull request and once
+a week. It runs `make verify-deps`, then builds both images on x86 and arm64, starts them
+and uses Studio in Chromium (`tests/browser_check.mjs`): signing in, browsing the catalog,
+running SQL and being refused a write. To run that check against a box you have running:
+
+```bash
+npm install --no-save --no-package-lock playwright@1.63.0
+npx playwright install chromium
+OPTERYX_ADMIN_PASSWORD=... node tests/browser_check.mjs http://localhost:8080
+```
+
+
+The suite writes a real Iceberg table with pyiceberg, points the API at it, and drives
+the real app. AWS, Glue and Hive are local stand-ins that serve that same table. `verify-deps` exists because this project has
 already shipped a container that died at startup on an undeclared dependency that
-was sitting installed in a dev venv. Run it rather than trusting a global Python: an
-`opteryx-iceberg` 0.2.x installed there supports only REST catalogs and breaks the
-SQLite demo catalog.
+was sitting installed in a dev venv. Run it rather than trusting a global Python.

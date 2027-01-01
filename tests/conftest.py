@@ -49,7 +49,7 @@ def box_env():
     """Seed the catalog the environment above already points at.
 
     The pyiceberg catalog NAME must equal the Opteryx workspace prefix:
-    IcebergMetastore calls load_catalog(workspace, ...) and SqlCatalog stores that
+    UnrestrictedIcebergMetastore calls load_catalog(workspace, ...) and SqlCatalog stores that
     name in its metadata table, so a mismatch makes every table invisible.
     """
     writer = SqlCatalog(WORKSPACE, **{"uri": _CATALOG_URI, "warehouse": _WAREHOUSE_URI})

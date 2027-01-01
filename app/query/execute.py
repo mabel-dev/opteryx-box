@@ -137,19 +137,16 @@ def run(sql_text: str, parameters: dict | None, identity: str) -> bytes:
                 break
             kept.append(morsel)
             total += morsel.num_rows
+        # A statement cut at the cap is still open, and telemetry needs it finished.
+        morsels.close()
 
         if kept:
             table = kept[0] if len(kept) == 1 else Morsel.combine(kept)
 
-        telemetry: dict = {}
-        try:
-            telemetry = dict(query_session.statistics or {})
-        except Exception as exc:  # noqa: BLE001 - telemetry must not fail a good query
-            logger.warning("no telemetry: %s", exc)
-
+        telemetry = query_session.telemetry
         messages = [
             message if isinstance(message, dict) else {"message": str(message)}
-            for message in telemetry.get("messages", []) or []
+            for message in telemetry["messages"]
         ]
         if truncated:
             messages.append(
@@ -166,11 +163,16 @@ def run(sql_text: str, parameters: dict | None, identity: str) -> bytes:
                 "status": "COMPLETED",
                 "total_rows": total,
                 "truncated": truncated,
-                "bytes_processed": telemetry.get("bytes_processed", 0) or 0,
-                "time_taken_s": telemetry.get("time_taken_s", 0) or 0,
-                "time_planning_s": telemetry.get("time_planning_s", 0) or 0,
-                "time_executing_s": telemetry.get("time_executing_s", 0) or 0,
-                "engine_timings": telemetry.get("engine_timings", {}) or {},
+                # A reading the statement never took is absent: `SELECT 1` reads no bytes.
+                "bytes_processed": telemetry.get("read_bytes", 0),
+                "time_taken_s": telemetry["time_total"],
+                "time_planning_s": telemetry.get("time_planning", 0),
+                "time_executing_s": telemetry.get("time_executing", 0),
+                "engine_timings": {
+                    key: value
+                    for key, value in telemetry.items()
+                    if key.startswith(("time_engine_", "time_binding_"))
+                },
                 "messages": messages,
                 "columns": columns,
             }

@@ -23,7 +23,7 @@ def seed(data_dir: Path, workspace: str) -> None:
     warehouse = data_dir / "warehouse"
     warehouse.mkdir(parents=True, exist_ok=True)
 
-    # The catalog NAME must equal the workspace prefix: IcebergMetastore calls
+    # The catalog NAME must equal the workspace prefix: the box calls
     # load_catalog(workspace, ...) and SqlCatalog stores that name in its own
     # metadata table, so a mismatch makes every table invisible.
     catalog = SqlCatalog(

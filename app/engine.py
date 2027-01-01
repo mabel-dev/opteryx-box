@@ -15,7 +15,7 @@ import uuid
 import opteryx
 from opteryx.connectors import register_workspace
 from opteryx.connectors.opteryx_connector import OpteryxConnector
-from opteryx_iceberg import IcebergMetastore
+from opteryx_iceberg import UnrestrictedIcebergMetastore
 
 from app.config import settings
 
@@ -43,11 +43,17 @@ def register() -> None:
             # NOTE: `workspace` is not passed. OpteryxConnector injects it as the
             # registered prefix when it constructs the metastore, and passing it
             # here raises a duplicate-keyword-argument error.
+            #
+            # UnrestrictedIcebergMetastore is for configuration the operator writes,
+            # which the box's environment is. IcebergMetastore is for a tenant's: it
+            # accepts only public https REST catalogs. `access` is set here so that a
+            # catalog property of that name cannot turn writes on: it fails instead.
             register_workspace(
                 catalog.workspace,
                 OpteryxConnector,
-                catalog=IcebergMetastore,
+                catalog=UnrestrictedIcebergMetastore,
                 catalog_type=catalog.catalog_type,
+                access="read",
                 **catalog.load_catalog_kwargs(),
             )
             logger.info(

@@ -1,10 +1,9 @@
 """Enumerating what the box can query, across every configured catalog.
 
 Studio's catalog panel asks the OData service document "what datasets are there",
-so something has to walk each catalog. `IcebergMetastore` can list the datasets in
-a namespace but cannot list the namespaces themselves, so this loads pyiceberg's
-catalog directly with the same configuration -- pyiceberg's public
-`load_catalog`/`list_namespaces`, not the metastore's private `_catalog`.
+so something has to walk each catalog. It opens them as the engine does, through
+UnrestrictedIcebergMetastore, so the panel lists what a query can read: the same
+client, the same settings and, on AWS, the same credentials.
 """
 
 from __future__ import annotations
@@ -14,7 +13,8 @@ import logging
 import threading
 import time
 
-from pyiceberg.catalog import load_catalog
+from opteryx_catalog.exceptions import DatasetNotFound
+from opteryx_iceberg import UnrestrictedIcebergMetastore
 
 from app.config import CatalogConfig
 from app.config import settings
@@ -30,18 +30,21 @@ _lock = threading.Lock()
 _cache: tuple[float, list[str]] | None = None
 
 
-def _open(catalog: CatalogConfig):
-    return load_catalog(
-        catalog.workspace, type=catalog.catalog_type, **catalog.load_catalog_kwargs()
+def _open(catalog: CatalogConfig) -> UnrestrictedIcebergMetastore:
+    return UnrestrictedIcebergMetastore(
+        catalog.workspace,
+        catalog_type=catalog.catalog_type,
+        access="read",
+        **catalog.load_catalog_kwargs(),
     )
 
 
 def _datasets_in(catalog: CatalogConfig) -> list[str]:
     names: list[str] = []
     handle = _open(catalog)
-    for namespace in handle.list_namespaces():
-        for identifier in handle.list_tables(namespace):
-            names.append(f"{catalog.workspace}.{'.'.join(identifier)}")
+    for namespace in handle.list_collections():
+        for table in handle.list_datasets(namespace):
+            names.append(f"{catalog.workspace}.{namespace}.{table}")
     return names
 
 
@@ -77,20 +80,12 @@ def list_datasets(refresh: bool = False) -> list[str]:
 
 def load_schema(workspace: str, schema: str, table: str):
     """The dataset's columns, or None when there is no such dataset."""
-    from opteryx_catalog.exceptions import DatasetNotFound
-    from opteryx_iceberg import IcebergMetastore
-
     catalog = settings.catalog_for(workspace)
     if catalog is None:
         return None
 
-    metastore = IcebergMetastore(
-        workspace=catalog.workspace,
-        catalog_type=catalog.catalog_type,
-        **catalog.load_catalog_kwargs(),
-    )
     try:
-        return metastore.load_dataset(f"{schema}.{table}").schema()
+        return _open(catalog).load_dataset(f"{schema}.{table}").schema()
     except DatasetNotFound:
         return None
 
@@ -107,18 +102,15 @@ def load_snapshot(workspace: str, schema: str, table: str) -> dict | None:
     if catalog is None:
         return None
     try:
-        snapshot = _open(catalog).load_table((schema, table)).current_snapshot()
+        snapshot = _open(catalog).load_dataset(f"{schema}.{table}").metadata.current_snapshot()
     except Exception as exc:  # noqa: BLE001 - figures are optional, the schema is not
         logger.info("no snapshot for %s.%s.%s: %s", workspace, schema, table, exc)
         return None
     if snapshot is None:
         return None
 
-    summary = snapshot.summary
-    properties = getattr(summary, "additional_properties", None) or {}
-
     def _int(key: str) -> int | None:
-        value = properties.get(key)
+        value = snapshot.summary.get(key)
         try:
             return int(value) if value is not None else None
         except (TypeError, ValueError):

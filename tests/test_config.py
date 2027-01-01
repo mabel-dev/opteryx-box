@@ -119,6 +119,13 @@ class TestMultipleCatalogs:
         with pytest.raises(RuntimeError, match="URI is not"):
             self._catalogs(monkeypatch, {"OPTERYX_CATALOG_2_WORKSPACE": "two"})
 
+    def test_a_glue_catalog_needs_no_uri(self, monkeypatch):
+        catalogs = self._catalogs(
+            monkeypatch,
+            {"OPTERYX_CATALOG_2_WORKSPACE": "aws", "OPTERYX_CATALOG_2_TYPE": "glue"},
+        )
+        assert catalogs[1].catalog_type == "glue"
+
     def test_two_catalogs_on_one_prefix_are_refused(self, monkeypatch):
         """One of them would be unreachable, and which one depends on registration
         order. Refuse rather than pick."""

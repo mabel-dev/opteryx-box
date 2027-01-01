@@ -6,3 +6,5 @@ scratch/
 *.egg-info/
 .venv-verify/
 build/
+node_modules/
+browser-check.png
